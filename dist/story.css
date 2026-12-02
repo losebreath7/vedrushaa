@@ -40,3 +40,8 @@
   .story-ready .classroom .caption {display:block}
   .story-ready .classroom .story-transcript {clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
+.story-ready .story-page.story-entering {z-index: 2; background: transparent}
+.story-ready .story-page.story-leaving {z-index: 1; background: transparent; pointer-events: none}
+#home.story-boundary, #check.story-boundary {z-index: 3; pointer-events: none}
+.story-entering .story-board, .story-leaving .story-board {overflow: visible}
+html.story-overlap {scroll-snap-type: none !important; overflow-anchor: none}

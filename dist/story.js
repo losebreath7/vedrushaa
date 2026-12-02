@@ -255,7 +255,7 @@
       pin.style.translate='';
       boundaryTarget=null;
       document.documentElement.classList.remove('story-overlap');
-      if(after)after();
+      if(after)queueMicrotask(after);
     });
   }
   function readScroll(animate=true) {

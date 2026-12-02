@@ -163,7 +163,7 @@
   const home = document.getElementById('home');
   const check = document.getElementById('check');
   function layers(page) {
-    if (page.id === 'gallery') return Array.from(page.querySelectorAll('.people img')).filter(el=>el.getClientRects().length);
+    if (page.id === 'gallery') return Array.from(page.querySelectorAll('.team-person,.team-copy,.team-figure,.team-controls,.team-video-slot')).filter(el=>el.getClientRects().length);
     if (page.id === 'money-talks') return Array.from(page.querySelectorAll('.mt-scene > *, .mt-drawer:not([inert]) > *')).filter(el=>!el.closest('[inert]') && el.getClientRects().length);
     if (page === panel || page.matches('#home,#check,#journal,#feedback,#money'))
       return Array.from(page.children).filter(el => !el.hidden &&

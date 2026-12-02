@@ -300,6 +300,7 @@
   }
   let wheelTime = -Infinity, wheelDirection = 0, caughtWheel = false;
   window.addEventListener('wheel',e=>{
+    if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
     if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || blocked()) return;
     const now=performance.now(), dir=Math.sign(e.deltaY);
     if(now-wheelTime>180 || dir!==wheelDirection) caughtWheel=false;
@@ -313,6 +314,7 @@
     start=e.touches.length===1 ? [e.touches[0].clientX,e.touches[0].clientY] : null;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
+    if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
     if(!start || e.touches.length!==1 || blocked()) return;
     const dy=start[1]-e.touches[0].clientY;
     if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(start[0]-e.touches[0].clientX)) return;

@@ -27,6 +27,7 @@
     active=(index+names.length)%names.length;
     videoOpen(false);
     name.textContent=names[active];
+    figure.src=buttons[active].querySelector('img').getAttribute('src');
     neo.hidden=active!==1;
     count.textContent=String(active+1).padStart(2,'0')+'/08';
     people.hidden=true;

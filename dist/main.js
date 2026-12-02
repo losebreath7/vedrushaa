@@ -1,22 +1,50 @@
 const el = id => document.getElementById(id);
 const menu = el('menu');
-function closeMenu() {
-  el('links').hidden = true;
-  menu.textContent = 'MENU (+)';
-  menu.setAttribute('aria-expanded', 'false');
+const linksPanel = el('links');
+let menuTimer = 0;
+const menuReduced = matchMedia('(prefers-reduced-motion: reduce)');
+function closeMenu(after) {
+  if (typeof after !== 'function') after = null;
+  clearTimeout(menuTimer);
+  if (linksPanel.hidden) { if(after)after(); return; }
+  linksPanel.classList.remove('is-open');
+  menu.setAttribute('aria-expanded','false');
+  menu.textContent='MENU (+)';
+  const finishClose=()=>{
+    linksPanel.hidden=true;
+    document.documentElement.classList.remove('menu-open');
+    if(after)after();
+  };
+  if(menuReduced.matches)finishClose();
+  else menuTimer=setTimeout(finishClose,540);
 }
-menu.onclick = () => {
-  if (!el('links').hidden) return closeMenu();
-  el('links').hidden = false;
-  menu.textContent = 'MENU (−)';
-  menu.setAttribute('aria-expanded', 'true');
+menu.onclick=()=>{
+  if(menu.getAttribute('aria-expanded')==='true')return closeMenu();
+  clearTimeout(menuTimer);
+  linksPanel.hidden=false;
+  document.documentElement.classList.add('menu-open');
+  menu.textContent='MENU (−)';
+  menu.setAttribute('aria-expanded','true');
+  linksPanel.getBoundingClientRect();
+  linksPanel.classList.add('is-open');
 };
-el('links').onclick = closeMenu;
-document.addEventListener('pointerdown', event => {
-  if (!el('site-nav').contains(event.target)) closeMenu();
+linksPanel.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link)return;
+  event.preventDefault();
+  const hash=link.getAttribute('href');
+  closeMenu(()=>{
+    const target=document.querySelector(hash);
+    if(target && !target.hidden){
+      history.pushState(null,'',hash);
+      target.scrollIntoView({block:'start',behavior:'smooth'});
+    }else if(hash==='#money-talks'){
+      window.location.hash='money';
+    }
+  });
 });
-el('site-nav').addEventListener('focusout', event => {
-  if (!el('site-nav').contains(event.relatedTarget)) closeMenu();
+document.addEventListener('pointerdown',event=>{
+  if(!el('site-nav').contains(event.target)&&!linksPanel.hidden)closeMenu();
 });
 const responses = ['Начнём с коротких реплик вслух.', 'Поработаем с ритмом и интонацией.', 'Разберём грамматику на твоих фразах.', 'Попробуем флиртовать своими словами.', 'Дадим себе право на ошибку.', 'Посмотрим, что уже получается в разговоре.'];
 document.querySelectorAll('.chip').forEach(button => {

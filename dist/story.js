@@ -19,13 +19,8 @@
   const mobile = matchMedia('(max-width:700px), (orientation:portrait)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const scenes = window.kateScenes;
-  const pages = [panel, classroom];
-  const transcript = classroom.querySelector('.story-transcript');
-  classroom.querySelector('.caption').textContent = transcript.textContent.trim();
-  const classActors = classroom.querySelectorAll('.class-art');
-  classActors.forEach(image => {
-    image.dataset.from = image.matches('.teacher,.front') ? 'right' : image.matches('.left') ? 'left' : 'bottom';
-  });
+  classroom.remove();
+  const pages = [panel];
   const sceneLayout = scene => scene[mobile.matches ? 'mobile' : 'desktop'];
   // Lay out each exported layer in viewport coordinates, not a letterboxed artboard.
   const geometry = new WeakMap();
@@ -128,8 +123,9 @@
   const home = document.getElementById('home');
   const check = document.getElementById('check');
   function layers(page) {
-    if (page === classroom) return ['pupil','teacher','back','left','front'].map(name=>classroom.querySelector('.'+name));
-    if (page === panel || page === home || page === check)
+    if (page.id === 'gallery') return Array.from(page.querySelectorAll('.people img')).filter(el=>el.getClientRects().length);
+    if (page.id === 'money-talks') return Array.from(page.querySelectorAll('.mt-scene > *, .mt-drawer:not([inert]) > *')).filter(el=>!el.closest('[inert]') && el.getClientRects().length);
+    if (page === panel || page.matches('#home,#check,#journal,#feedback,#money'))
       return Array.from(page.children).filter(el => !el.hidden &&
         !el.matches('.hero-photo,#stars') && el.getClientRects().length);
     return Array.from(page.querySelectorAll('[data-from]'));
@@ -186,7 +182,7 @@
     speech(false);
     active=next;
     pin.dataset.step=next;
-    for(let i=Math.max(2,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-2]);
+    for(let i=Math.max(1,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-1]);
     page.hidden=false;
     page.inert=false;
     if(!old)return;
@@ -238,8 +234,8 @@
     readScroll(false);
   }
   mobile.addEventListener('change',() => {
-    pages.slice(2).forEach(p=>p.replaceChildren());
-    if(active>=2) populate(pages[active],scenes[active-2]);
+    pages.slice(1).forEach(p=>p.replaceChildren());
+    if(active>=1) populate(pages[active],scenes[active-1]);
     resize();
   });
   resize();
@@ -247,9 +243,39 @@
   window.addEventListener('scroll',()=>readScroll(),{passive:true});
   // Wheel, keys and touch share the same stops, including the first and last.
   const blocked = () => document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');
+  // Adjacent full-screen blocks use the same layer motion as the story boundaries.
+  const outerPages = () => Array.from(document.querySelectorAll('#check,#journal,#feedback,#gallery,#money,#money-talks')).filter(el=>!el.hidden && el.getClientRects().length);
+  function outerPair(dir) {
+    const list = outerPages();
+    const current = list.findIndex(el=>Math.abs(el.getBoundingClientRect().top)<=3);
+    const old = list[current], next = list[current+dir];
+    if(current<0 || !next || !old || Math.abs(old.clientHeight-innerHeight)>Math.max(40,innerHeight*.15))return null;
+    return [old,next];
+  }
+  function outerTransition(dir) {
+    const pair = outerPair(dir);
+    if(!pair || reduced.matches)return false;
+    const [old,next]=pair;
+    if(finishMotion)finishMotion();
+    const saved = [old,next].map(el=>[el,el.style.translate,el.style.zIndex,el.style.pointerEvents]);
+    document.documentElement.classList.add('story-overlap');
+    window.scrollTo({top:scrollY+next.getBoundingClientRect().top,behavior:'instant'});
+    old.style.translate='0 '+(-old.getBoundingClientRect().top)+'px';
+    old.style.zIndex='3';
+    old.style.pointerEvents='none';
+    next.style.pointerEvents='none';
+    boundaryTarget=scrollY;
+    animateChange(old,next,old,()=>{
+      saved.forEach(([el,translate,zIndex,pointerEvents])=>{el.style.translate=translate;el.style.zIndex=zIndex;el.style.pointerEvents=pointerEvents;});
+      boundaryTarget=null;
+      document.documentElement.classList.remove('story-overlap');
+    });
+    return true;
+  }
   function advance(dir, travel) {
     if (blocked()) return false;
     if(performance.now()<busyUntil)return true;
+    if(outerTransition(dir))return true;
     const bounds = section.getBoundingClientRect();
     const offset = -bounds.top;
     const last = (pages.length-1)*height;
@@ -274,6 +300,7 @@
   }
   let wheelTime = -Infinity, wheelDirection = 0, caughtWheel = false;
   window.addEventListener('wheel',e=>{
+    if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
     if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || blocked()) return;
     const now=performance.now(), dir=Math.sign(e.deltaY);
     if(now-wheelTime>180 || dir!==wheelDirection) caughtWheel=false;
@@ -287,13 +314,14 @@
     start=e.touches.length===1 ? [e.touches[0].clientX,e.touches[0].clientY] : null;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
+    if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
     if(!start || e.touches.length!==1 || blocked()) return;
     const dy=start[1]-e.touches[0].clientY;
     if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(start[0]-e.touches[0].clientX)) return;
     const b=section.getBoundingClientRect();
     const within = b.top<=2 && b.bottom>=height-2;
     const entering = dy>0 ? b.top>2 && b.top<=height+2 : b.bottom<height-2 && b.bottom>=-2;
-    if(consumed || within || entering) {
+    if(consumed || within || entering || outerPair(Math.sign(dy))) {
       if(e.cancelable)e.preventDefault();
       if(!consumed && Math.abs(dy)>=32) consumed=advance(Math.sign(dy),Math.abs(dy));
     }

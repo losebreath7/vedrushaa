@@ -45,3 +45,13 @@
 #home.story-boundary, #check.story-boundary {z-index: 3; pointer-events: none}
 .story-entering .story-board, .story-leaving .story-board {overflow: visible}
 html.story-overlap {scroll-snap-type: none !important; overflow-anchor: none}
+
+/* Independent viewport control: never part of a moving illustration layer. */
+#kate .story-skip-control{position:absolute;z-index:60;right:22px;bottom:16px;top:auto;width:175px;height:40px;padding:0;border:0;border-radius:100px;background:#8e8e8e;color:#fff;font:700 18px/1.25 "Story Inter",Inter,Arial,sans-serif;text-transform:none;cursor:pointer}
+#kate .story-skip-control[hidden]{display:none!important}
+#kate .story-skip-control.is-return{width:126px}
+#kate .story-skip-control:focus-visible{outline:2px solid #242424;outline-offset:3px}
+@media(max-width:700px),(orientation:portrait){
+#kate .story-skip-control{right:20px;top:max(26px,env(safe-area-inset-top));bottom:auto;width:127px;height:36px;font-size:16px}
+#kate .story-skip-control.is-return{width:126px}
+}

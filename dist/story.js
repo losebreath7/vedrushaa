@@ -115,6 +115,46 @@
     page.hidden = true;
     page.inert = true;
   });
+  const storyControl = document.createElement('button');
+  storyControl.type = 'button';
+  storyControl.className = 'story-skip-control';
+  storyControl.hidden = true;
+  pin.append(storyControl);
+  let skipping = false;
+  function updateStoryControl() {
+    const last = active === pages.length-1;
+    storyControl.hidden = active < 1 || skipping;
+    storyControl.classList.toggle('is-return',last);
+    storyControl.textContent = last ? 'в начало' : 'пропустить';
+    storyControl.setAttribute('aria-label',last?'Вернуться к первой сцене истории':'Пропустить историю');
+  }
+  storyControl.addEventListener('click',()=>{
+    if(skipping || active<1 || finishMotion) return;
+    if(active===pages.length-1){
+      document.documentElement.classList.add('story-overlap');
+      window.scrollTo({top:scrollY+section.getBoundingClientRect().top+height,behavior:'instant'});
+      show(1,true);
+      document.documentElement.classList.remove('story-overlap');
+      return;
+    }
+    // Jump directly to the next section, keeping the currently visible artwork
+    // until its exit animation finishes. Never play intermediate story pages.
+    skipping=true;
+    updateStoryControl();
+    document.documentElement.classList.add('story-overlap');
+    window.scrollTo({top:scrollY+check.getBoundingClientRect().top,behavior:'instant'});
+    if(reduced.matches){
+      skipping=false;
+      document.documentElement.classList.remove('story-overlap');
+      readScroll(false);
+      return;
+    }
+    crossBoundary(check,false,()=>{
+      skipping=false;
+      readScroll(false);
+      updateStoryControl();
+    });
+  });
   let active = -1;
   let busyUntil = 0;
   let height = 0;
@@ -182,6 +222,7 @@
     speech(false);
     active=next;
     pin.dataset.step=next;
+    updateStoryControl();
     for(let i=Math.max(1,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-1]);
     page.hidden=false;
     page.inert=false;
@@ -197,7 +238,7 @@
       page.classList.remove('story-entering');
     });
   }
-  function crossBoundary(external, entering) {
+  function crossBoundary(external, entering, after) {
     if(reduced.matches)return;
     // Scroll is already at its destination. Align the two live sections for
     // the overlap, keeping their original layout and interactive controls.
@@ -214,10 +255,12 @@
       pin.style.translate='';
       boundaryTarget=null;
       document.documentElement.classList.remove('story-overlap');
+      if(after)after();
     });
   }
   function readScroll(animate=true) {
     if(boundaryTarget!==null && Math.abs(scrollY-boundaryTarget)>2 && finishMotion)finishMotion();
+    if(skipping)return;
     const position = -section.getBoundingClientRect().top / height;
     show(Math.max(0, Math.min(pages.length-1, Math.round(position))), animate);
   }

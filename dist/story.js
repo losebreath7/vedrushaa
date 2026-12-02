@@ -72,6 +72,7 @@
     if (article.firstChild) return;
     const board = document.createElement('div');
     board.className = 'story-board';
+    board.style.isolation = 'isolate';
     const layout = sceneLayout(scene);
     for (const layer of layout.layers) {
       const image = new Image();
@@ -83,11 +84,15 @@
       const height = mobile.matches ? 700 : 900;
       image.dataset.from = layer.from || (y+h < height*.4 ? 'top' :
         x+w/2 < width*.48 ? 'left' : x+w/2 > width*.52 ? 'right' : 'bottom');
+      // Keep scenery behind the main artwork regardless of the export order.
+      // Explicit depth overrides are available for intentional foreground details.
+      image.style.zIndex = String(layer.depth ?? (layer.from ? 30 : 10));
       place(image, layer.box, layer.from ? 'actor' : 'scenery');
       board.append(image);
     }
     const caption = document.createElement('p');
     caption.className = 'story-copy';
+    caption.style.zIndex = '50';
     place(caption, layout.caption.box, 'caption', layout.caption.size);
     for (const [words, style] of layout.caption.runs) {
       const span = document.createElement('span');

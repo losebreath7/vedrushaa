@@ -63,7 +63,7 @@
     const span=Math.max(1,self.end-self.start);
     const current=Math.max(0,Math.min(span,self.scroll()-self.start));
     const stay=current/span;
-    if(blocked() || reduced.matches || performance.now()-lastInput<120) return stay;
+    if(blocked() || root.classList.contains('story-overlap') || reduced.matches || performance.now()-lastInput<120) return stay;
     // Preserve native scrolling throughout the pinned story and oversized panels.
     if (freeRanges.some(([start,end]) => current >= start && current <= end)) return stay;
     let best=null, distance=Infinity;

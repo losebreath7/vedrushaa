@@ -16,7 +16,7 @@
   document.addEventListener('pointerdown', e => { if (!trigger.contains(e.target)) speech(false); });
 
   const pin = section.querySelector('.story-pin');
-  const mobile = matchMedia('(max-width:700px)');
+  const mobile = matchMedia('(max-width:700px), (orientation:portrait)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const scenes = window.kateScenes;
   const pages = [panel, classroom];
@@ -48,7 +48,7 @@
         width = Math.min(W-24, Math.max(w*sx, w*contain));
         left = Math.max(12, Math.min(x*sx,W-width-12));
         top = Math.max(mobile.matches ? 56 : 24,y*sy);
-        Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:font+'px',whiteSpace:'normal'});
+        Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:font+'px',whiteSpace:'pre-line'});
         continue;
       }
       const l = x<=edge, r = x+w>=dw-edge, t = y<=edge, b = y+h>=dh-edge;

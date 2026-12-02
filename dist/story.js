@@ -40,7 +40,11 @@
       image.alt = '';
       image.decoding = 'async';
       image.src = 'story-art/'+layer.src;
-      if (layer.from) image.dataset.from = layer.from;
+      const [x,y,w,h] = layer.box;
+      const width = mobile.matches ? 400 : 1920;
+      const height = mobile.matches ? 700 : 900;
+      image.dataset.from = layer.from || (y+h < height*.4 ? 'top' :
+        x+w/2 < width*.48 ? 'left' : x+w/2 > width*.52 ? 'right' : 'bottom');
       place(image, layer.box);
       board.append(image);
     }
@@ -72,59 +76,111 @@
   });
   let active = -1;
   let busyUntil = 0;
-  let animations = [];
-  let outgoing = null;
   let height = 0;
+  let finishMotion = null;
+  let boundaryTarget = null;
+  const home = document.getElementById('home');
+  const check = document.getElementById('check');
+  function layers(page) {
+    if (page === classroom) return ['pupil','teacher','back','left','front'].map(name=>classroom.querySelector('.'+name));
+    if (page === panel || page === home || page === check)
+      return Array.from(page.children).filter(el => !el.hidden &&
+        !el.matches('.hero-photo,#stars') && el.getClientRects().length);
+    return Array.from(page.querySelectorAll('[data-from]'));
+  }
+  function animateChange(old, page, external, cleanup) {
+    const animations = [];
+    function move(node, frames, delay, duration, easing) {
+      animations.push(node.animate(frames,{delay,duration,easing,fill:'both'}));
+    }
+    function slide(scene, entering, delay) {
+      const items = layers(scene);
+      if (!entering) items.reverse();
+      const stagger = Math.min(65,180/Math.max(1,items.length-1));
+      items.forEach((item,i) => {
+        const rect = item.getBoundingClientRect();
+        const edge = item.dataset.from || (rect.top+rect.height/2 < height*.25 ? 'top' :
+          rect.left+rect.width/2 < pin.clientWidth*.4 ? 'left' :
+          rect.left+rect.width/2 > pin.clientWidth*.6 ? 'right' : 'bottom');
+        const scale = item.closest('.story-board') ? Number(pin.style.getPropertyValue('--board-scale')) : 1;
+        const dx = edge==='left' ? -rect.right-3 : edge==='right' ? innerWidth-rect.left+3 : 0;
+        const dy = edge==='top' ? -rect.bottom-3 : edge==='bottom' ? innerHeight-rect.top+3 : 0;
+        const outside = {translate:dx/scale+'px '+dy/scale+'px'};
+        const rest = {translate:'0px 0px'};
+        move(item,entering?[outside,rest]:[rest,outside],delay+i*stagger,
+          entering?520:430,entering?'cubic-bezier(.18,.75,.22,1)':'cubic-bezier(.55,.02,.82,.4)');
+      });
+      return delay+Math.max(0,items.length-1)*stagger+(entering?520:430);
+    }
+    const before = old.querySelector('.story-copy,.caption');
+    const after = page.querySelector('.story-copy,.caption');
+    if (before) move(before,[{opacity:1},{opacity:0}],0,120,'ease-out');
+    const departed = slide(old,false,before?90:0);
+    const arrived = slide(page,true,departed-160);
+    if (after) move(after,[{opacity:0},{opacity:1}],arrived,150,'ease-out');
+    if (external) {
+      const entering = page===external;
+      move(external,entering?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],
+        80,departed+100,'ease-in-out');
+    }
+    busyUntil = performance.now()+arrived+(after?150:0);
+    function finish() {
+      animations.forEach(a=>a.cancel());
+      cleanup();
+      finishMotion=null;
+      busyUntil=0;
+    }
+    finishMotion=finish;
+    Promise.all(animations.map(a=>a.finished)).then(()=>{if(finishMotion===finish)finish();},()=>{});
+  }
   function show(next, animate) {
-    if (next === active) return;
-    const old = pages[active];
-    const page = pages[next];
-    const direction = next > active ? 1 : -1;
-    animations.forEach(a => a.cancel());
-    animations = [];
-    if (outgoing) outgoing.hidden = true;
-    outgoing = old;
-    if (old) old.inert = true;
+    if(next===active)return;
+    if(finishMotion)finishMotion();
+    const old=pages[active], page=pages[next];
     speech(false);
-    active = next;
-    pin.dataset.step = next;
-    // Loading one scene ahead keeps the initial page light on mobile.
-    for (let i=Math.max(2,next-1); i<=Math.min(pages.length-1,next+1); i++) {
-      populate(pages[i], scenes[i-2]);
-    }
-    page.hidden = false;
-    page.inert = false;
-    if (!old || !animate || reduced.matches) {
-      if (old) old.hidden = true;
-      outgoing = null;
-      busyUntil = 0;
-      return;
-    }
-    const move = (el, frames, options) => {
-      const a = el.animate(frames, {easing:'ease-in-out', ...options});
-      animations.push(a);
-      return a;
-    };
-    old.style.zIndex = '2';
-    page.style.zIndex = '1';
-    const exit = move(old, [{transform:'none'},{transform:'translateX('+(-100*direction)+'%)'}], {duration:420});
-    exit.onfinish = () => { old.hidden = true; old.style.zIndex = ''; };
-    const actors = Array.from(page.querySelectorAll('[data-from]'));
-    actors.forEach((actor,i) => {
-      const edge = actor.dataset.from;
-      const start = edge === 'bottom' ? 'translateY(105vh)' : edge === 'left' ? 'translateX(-105vw)' : 'translateX(105vw)';
-      move(actor,[{transform:start,opacity:0},{transform:'none',opacity:1}],{delay:400+i*100,duration:480,fill:'backwards'});
+    active=next;
+    pin.dataset.step=next;
+    for(let i=Math.max(2,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-2]);
+    page.hidden=false;
+    page.inert=false;
+    if(!old)return;
+    old.inert=true;
+    if(!animate || reduced.matches){old.hidden=true;return;}
+    // Both compositions share the paper background while their layers cross.
+    page.classList.add('story-entering');
+    old.classList.add('story-leaving');
+    animateChange(old,page,null,()=>{
+      old.hidden=true;
+      old.classList.remove('story-leaving');
+      page.classList.remove('story-entering');
     });
-    const caption = page.querySelector('.story-copy,.caption');
-    const end = actors.length ? 880+(actors.length-1)*100 : 420;
-    if (caption) move(caption,[{opacity:0},{opacity:1}],{delay:end,duration:170,fill:'backwards'});
-    busyUntil = performance.now()+end+(caption ? 170 : 0);
+  }
+  function crossBoundary(external, entering) {
+    if(reduced.matches)return;
+    // Scroll is already at its destination. Align the two live sections for
+    // the overlap, keeping their original layout and interactive controls.
+    document.documentElement.classList.add('story-overlap');
+    external.style.translate='0 '+(-external.getBoundingClientRect().top)+'px';
+    pin.style.translate='0 '+(-pin.getBoundingClientRect().top)+'px';
+    external.classList.add('story-boundary');
+    boundaryTarget=scrollY;
+    const story=pages[active];
+    animateChange(entering?external:story,entering?story:external,external,()=>{
+      external.classList.remove('story-boundary');
+    document.documentElement.classList.add('story-overlap');
+      external.style.translate='';
+      pin.style.translate='';
+      boundaryTarget=null;
+      document.documentElement.classList.remove('story-overlap');
+    });
   }
   function readScroll(animate=true) {
+    if(boundaryTarget!==null && Math.abs(scrollY-boundaryTarget)>2 && finishMotion)finishMotion();
     const position = -section.getBoundingClientRect().top / height;
     show(Math.max(0, Math.min(pages.length-1, Math.round(position))), animate);
   }
   function resize() {
+    if(finishMotion)finishMotion();
     height = pin.clientHeight;
     if (!height) return;
     section.style.height = (height*pages.length)+'px';
@@ -146,22 +202,27 @@
   const blocked = () => document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');
   function advance(dir, travel) {
     if (blocked()) return false;
+    if(performance.now()<busyUntil)return true;
     const bounds = section.getBoundingClientRect();
     const offset = -bounds.top;
     const last = (pages.length-1)*height;
-    let next;
+    let next, external=null, entering=false;
     if (offset < -2) {
       if(dir<0 || -offset>Math.max(travel,height+2)) return false;
-      next=0;
+      external=home; entering=true; next=0;
     } else if(offset>last+2) {
       if(dir>0 || offset-last>Math.max(travel,height+2)) return false;
-      next=pages.length-1;
+      external=check; entering=true; next=pages.length-1;
     } else {
-      if(performance.now()<busyUntil) return true;
       next=Math.round(offset/height)+dir;
+      if(next<0)external=home;
+      if(next>=pages.length)external=check;
     }
-    window.scrollTo({top:window.scrollY+bounds.top+next*height,behavior:'instant'});
-    readScroll();
+    if(finishMotion)finishMotion();
+    const target=external && !entering ? external.getBoundingClientRect().top : bounds.top+next*height;
+    window.scrollTo({top:scrollY+target,behavior:'instant'});
+    readScroll(!external);
+    if(external)crossBoundary(external,entering);
     return true;
   }
   let wheelTime = -Infinity, wheelDirection = 0, caughtWheel = false;

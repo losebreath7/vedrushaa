@@ -1,0 +1,42 @@
+@font-face {font-family: "Story Inter"; src: url("story-font/inter-story.woff") format("woff"); font-weight: 100 900; font-display: swap}
+#kate.story-ready .story-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  background: #f4f1e9;
+}
+.story-ready .story-page {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  background: #f4f1e9;
+  overflow: hidden;
+}
+.story-ready .story-page[hidden] {display: none !important}
+.story-ready .class-art {opacity: 1}
+.story-ready .story-board {
+  width: var(--board-width);
+  height: var(--board-height);
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform-origin: bottom center;
+  transform: translateX(-50%) scale(var(--board-scale));
+  overflow: hidden;
+}
+.story-board img,.story-board .story-copy {position:absolute; margin:0}
+.story-board .story-copy {
+  font-family: "Story Inter", Inter, Arial, sans-serif;
+  line-height: 1.25;
+  white-space: pre-line;
+  color: #242424;
+  text-transform: none;
+  letter-spacing: normal;
+}
+@media (prefers-reduced-motion:reduce) {
+  .story-ready .classroom .caption {display:block}
+  .story-ready .classroom .story-transcript {clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}

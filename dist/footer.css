@@ -1,0 +1,17 @@
+#site-footer{position:relative;display:block;isolation:isolate;overflow:hidden;height:200px;padding:0;background:#000;color:#fff;font-family:"Story Inter",Inter,Arial,sans-serif}
+#site-footer .footer-art{position:absolute;bottom:0;object-fit:contain;object-position:bottom;pointer-events:none}
+#site-footer .footer-left{left:2.6042%;width:280px;height:198px}
+#site-footer .footer-right{right:3.59375%;width:228px;height:190px}
+#site-footer .footer-center{position:absolute;inset:0;pointer-events:none}
+#site-footer .footer-actions{position:absolute;left:50%;top:111.5px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:28px;pointer-events:auto}
+#site-footer .footer-instagram{display:grid;place-items:center;width:32px;height:41px;color:white;font-size:inherit;letter-spacing:normal}
+#site-footer .footer-book{display:flex;align-items:center;justify-content:center;gap:4px;width:173px;height:41px;border-radius:100px;background:#d01616;color:#fff;font-size:20.648px;font-weight:700;line-height:1;text-transform:uppercase;white-space:nowrap;letter-spacing:normal}
+#site-footer .footer-privacy{position:absolute;left:50%;top:162px;transform:translateX(-50%);color:#868686;font-size:14px;line-height:1.2;white-space:nowrap}
+#site-footer .footer-book:hover{background:#b91111}
+#site-footer .footer-instagram:hover{color:#d01616}
+#site-footer.footer-motion:not(.footer-visible) .footer-left{translate:-110% 0}
+#site-footer.footer-motion:not(.footer-visible) .footer-right{translate:110% 0}
+#site-footer.footer-motion .footer-art{transition:translate .52s cubic-bezier(.18,.75,.22,1)}
+@media(max-width:850px){#site-footer .footer-left{width:min(27vw,280px);height:auto}#site-footer .footer-right{width:min(24vw,228px);height:auto}}
+@media(max-width:700px){#site-footer{height:240px;padding-bottom:env(safe-area-inset-bottom)}#site-footer .footer-actions{top:48px;gap:18px}#site-footer .footer-book{width:145px;height:38px;font-size:17px}#site-footer .footer-privacy{top:86px;font-size:12px}#site-footer .footer-left{width:min(39vw,185px);left:3%}#site-footer .footer-right{width:min(34vw,165px);right:3%}}
+@media(prefers-reduced-motion:reduce){#site-footer.footer-motion .footer-art{translate:none!important;transition:none}}

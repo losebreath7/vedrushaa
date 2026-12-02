@@ -27,8 +27,46 @@
     image.dataset.from = image.matches('.teacher,.front') ? 'right' : image.matches('.left') ? 'left' : 'bottom';
   });
   const sceneLayout = scene => scene[mobile.matches ? 'mobile' : 'desktop'];
-  function place(node, [x, y, w, h]) {
-    Object.assign(node.style, {left:x+'px', top:y+'px', width:w+'px', height:h+'px'});
+  // Lay out each exported layer in viewport coordinates, not a letterboxed artboard.
+  const geometry = new WeakMap();
+  function place(node, box, kind, size) {
+    geometry.set(node, {box,kind,size});
+  }
+  function layoutBoard(board) {
+    const W = pin.clientWidth, H = pin.clientHeight;
+    if (!W || !H) return;
+    const dw = mobile.matches ? 400 : 1920, dh = mobile.matches ? 700 : 900;
+    const sx = W/dw, sy = H/dh, contain = Math.min(sx,sy);
+    const edge = 2;
+    for (const node of board.children) {
+      const data = geometry.get(node);
+      if (!data) continue;
+      const [x,y,w,h] = data.box;
+      let left,top,width,height;
+      if (data.kind === 'caption') {
+        const font = Math.max(mobile.matches ? 14 : 16, data.size*contain);
+        width = Math.min(W-24, Math.max(w*sx, w*contain));
+        left = Math.max(12, Math.min(x*sx,W-width-12));
+        top = Math.max(mobile.matches ? 56 : 24,y*sy);
+        Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:font+'px',whiteSpace:'normal'});
+        continue;
+      }
+      const l = x<=edge, r = x+w>=dw-edge, t = y<=edge, b = y+h>=dh-edge;
+      // Preserve aspect ratio. Edge-spanning scenery covers its allocated region;
+      // interior actors retain contain scale and their relative ground/contact point.
+      const spanning = data.kind !== 'actor' && ((l&&r)||(t&&b));
+      const scale = spanning ? Math.max(sx,sy) : contain;
+      width=w*scale; height=h*scale;
+      left=(x+w/2)*sx-width/2;
+      top=(y+h)*sy-height;
+      if(l&&!r)left=0;
+      if(r&&!l)left=W-width;
+      if(t&&!b)top=0;
+      if(b&&!t)top=H-height;
+      if(l&&r)left=(W-width)/2;
+      if(t&&b)top=(H-height)/2;
+      Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+    }
   }
   function populate(article, scene) {
     if (article.firstChild) return;
@@ -45,13 +83,12 @@
       const height = mobile.matches ? 700 : 900;
       image.dataset.from = layer.from || (y+h < height*.4 ? 'top' :
         x+w/2 < width*.48 ? 'left' : x+w/2 > width*.52 ? 'right' : 'bottom');
-      place(image, layer.box);
+      place(image, layer.box, layer.from ? 'actor' : 'scenery');
       board.append(image);
     }
     const caption = document.createElement('p');
     caption.className = 'story-copy';
-    place(caption, layout.caption.box);
-    caption.style.fontSize = layout.caption.size+'px';
+    place(caption, layout.caption.box, 'caption', layout.caption.size);
     for (const [words, style] of layout.caption.runs) {
       const span = document.createElement('span');
       span.textContent = words;
@@ -61,6 +98,7 @@
     }
     board.append(caption);
     article.append(board);
+    layoutBoard(board);
   }
   for (const scene of scenes) {
     const article = document.createElement('article');
@@ -68,6 +106,9 @@
     pin.append(article);
     pages.push(article);
   }
+  const responsiveStyle = document.createElement('style');
+  responsiveStyle.textContent = '#kate.story-ready .story-board{inset:0;width:100%;height:100%;transform:none;overflow:visible}';
+  document.head.append(responsiveStyle);
   section.classList.add('story-ready');
   pages.forEach(page => {
     page.classList.add('story-page');
@@ -102,7 +143,7 @@
         const edge = item.dataset.from || (rect.top+rect.height/2 < height*.25 ? 'top' :
           rect.left+rect.width/2 < pin.clientWidth*.4 ? 'left' :
           rect.left+rect.width/2 > pin.clientWidth*.6 ? 'right' : 'bottom');
-        const scale = item.closest('.story-board') ? Number(pin.style.getPropertyValue('--board-scale')) : 1;
+        const scale = 1;
         const dx = edge==='left' ? -rect.right-3 : edge==='right' ? innerWidth-rect.left+3 : 0;
         const dy = edge==='top' ? -rect.bottom-3 : edge==='bottom' ? innerHeight-rect.top+3 : 0;
         const outside = {translate:dx/scale+'px '+dy/scale+'px'};
@@ -187,7 +228,8 @@
     const w = mobile.matches ? 400 : 1920, h = mobile.matches ? 700 : 900;
     pin.style.setProperty('--board-width',w+'px');
     pin.style.setProperty('--board-height',h+'px');
-    pin.style.setProperty('--board-scale',Math.min(pin.clientWidth/w,height/h));
+    pin.style.setProperty('--board-scale',1);
+    pin.querySelectorAll('.story-board').forEach(layoutBoard);
     readScroll(false);
   }
   mobile.addEventListener('change',() => {

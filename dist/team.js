@@ -9,6 +9,7 @@
   const phone=profile.querySelector('.team-phone'), art=phone.querySelector('.team-phone-art'), video=phone.querySelector('video'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   let videoRequest=0;
+  const availableVideos=new Map();
   const prev=profile.querySelector('.team-prev'), next=profile.querySelector('.team-next');
   const overview=profile.querySelector('.team-overview');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,21 +60,30 @@
   function resetVideo(){
     videoRequest++;
     video.pause();video.removeAttribute('src');video.load();
-    video.hidden=true;play.hidden=false;status.hidden=true;play.disabled=false;
+    video.hidden=true;play.hidden=true;status.hidden=true;play.disabled=false;
+  }
+  function videoUrl(index){return 'team-video-'+slugs[index]+'.mp4';}
+  async function checkVideo(index,request){
+    const url=videoUrl(index);
+    try{
+      if(!availableVideos.has(url)){
+        const response=await fetch(url,{method:'HEAD',cache:'no-cache'});
+        availableVideos.set(url,response.ok && /^(video\/|application\/octet-stream)/i.test(response.headers.get('content-type')||''));
+      }
+      if(request===videoRequest && !profile.hidden)play.hidden=!availableVideos.get(url);
+    }catch{if(request===videoRequest && !profile.hidden)play.hidden=false;}
   }
   play.addEventListener('click',()=>{
     videoRequest++;
     const request=videoRequest;
     status.hidden=true;play.hidden=true;video.hidden=false;
-    video.src='team-video-'+slugs[active]+'.mp4';
+    video.src=videoUrl(active);
     video.play().catch(error=>{
       if(request!==videoRequest)return;
-      if(error.name==='NotSupportedError'){
-        video.hidden=true;status.hidden=false;
-      }
+      video.hidden=true;play.hidden=false;status.hidden=true;
     });
   });
-  video.addEventListener('error',()=>{if(!video.getAttribute('src'))return;video.hidden=true;play.hidden=true;status.hidden=false;});
+  video.addEventListener('error',()=>{if(!video.getAttribute('src'))return;video.hidden=true;play.hidden=false;status.hidden=true;});
   function show(index){
     cancel();resetVideo();
     active=(index+names.length)%names.length;
@@ -84,6 +94,7 @@
     neo.hidden=active!==1;
     count.textContent=String(active+1).padStart(2,'0')+'/08';
     people.hidden=true;profile.hidden=false;
+    checkVideo(active,videoRequest);
     animate(phone,-innerWidth);animate(copy,-innerWidth*.25,50);animate(figure,innerWidth,50);
   }
   function back(){

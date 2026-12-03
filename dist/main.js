@@ -176,7 +176,7 @@ function playIntro(){
       intro.classList.add('tearing');
       endTear=setTimeout(finish,1050);
     }
-  },6000);
+  },4000);
 }
 el('skip').onclick=finish;
 el('replay').onclick=playIntro;

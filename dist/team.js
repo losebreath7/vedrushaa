@@ -20,6 +20,7 @@
   }
   let profileRequest=0;
   let requestedIndex=0;
+  let transitioning=false;
   let videoRequest=0;
   const availableVideos=new Map();
   // Temporary stock footage: Vanessa Garcia / Pexels 6324558.
@@ -111,29 +112,66 @@
     startVideo(selectedVideo,++videoRequest,false);
   });
   video.addEventListener('error',()=>{if(!video.getAttribute('src'))return;video.hidden=true;play.hidden=false;status.hidden=true;});
+  // Move all three visual groups together. Keep the navigation outside the motion.
+  function slideCard(entering){
+    if(reduced.matches)return Promise.resolve();
+    const distance=Math.ceil(section.getBoundingClientRect().width)+16;
+    const groups=[[phone,-distance],[copy,-distance],[figure,distance]];
+    const duration=entering?340:260;
+    const easing=entering?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.55,0,.85,.45)';
+    const animations=groups.map(([node,x])=>node.animate(
+      entering?[{translate:x+'px 0'},{translate:'0px 0'}]:
+      [{translate:'0px 0'},{translate:x+'px 0'}],
+      {duration,easing,fill:'both'}
+    ));
+    motion.push(...animations);
+    return Promise.all(animations.map(a=>a.finished.catch(()=>{})));
+  }
   async function show(index){
     const target=(index+names.length)%names.length;
     requestedIndex=target;
+    if(transitioning)return;
+    if(!profile.hidden && target===active)return;
+    transitioning=true;
     const request=++profileRequest;
     const figureSrc=buttons[target].querySelector('img').getAttribute('src');
-    await Promise.all([readyImage(phoneImages[target]),readyImage(figureSrc)]);
-    if(request!==profileRequest)return;
-    const first=profile.hidden;
-    cancel();resetVideo();
-    active=target;
-    name.textContent=names[active];
-    profile.dataset.person=String(active);
-    art.src=phoneImages[active];
-    figure.src=figureSrc;
-    neo.hidden=active!==1;
-    count.textContent=String(active+1).padStart(2,'0')+'/08';
-    people.hidden=true;profile.hidden=false;
-    checkVideo(active,videoRequest);
-    if(first){animate(phone,-innerWidth);animate(copy,-innerWidth*.25,50);animate(figure,innerWidth,50);}
-    else if(!reduced.matches){motion.push(phone.animate([{opacity:.85},{opacity:1}],{duration:180}),figure.animate([{opacity:.85},{opacity:1}],{duration:180}));}
+    try{
+      // Keep the current card visible until both incoming images are decoded.
+      await Promise.all([readyImage(phoneImages[target]),readyImage(figureSrc)]);
+      if(request!==profileRequest)return;
+      const first=profile.hidden;
+      cancel();
+      if(!first){
+        await slideCard(false);
+        if(request!==profileRequest)return;
+      }
+      // Swap content only while the outgoing elements are outside the viewport.
+      resetVideo();
+      active=target;
+      name.textContent=names[active];
+      profile.dataset.person=String(active);
+      art.src=phoneImages[active];
+      figure.src=figureSrc;
+      neo.hidden=active!==1;
+      count.textContent=String(active+1).padStart(2,'0')+'/08';
+      people.hidden=true;profile.hidden=false;
+      cancel();
+      const incoming=slideCard(true);
+      checkVideo(active,videoRequest);
+      await incoming;
+      if(request!==profileRequest)return;
+      cancel();
+    }finally{
+      if(request===profileRequest){
+        transitioning=false;
+        if(!profile.hidden && requestedIndex!==active)show(requestedIndex);
+      }
+    }
   }
   function back(){
     profileRequest++;
+    transitioning=false;
+    requestedIndex=active;
     cancel();resetVideo();
     profile.hidden=true;people.hidden=false;stopTimer();entered=true;reveal(true);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));

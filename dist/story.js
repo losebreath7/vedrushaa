@@ -194,11 +194,11 @@
       });
       return delay+Math.max(0,items.length-1)*stagger+(entering?520:430);
     }
-    const before = old.querySelector('.story-copy,.caption');
+    const before = old?.querySelector('.story-copy,.caption');
     const after = page.querySelector('.story-copy,.caption');
     if (before) move(before,[{opacity:1},{opacity:0}],0,120,'ease-out');
-    const departed = slide(old,false,before?90:0);
-    const arrived = slide(page,true,departed-160);
+    const departed = old ? slide(old,false,before?90:0) : 0;
+    const arrived = slide(page,true,old ? departed-160 : 0);
     if (after) move(after,[{opacity:0},{opacity:1}],arrived,150,'ease-out');
     if (external) {
       const entering = page===external;
@@ -284,7 +284,22 @@
   resize();
   new ResizeObserver(resize).observe(pin);
   window.addEventListener('vedrushaa:before-jump',()=>{if(finishMotion)finishMotion();});
-  window.addEventListener('vedrushaa:after-jump',()=>readScroll(false));
+  window.addEventListener('vedrushaa:after-jump',event=>{
+    readScroll(false);
+    const target=event.detail?.target;
+    if(!target || reduced.matches)return;
+    const page=target===section ? pages[active] : target;
+    if(!page || !layers(page).length)return;
+    if(finishMotion)finishMotion();
+    document.documentElement.classList.add('story-overlap');
+    boundaryTarget=scrollY;
+    // The same layer selection, edge offsets, stagger and easing as scroll.
+    // No outgoing or intermediate section is animated on a direct jump.
+    animateChange(null,page,null,()=>{
+      boundaryTarget=null;
+      document.documentElement.classList.remove('story-overlap');
+    });
+  });
   window.addEventListener('scroll',()=>readScroll(),{passive:true});
   // Wheel, keys and touch share the same stops, including the first and last.
   const blocked = () => document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');

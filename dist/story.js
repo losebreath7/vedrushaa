@@ -163,7 +163,7 @@
   const home = document.getElementById('home');
   const check = document.getElementById('check');
   function layers(page) {
-    if (page.id === 'gallery') return Array.from(page.querySelectorAll('.team-person,.team-copy,.team-figure,.team-controls,.team-video-slot')).filter(el=>el.getClientRects().length);
+    if (page.id === 'gallery') return Array.from(page.querySelectorAll('.team-person,.team-copy,.team-figure,.team-controls,.team-phone')).filter(el=>el.getClientRects().length);
     if (page.id === 'money-talks') return Array.from(page.querySelectorAll('.mt-scene > *, .mt-drawer:not([inert]) > *')).filter(el=>!el.closest('[inert]') && el.getClientRects().length);
     if (page === panel || page.matches('#home,#check,#journal,#feedback,#money'))
       return Array.from(page.children).filter(el => !el.hidden &&
@@ -202,8 +202,10 @@
     if (after) move(after,[{opacity:0},{opacity:1}],arrived,150,'ease-out');
     if (external) {
       const entering = page===external;
+      const phoneExit=external.id==='gallery' && page.id==='money' &&
+        external.querySelector('.team-profile:not([hidden])');
       move(external,entering?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],
-        80,departed+100,'ease-in-out');
+        phoneExit?departed:80,phoneExit?160:departed+100,'ease-in-out');
     }
     busyUntil = performance.now()+arrived+(after?150:0);
     function finish() {

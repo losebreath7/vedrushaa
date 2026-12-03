@@ -138,6 +138,7 @@ const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут',
 })();
 
 const intro = el('intro');
+intro.querySelector('.right').append(intro.querySelector('.academy-page').cloneNode(true));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const seam = Array.from({length:101}, (_,i) => {
   const x = 50 + .55*Math.sin(i*.21) + .3*Math.cos(i*2.1) + .16*Math.sin(i*3.77);
@@ -173,13 +174,12 @@ function playIntro(){
 el('skip').onclick=finish;
 el('replay').onclick=playIntro;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if (!el('links').hidden) menu.focus(); finish();closeMenu();}});
-const art = new Image();
-art.src = matchMedia('(max-width:700px)').matches?'intro-mobile.webp':'intro.webp';
 if(!reduced.matches && !location.hash && scrollY<2){
   playIntro();
-  art.decode().then(()=>{
+  const assets = [...intro.querySelectorAll('.left .academy-art img')];
+  Promise.allSettled(assets.map(img=>img.decode())).then(()=>{
     if (!intro.hidden && !intro.classList.contains('tearing')) playIntro();
-  }).catch(finish);
+  });
 }
 const ring = document.querySelector('.type-ring');
 const canvas = ring.querySelector('canvas');

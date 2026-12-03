@@ -12,32 +12,42 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let active=0, motion=[];
   const compact=matchMedia('(max-width:700px), (orientation:portrait)');
-  let revealTimer=0;
-  let entered=false;
+  let revealTimer=0, frame=0, entered=false;
   function reveal(open){
     people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
   }
-  function enter(){
-    if(entered)return;
-    entered=true;
-    clearTimeout(revealTimer);
-    reveal(false);
-    revealTimer=setTimeout(()=>reveal(true),420);
+  function stopTimer(){clearTimeout(revealTimer);revealTimer=0;}
+  function aligned(){
+    const r=section.getBoundingClientRect();
+    const h=document.documentElement.clientHeight;
+    return Math.abs(r.top)<=3 && r.bottom>=h-3;
   }
-  function leave(){
-    entered=false;
-    clearTimeout(revealTimer);
-    if(profile.hidden)reveal(false);
-  }
-  const visibility=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      if(entry.intersectionRatio>=.82)enter();
-      else if(entry.intersectionRatio<.2)leave();
+  function check(){
+    frame=0;
+    const r=section.getBoundingClientRect();
+    const h=document.documentElement.clientHeight;
+    if(r.bottom<=0 || r.top>=h){
+      stopTimer();entered=false;
+      if(profile.hidden)reveal(false);
+      return;
     }
-  },{threshold:[0,.2,.82]});
-  visibility.observe(section);
-  compact.addEventListener('change',()=>reveal(entered));
-  reveal(false);
+    if(entered||!profile.hidden)return;
+    if(!aligned()){stopTimer();return;}
+    if(!revealTimer){
+      revealTimer=setTimeout(()=>{
+        revealTimer=0;
+        if(!aligned()||!profile.hidden)return;
+        entered=true;reveal(true);
+      },2000);
+    }
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(check);}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('pageshow',schedule);
+  compact.addEventListener('change',()=>{reveal(entered);schedule();});
+  reduced.addEventListener('change',()=>reveal(entered));
+  reveal(false);schedule();
   function cancel(){motion.forEach(a=>a.cancel());motion=[];}
   function animate(node, x, delay=0){
     if(reduced.matches)return;
@@ -64,7 +74,7 @@
   }
   function back(){
     cancel();videoOpen(false);
-    profile.hidden=true;people.hidden=false;reveal(true);
+    profile.hidden=true;people.hidden=false;stopTimer();entered=true;reveal(true);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }

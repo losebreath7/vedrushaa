@@ -65,11 +65,7 @@
 
 /* Individual POV mockups — 1920 × 900 Figma composition. */
 #gallery .team-phone{position:absolute;left:0;top:0;width:41.666667%;height:100%;overflow:hidden;z-index:1;pointer-events:none}
-#gallery .team-phone-art{position:absolute;max-width:none;left:-18.5%;top:-2.04%;width:175.25%;height:116.65%;object-fit:fill;pointer-events:none}
-#gallery .team-phone.is-cropped .team-phone-art{inset:0;width:100%;height:100%;object-fit:fill}
-#gallery .team-profile[data-person="1"] .team-phone:not(.is-cropped) .team-phone-art{left:-21.38%;top:0;width:181.75%;height:120.89%}
-#gallery .team-profile[data-person="2"] .team-phone:not(.is-cropped) .team-phone-art{left:-17.92%;top:-2%;width:173.83%;height:115.89%}
-#gallery .team-profile[data-person="3"] .team-phone:not(.is-cropped) .team-phone-art{left:-22.02%;top:-1.78%;width:175.67%;height:117.11%}
+#gallery .team-phone-art{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none}
 #gallery .team-phone-screen{position:absolute;left:51.5%;top:9.3%;width:35%;height:65.6%;border-radius:8% / 4%;overflow:hidden;background:#171717;color:white;display:grid;place-items:center;pointer-events:auto}
 #gallery .team-phone-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#171717}
 #gallery .team-phone-island{position:absolute;top:2%;left:35%;width:30%;height:4%;border-radius:100px;background:#080808;pointer-events:none}
@@ -77,13 +73,21 @@
 #gallery .team-phone-play span{display:grid;place-items:center;width:clamp(35px,3.8vw,72px);aspect-ratio:1;border:1px solid #fff;border-radius:50%;font-size:clamp(15px,2vw,30px)}
 #gallery .team-phone-status{padding:10px;text-align:center;font-size:clamp(11px,.9vw,18px)}
 #gallery .team-phone [hidden]{display:none!important}
-#gallery .team-copy{left:41.82%;width:24%;z-index:2}
+#gallery .team-copy{left:41.82%;top:31.89%;width:24%;z-index:2;transform:none}
 #gallery .team-name{font-size:clamp(32px,4.79vw,92px);white-space:nowrap}
 #gallery .team-figure{left:66.4%;top:2%;width:33.6%;height:96%;object-fit:contain}
 #gallery .team-controls{z-index:4}
 #gallery .team-profile[data-person="4"] .team-figure{transform:scaleX(-1);left:73.9%;width:30.4%}
 @media(min-width:701px) and (orientation:landscape){
-#gallery .team-profile{inset:auto;left:50%;top:50%;width:min(100%,213.333333svh);height:auto;aspect-ratio:1920/900;transform:translate(-50%,-50%)}
+#gallery .team-profile{inset:auto;left:50%;top:50%;width:min(100%,213.333333svh);height:auto;aspect-ratio:1920/900;transform:translate(-50%,-50%);container-type:inline-size}
+#gallery .team-name{font-size:4.79cqw;line-height:.87}
+#gallery .team-profile[data-person="0"] .team-figure{left:66.40625%;top:2.44444%;width:33.59375%;height:98.11111%}
+#gallery .team-profile[data-person="1"] .team-figure{left:65.36458%;top:1.33333%;width:34.63542%;height:98.44444%}
+#gallery .team-profile[data-person="3"] .team-figure{left:67.23958%;top:2.88889%;width:29.42708%;height:94.22222%}
+#gallery .team-profile[data-person="4"] .team-figure{left:73.90625%;top:1.33333%;width:30.41667%;height:97.22222%}
+#gallery .team-profile[data-person="5"] .team-figure{left:67.55208%;top:3.44444%;width:29.06250%;height:93.11111%}
+#gallery .team-profile[data-person="6"] .team-figure{left:67.55208%;top:1.33333%;width:33.02083%;height:94%}
+#gallery .team-profile[data-person="7"] .team-figure{left:65.67708%;top:1.22222%;width:30.20833%;height:96.66667%}
 }
 @media(max-width:700px),(orientation:portrait){
 #gallery .team-copy{left:6%;top:11%;width:88%;transform:none}

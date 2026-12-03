@@ -9,7 +9,6 @@
   const phone=profile.querySelector('.team-phone'), art=phone.querySelector('.team-phone-art'), video=phone.querySelector('video'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   let videoRequest=0;
-  art.addEventListener('load',()=>{phone.classList.toggle('is-cropped',art.naturalWidth/art.naturalHeight<1.05);});
   const prev=profile.querySelector('.team-prev'), next=profile.querySelector('.team-next');
   const overview=profile.querySelector('.team-overview');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -62,20 +61,17 @@
     video.pause();video.removeAttribute('src');video.load();
     video.hidden=true;play.hidden=false;status.hidden=true;play.disabled=false;
   }
-  play.addEventListener('click',async()=>{
-    const request=++videoRequest;
-    play.disabled=true;status.hidden=true;
-    const source='team-video-'+slugs[active]+'.mp4';
-    try{
-      const response=await fetch(source,{method:'HEAD',cache:'no-cache'});
-      if(!response.ok||!/^video\//i.test(response.headers.get('content-type')||''))throw Error('missing video');
+  play.addEventListener('click',()=>{
+    videoRequest++;
+    const request=videoRequest;
+    status.hidden=true;play.hidden=true;video.hidden=false;
+    video.src='team-video-'+slugs[active]+'.mp4';
+    video.play().catch(error=>{
       if(request!==videoRequest)return;
-      video.src=source;video.hidden=false;play.hidden=true;
-      try{await video.play();}catch(e){/* Native controls remain available. */}
-    }catch(e){
-      if(request!==videoRequest)return;
-      status.hidden=false;play.hidden=true;
-    }finally{if(request===videoRequest)play.disabled=false;}
+      if(error.name==='NotSupportedError'){
+        video.hidden=true;status.hidden=false;
+      }
+    });
   });
   video.addEventListener('error',()=>{if(!video.getAttribute('src'))return;video.hidden=true;play.hidden=true;status.hidden=false;});
   function show(index){

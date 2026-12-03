@@ -283,6 +283,8 @@
   });
   resize();
   new ResizeObserver(resize).observe(pin);
+  window.addEventListener('vedrushaa:before-jump',()=>{if(finishMotion)finishMotion();});
+  window.addEventListener('vedrushaa:after-jump',()=>readScroll(false));
   window.addEventListener('scroll',()=>readScroll(),{passive:true});
   // Wheel, keys and touch share the same stops, including the first and last.
   const blocked = () => document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');

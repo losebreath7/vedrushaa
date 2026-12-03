@@ -105,6 +105,8 @@
     if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancel();
   },{capture:true});
   window.addEventListener('hashchange',cancel);
+  window.addEventListener('vedrushaa:before-jump',cancel);
+  window.addEventListener('vedrushaa:after-jump',cancel);
   window.addEventListener('visibilitychange',cancel);
   const change=()=>{cancel();setup();};
   if(desktop.addEventListener)desktop.addEventListener('change',change);

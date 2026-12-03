@@ -6,7 +6,7 @@
   const names=['Кейт','NEO','Арин','Ирада','Полина','Рима','Джули','Лиона'];
   const name=profile.querySelector('.team-name'), neo=profile.querySelector('.team-neo'), count=profile.querySelector('.team-count');
   const figure=profile.querySelector('.team-figure'), copy=profile.querySelector('.team-copy');
-  const phone=profile.querySelector('.team-phone'), art=phone.querySelector('.team-phone-art'), video=phone.querySelector('video'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
+  const phone=profile.querySelector('.team-phone'), art=phone.querySelector('.team-phone-art'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   const phoneSlugs=[slugs[0],slugs[1],slugs[2],slugs[6],slugs[4],slugs[3],slugs[7],slugs[5]];
   const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.png');
@@ -21,11 +21,10 @@
   let profileRequest=0;
   let requestedIndex=0;
   let transitioning=false;
-  let videoRequest=0;
+  let video=phone.querySelector('video');
   const availableVideos=new Map();
   // Temporary stock footage: Vanessa Garcia / Pexels 6324558.
-  const demoVideo='https://www.pexels.com/download/video/6324558/';
-  let selectedVideo=demoVideo;
+  const demoVideo='team-demo.mp4';
   const prev=profile.querySelector('.team-prev'), next=profile.querySelector('.team-next');
   const overview=profile.querySelector('.team-overview');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,57 +72,76 @@
     if(reduced.matches)return;
     motion.push(node.animate([{translate:x+'px 0'},{translate:'0px 0'}],{duration:520,delay,easing:'cubic-bezier(.18,.75,.22,1)',fill:'backwards'}));
   }
-  function resetVideo(){
-    videoRequest++;
-    video.pause();video.removeAttribute('src');video.load();
-    video.hidden=true;play.hidden=true;status.hidden=true;play.disabled=false;
+  async function videoSource(index){
+    const url='team-video-'+slugs[index]+'.mp4';
+    if(availableVideos.has(url))return availableVideos.get(url);
+    try{
+      const response=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(2500)});
+      const source=response.ok && /^(video\/|application\/octet-stream)/i.test(response.headers.get('content-type')||'')?url:demoVideo;
+      if(response.ok || response.status===404)availableVideos.set(url,source);
+      return source;
+    }catch{return demoVideo;}
   }
-  function videoUrl(index){return 'team-video-'+slugs[index]+'.mp4';}
-  function startVideo(source,request,muted){
-    if(request!==videoRequest || profile.hidden)return;
-    selectedVideo=source;
-    video.muted=muted;
-    video.loop=source===demoVideo;
-    video.playsInline=true;
-    video.hidden=false;play.hidden=true;
-    status.textContent=source===demoVideo?'Демо-видео':'';
-    status.hidden=source!==demoVideo;
-    video.src=source;
-    video.play().catch(()=>{
-      if(request!==videoRequest)return;
-      video.hidden=true;play.hidden=false;status.hidden=true;
+  async function prepareVideo(index){
+    const source=await videoSource(index);
+    if(video.getAttribute('src')===source && !video.error)return video;
+    const player=video.cloneNode(false);
+    player.muted=true;
+    player.loop=source===demoVideo;
+    player.poster=player.loop?'team-demo.jpg':'';
+    player.preload='auto';
+    await new Promise(resolve=>{
+      const finish=()=>{
+        clearTimeout(timer);
+        player.removeEventListener('loadeddata',finish);
+        player.removeEventListener('error',finish);
+        resolve();
+      };
+      const timer=setTimeout(finish,3500);
+      player.addEventListener('loadeddata',finish);
+      player.addEventListener('error',finish);
+      player.src=source;
+      player.load();
+    });
+    return player;
+  }
+  function playVideo(player){
+    player.hidden=false;
+    play.hidden=true;
+    player.play().catch(()=>{
+      if(video!==player || profile.hidden)return;
+      play.hidden=false;
+      status.hidden=true;
     });
   }
-  async function checkVideo(index,request){
-    const url=videoUrl(index);
-    try{
-      if(!availableVideos.has(url)){
-        const response=await fetch(url,{method:'HEAD',cache:'no-cache'});
-        availableVideos.set(url,response.ok && /^(video\/|application\/octet-stream)/i.test(response.headers.get('content-type')||''));
-      }
-      if(request===videoRequest && !profile.hidden){
-        selectedVideo=availableVideos.get(url)?url:demoVideo;
-        play.querySelector('small').textContent=selectedVideo===demoVideo?'Демо-видео':'Видеовизитка';
-        startVideo(selectedVideo,request,true);
-      }
-    }catch{if(request===videoRequest && !profile.hidden){selectedVideo=demoVideo;play.querySelector('small').textContent='Демо-видео';startVideo(demoVideo,request,true);}}
+  function displayVideo(player){
+    if(player!==video){
+      video.pause();
+      video.replaceWith(player);
+      video=player;
+    }
+    const demo=video.getAttribute('src')===demoVideo;
+    status.textContent=demo?'Демо-видео':'';
+    status.hidden=!demo;
+    play.querySelector('small').textContent=demo?'Демо-видео':'Видеовизитка';
+    playVideo(player);
   }
   play.addEventListener('click',()=>{
-    startVideo(selectedVideo,++videoRequest,false);
+    video.muted=false;
+    if(video.error)video.load();
+    playVideo(video);
   });
-  video.addEventListener('error',()=>{if(!video.getAttribute('src'))return;video.hidden=true;play.hidden=false;status.hidden=true;});
-  // Move all three visual groups together. Keep the navigation outside the motion.
   function slideCard(entering){
     if(reduced.matches)return Promise.resolve();
-    const distance=Math.ceil(section.getBoundingClientRect().width)+16;
-    const groups=[[phone,-distance],[copy,-distance],[figure,distance]];
-    const duration=entering?340:260;
-    const easing=entering?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.55,0,.85,.45)';
-    const animations=groups.map(([node,x])=>node.animate(
-      entering?[{translate:x+'px 0'},{translate:'0px 0'}]:
-      [{translate:'0px 0'},{translate:x+'px 0'}],
-      {duration,easing,fill:'both'}
-    ));
+    const distance=Math.ceil(section.getBoundingClientRect().height)+16;
+    const center={translate:'0px 0px'};
+    const frames=entering?[{translate:'0px -'+distance+'px'},center]:
+      [center,{translate:'0px '+distance+'px'}];
+    const animations=[phone,copy,figure].map(node=>node.animate(frames,{
+      duration:entering?340:260,
+      easing:entering?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.55,0,.85,.45)',
+      fill:'both'
+    }));
     motion.push(...animations);
     return Promise.all(animations.map(a=>a.finished.catch(()=>{})));
   }
@@ -137,7 +155,7 @@
     const figureSrc=buttons[target].querySelector('img').getAttribute('src');
     try{
       // Keep the current card visible until both incoming images are decoded.
-      await Promise.all([readyImage(phoneImages[target]),readyImage(figureSrc)]);
+      const [player]=await Promise.all([prepareVideo(target),readyImage(phoneImages[target]),readyImage(figureSrc)]);
       if(request!==profileRequest)return;
       const first=profile.hidden;
       cancel();
@@ -146,7 +164,6 @@
         if(request!==profileRequest)return;
       }
       // Swap content only while the outgoing elements are outside the viewport.
-      resetVideo();
       active=target;
       name.textContent=names[active];
       profile.dataset.person=String(active);
@@ -157,7 +174,7 @@
       people.hidden=true;profile.hidden=false;
       cancel();
       const incoming=slideCard(true);
-      checkVideo(active,videoRequest);
+      displayVideo(player);
       await incoming;
       if(request!==profileRequest)return;
       cancel();
@@ -172,7 +189,7 @@
     profileRequest++;
     transitioning=false;
     requestedIndex=active;
-    cancel();resetVideo();
+    cancel();video.pause();
     profile.hidden=true;people.hidden=false;stopTimer();entered=true;reveal(true);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});

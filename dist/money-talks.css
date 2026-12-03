@@ -29,7 +29,7 @@ main #money-talks{background:#fff;min-height:0;height:auto;overflow:visible;colo
 /* Payment drawer: Figma 46:27. Keep the existing animated wallet and opener. */
 #money-talks .mt-payment{position:absolute;z-index:1;left:12.0833%;top:19.1111%;width:40.1042%;color:#3b3b3b;display:flex;flex-direction:column;align-items:flex-start;gap:0}
 #money-talks .mt-payment .mt-payment-title{position:static;font:900 clamp(24px,min(3.0208vw,6.4444svh),58px)/1.2 Inter,Arial,sans-serif;letter-spacing:normal;margin:0 0 3.3333svh;color:#3b3b3b}
-#money-talks .mt-payment-details{display:grid;gap:2.5svh;width:100%;margin:0 0 5.3svh;padding:0}
+#money-talks .mt-payment-details{display:grid;grid-template-rows:minmax(15svh,auto) minmax(12.2222svh,auto) minmax(11.8889svh,auto);gap:0;width:100%;margin:0 0 5.3svh;padding:0}
 #money-talks .mt-payment-details>div{display:grid;grid-template-columns:23.3766% minmax(0,1fr);column-gap:3.2468%;align-items:start}
 #money-talks .mt-payment-details dt{font:700 clamp(12px,min(.9375vw,2svh),18px)/1.25 Inter,Arial,sans-serif;color:#d01616;margin:0;padding-top:.45svh}
 #money-talks .mt-payment-details dd{font:500 clamp(13px,min(1.1458vw,2.4444svh),22px)/1.23 Inter,Arial,sans-serif;margin:0;color:#3b3b3b}
@@ -37,12 +37,13 @@ main #money-talks{background:#fff;min-height:0;height:auto;overflow:visible;colo
 #money-talks .mt-payment-book span{font-size:1.32em;line-height:1}
 #money-talks .mt-payment-book:focus-visible{outline:2px solid #3b3b3b;outline-offset:4px}
 #money-talks .mt-close{z-index:2}
-@media(max-width:900px),(max-aspect-ratio:5/4){
+#money-talks .mt-drawer .mt-wallet{position:absolute;left:44.74%;top:9.56%;width:63.6%;height:90.44%;object-fit:cover}
+@media(max-width:900px),(max-aspect-ratio:5/4),(max-height:500px){
 #money-talks .mt-drawer{height:auto;min-height:0}
 #money-talks.is-open .mt-drawer{max-height:1600px}
 #money-talks .mt-payment{position:relative;left:auto;top:auto;width:auto;margin:0;padding:clamp(72px,13vw,120px) 6vw 10px}
 #money-talks .mt-payment .mt-payment-title{font-size:clamp(28px,6.2vw,48px);margin-bottom:28px}
-#money-talks .mt-payment-details{gap:20px;margin-bottom:28px}
+#money-talks .mt-payment-details{grid-template-rows:none;gap:20px;margin-bottom:28px}
 #money-talks .mt-payment-details>div{grid-template-columns:1fr;gap:6px}
 #money-talks .mt-payment-details dt{font-size:14px;padding:0}
 #money-talks .mt-payment-details dd{font-size:clamp(15px,3.8vw,19px);line-height:1.4}

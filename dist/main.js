@@ -229,28 +229,46 @@ const ring = document.querySelector('.type-ring');
 const canvas = ring.querySelector('canvas');
 canvas.width=856;canvas.height=342;
 const ctx=canvas.getContext('2d');
-const words=Array.from('TOO HOT TO SPEAK BAD ENGLISH · ');
-let ringFrame;
+const words=Array.from('GOOD ENGLISH IS FUCKING SEXY · '.repeat(2));
+const tau=Math.PI*2;
+let ringFrame=0, ringAngle=-Math.PI/2, ringTime=null, ringPaused=false;
 function drawRing(t){
   if(!ctx)return;
+  if(ringTime!==null&&!ringPaused&&!reduced.matches)
+    ringAngle-=Math.min(50,t-ringTime)*tau/18000;
+  ringTime=t;
   ring.classList.add('moving');
   ctx.clearRect(0,0,856,342);
-  ctx.font='300 42px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
-  words.map((char,i)=>({char,a:i*2*Math.PI/words.length+t*.00020})).sort((a,b)=>Math.sin(a.a)-Math.sin(b.a)).forEach(({char,a})=>{
-    const depth=Math.sin(a);
+  ctx.font='700 49px Inter, Arial, sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const widths=words.map(char=>ctx.measureText(char).width+2);
+  const total=widths.reduce((a,b)=>a+b,0);
+  let offset=0;
+  const glyphs=words.map((char,i)=>{
+    const a=ringAngle+(offset+widths[i]/2)*tau/total;
+    offset+=widths[i];
+    return {char,a,depth:Math.cos(a)};
+  }).sort((a,b)=>a.depth-b.depth);
+  glyphs.forEach(({char,a,depth})=>{
+    if(Math.abs(depth)<.035)return;
     ctx.save();
-    ctx.translate(428+380*Math.cos(a),171+98*depth-19*Math.cos(a));
-    ctx.scale(-depth,1);
-    ctx.fillStyle='rgba(240,237,230,'+(.57+.31*depth)+')';
-    ctx.fillText(char.toLowerCase(),0,0);ctx.restore();
+    ctx.translate(428+374*Math.sin(a),171+78*depth);
+    ctx.scale(Math.max(.12,Math.abs(depth)),1);
+    ctx.fillStyle=depth>=0?'#f4f1e9':'rgba(244,241,233,.42)';
+    ctx.fillText(char,0,0);
+    ctx.restore();
   });
-  ringFrame=requestAnimationFrame(drawRing);
+  ringFrame=0;
+  if(!reduced.matches&&!document.hidden&&!ringPaused)ringFrame=requestAnimationFrame(drawRing);
 }
 function setRing(){
-  cancelAnimationFrame(ringFrame);
-  ring.classList.remove('moving');
-  if(!reduced.matches && !document.hidden) ringFrame=requestAnimationFrame(drawRing);
+  if(ringFrame)cancelAnimationFrame(ringFrame);
+  ringFrame=0;ringTime=null;
+  if(!document.hidden)drawRing(performance.now());
 }
+ring.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){ringPaused=true;setRing();}});
+ring.addEventListener('pointerleave',()=>{ringPaused=false;setRing();});
 reduced.addEventListener('change',setRing);
 document.addEventListener('visibilitychange',setRing);
+document.fonts?.ready.then(setRing);
 setRing();

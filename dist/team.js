@@ -5,18 +5,21 @@
   const buttons=[...people.querySelectorAll('.team-person')];
   const names=['Кейт','NEO','Арин','Ирада','Полина','Рима','Джули','Лиона'];
   const name=profile.querySelector('.team-name'), neo=profile.querySelector('.team-neo'), count=profile.querySelector('.team-count');
-  const figure=profile.querySelector('.team-figure'), copy=profile.querySelector('.team-copy');
-  const phone=profile.querySelector('.team-phone'), art=phone.querySelector('.team-phone-art'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
+  let figure=profile.querySelector('.team-figure');
+  const copy=profile.querySelector('.team-copy');
+  const phone=profile.querySelector('.team-phone'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   const phoneSlugs=[slugs[0],slugs[1],slugs[2],slugs[6],slugs[4],slugs[3],slugs[7],slugs[5]];
   const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.png');
-  const imageCache=new Map();
-  function readyImage(src){
-    if(!imageCache.has(src)){
-      const img=new Image();img.src=src;
-      imageCache.set(src,img.decode().catch(()=>{imageCache.delete(src);}));
-    }
-    return imageCache.get(src);
+  let art=phone.querySelector('.team-phone-art');
+  async function prepareImage(template,src){
+    const image=new Image();
+    image.className=template.className;
+    image.alt=template.alt;
+    image.decoding='sync';
+    image.src=src;
+    await image.decode();
+    return image;
   }
   let profileRequest=0;
   let requestedIndex=0;
@@ -133,15 +136,19 @@
   });
   function slideCard(entering){
     if(reduced.matches)return Promise.resolve();
-    const distance=Math.ceil(section.getBoundingClientRect().height)+16;
+    const bounds=section.getBoundingClientRect();
+    const left=Math.max(phone.getBoundingClientRect().right,copy.getBoundingClientRect().right)-bounds.left;
+    const right=bounds.right-figure.getBoundingClientRect().left;
     const center={translate:'0px 0px'};
-    const frames=entering?[{translate:'0px -'+distance+'px'},center]:
-      [center,{translate:'0px '+distance+'px'}];
-    const animations=[phone,copy,figure].map(node=>node.animate(frames,{
-      duration:entering?340:260,
-      easing:entering?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.55,0,.85,.45)',
-      fill:'both'
-    }));
+    const animations=[phone,copy,figure].map(node=>{
+      const offset=node===figure?right:-left;
+      const outside={translate:offset+'px 0px'};
+      return node.animate(entering?[outside,center]:[center,outside],{
+        duration:entering?340:260,
+        easing:entering?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.55,0,.85,.45)',
+        fill:'both'
+      });
+    });
     motion.push(...animations);
     return Promise.all(animations.map(a=>a.finished.catch(()=>{})));
   }
@@ -155,7 +162,9 @@
     const figureSrc=buttons[target].querySelector('img').getAttribute('src');
     try{
       // Keep the current card visible until both incoming images are decoded.
-      const [player]=await Promise.all([prepareVideo(target),readyImage(phoneImages[target]),readyImage(figureSrc)]);
+      const [player,nextArt,nextFigure]=await Promise.all([
+        prepareVideo(target),prepareImage(art,phoneImages[target]),prepareImage(figure,figureSrc)
+      ]);
       if(request!==profileRequest)return;
       const first=profile.hidden;
       cancel();
@@ -167,8 +176,10 @@
       active=target;
       name.textContent=names[active];
       profile.dataset.person=String(active);
-      art.src=phoneImages[active];
-      figure.src=figureSrc;
+      art.replaceWith(nextArt);
+      art=nextArt;
+      figure.replaceWith(nextFigure);
+      figure=nextFigure;
       neo.hidden=active!==1;
       count.textContent=String(active+1).padStart(2,'0')+'/08';
       people.hidden=true;profile.hidden=false;
@@ -178,6 +189,9 @@
       await incoming;
       if(request!==profileRequest)return;
       cancel();
+    }catch(error){
+      requestedIndex=active;
+      console.warn('Team card could not be prepared',error);
     }finally{
       if(request===profileRequest){
         transitioning=false;
@@ -194,8 +208,6 @@
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }
-  function warmImages(){phoneImages.forEach(readyImage);buttons.forEach(b=>readyImage(b.querySelector('img').getAttribute('src')));}
-  if('requestIdleCallback' in window)requestIdleCallback(warmImages,{timeout:1500});else setTimeout(warmImages,500);
   buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i).then(()=>{if(!profile.hidden)overview.focus({preventScroll:true});});}));
   prev.addEventListener('click',()=>show(requestedIndex-1));
   next.addEventListener('click',()=>show(requestedIndex+1));

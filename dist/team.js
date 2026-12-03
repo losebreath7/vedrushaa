@@ -10,6 +10,9 @@
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   let videoRequest=0;
   const availableVideos=new Map();
+  // Temporary stock footage: Vanessa Garcia / Pexels 6324558.
+  const demoVideo='https://www.pexels.com/download/video/6324558/';
+  let selectedVideo=demoVideo;
   const prev=profile.querySelector('.team-prev'), next=profile.querySelector('.team-next');
   const overview=profile.querySelector('.team-overview');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,14 +73,18 @@
         const response=await fetch(url,{method:'HEAD',cache:'no-cache'});
         availableVideos.set(url,response.ok && /^(video\/|application\/octet-stream)/i.test(response.headers.get('content-type')||''));
       }
-      if(request===videoRequest && !profile.hidden)play.hidden=!availableVideos.get(url);
-    }catch{if(request===videoRequest && !profile.hidden)play.hidden=false;}
+      if(request===videoRequest && !profile.hidden){
+        selectedVideo=availableVideos.get(url)?url:demoVideo;
+        play.querySelector('small').textContent=selectedVideo===demoVideo?'Демо-видео':'Видеовизитка';
+        play.hidden=false;
+      }
+    }catch{if(request===videoRequest && !profile.hidden){selectedVideo=demoVideo;play.querySelector('small').textContent='Демо-видео';play.hidden=false;}}
   }
   play.addEventListener('click',()=>{
     videoRequest++;
     const request=videoRequest;
     status.hidden=true;play.hidden=true;video.hidden=false;
-    video.src=videoUrl(active);
+    video.src=selectedVideo;
     video.play().catch(error=>{
       if(request!==videoRequest)return;
       video.hidden=true;play.hidden=false;status.hidden=true;

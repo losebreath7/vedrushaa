@@ -39,3 +39,26 @@
 #gallery .team-controls{bottom:2%;left:5%;right:5%}
 }
 @media(prefers-reduced-motion:reduce){#gallery *{transition:none!important}}
+
+/* Team collage: Figma 133:853 → 137:1184, reference canvas 1920 × 900. */
+#gallery .people[hidden],#gallery .team-profile[hidden]{display:none!important}
+#gallery .team-person span{display:none}
+@media (min-width:701px) and (orientation:landscape){
+#gallery .people{position:absolute;inset:auto;left:50%;top:50%;width:min(100%,213.333333svh);height:auto;aspect-ratio:1920/900;transform:translate(-50%,-50%);overflow:visible}
+#gallery .team-person{left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);transition:left 850ms cubic-bezier(.22,.75,.22,1),top 850ms cubic-bezier(.22,.75,.22,1),width 850ms cubic-bezier(.22,.75,.22,1),height 850ms cubic-bezier(.22,.75,.22,1);scale:none;opacity:1;pointer-events:none}
+#gallery .people.is-spread .team-person{left:var(--ex);top:var(--ey);width:var(--ew);height:var(--eh);pointer-events:auto}
+#gallery .team-person img{width:100%;height:100%;object-fit:contain;display:block}
+#gallery .people:has(.team-person:hover) .team-person:not(:hover){opacity:1}
+#gallery .team-person:hover{scale:none}
+#gallery .team-person[data-person="2"] img{transform:scaleX(-1)}
+#gallery .team-person[data-person="0"]{--sx:3.906250%;--sy:19.222222%;--sw:29.062500%;--sh:82.666667%;--ex:13.385417%;--ey:5.111111%;--ew:17.395833%;--eh:49.555556%;z-index:3}
+#gallery .team-person[data-person="1"]{--sx:33.489583%;--sy:23.333333%;--sw:30.104167%;--sh:85.555556%;--ex:36.354167%;--ey:6.333333%;--ew:16.614583%;--eh:47.222222%;z-index:5}
+#gallery .team-person[data-person="2"]{--sx:57.500000%;--sy:25.666667%;--sw:27.708333%;--sh:88.666667%;--ex:59.427083%;--ey:8.111111%;--ew:14.531250%;--eh:46.555556%;z-index:1}
+#gallery .team-person[data-person="3"]{--sx:80.260417%;--sy:25.666667%;--sw:26.354167%;--sh:84.333333%;--ex:83.125000%;--ey:8.888889%;--ew:14.062500%;--eh:45.111111%;z-index:2}
+#gallery .team-person[data-person="4"]{--sx:-6.614583%;--sy:50.000000%;--sw:30.416667%;--sh:97.222222%;--ex:2.083333%;--ey:45.222222%;--ew:16.250000%;--eh:52.000000%;z-index:6}
+#gallery .team-person[data-person="5"]{--sx:19.739583%;--sy:41.444444%;--sw:28.802083%;--sh:92.222222%;--ex:26.458333%;--ey:50.000000%;--ew:15.364583%;--eh:49.222222%;z-index:7}
+#gallery .team-person[data-person="6"]{--sx:40.572917%;--sy:44.777778%;--sw:36.875000%;--sh:107.666667%;--ex:46.718750%;--ey:48.888889%;--ew:16.927083%;--eh:49.333333%;z-index:8}
+#gallery .team-person[data-person="7"]{--sx:65.468750%;--sy:43.444444%;--sw:35.572917%;--sh:98.777778%;--ex:66.718750%;--ey:47.222222%;--ew:19.010417%;--eh:52.777778%;z-index:4}
+}
+@media(max-width:700px),(orientation:portrait){#gallery .team-person img{height:100%}}
+@media(prefers-reduced-motion:reduce){#gallery .team-person{transition:none!important}}

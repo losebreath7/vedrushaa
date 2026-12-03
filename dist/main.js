@@ -229,9 +229,9 @@ const ring = document.querySelector('.type-ring');
 const canvas = ring.querySelector('canvas');
 canvas.width=856;canvas.height=342;
 const ctx=canvas.getContext('2d');
-const words=Array.from('GOOD ENGLISH IS FUCKING SEXY · ');
+const words=Array.from('GOOD ENGLISH IS FUCKING SEXY · '.repeat(2));
 const tau=Math.PI*2;
-let ringFrame=0, ringAngle=-.48, ringTime=null, ringPaused=false;
+let ringFrame=0, ringAngle=-Math.PI/2, ringTime=null, ringPaused=false;
 function drawRing(t){
   if(!ctx)return;
   if(ringTime!==null&&!ringPaused&&!reduced.matches)

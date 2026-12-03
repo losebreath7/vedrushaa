@@ -28,21 +28,44 @@ menu.onclick=()=>{
   linksPanel.getBoundingClientRect();
   linksPanel.classList.add('is-open');
 };
-linksPanel.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#"]');
+// Explicit navigation jumps directly; wheel/touch transitions remain independent.
+function jumpToSection(hash) {
+  let target=document.getElementById(hash.slice(1));
+  if(hash==='#money-talks' && (!target || target.hidden)) {
+    hash='#money'; target=el('money');
+  }
+  if(!target || target.hidden)return false;
+  const root=document.documentElement;
+  window.dispatchEvent(new Event('vedrushaa:before-jump'));
+  clearTimeout(menuTimer);
+  linksPanel.classList.remove('is-open');
+  linksPanel.hidden=true;
+  menu.setAttribute('aria-expanded','false');
+  menu.textContent='MENU (+)';
+  root.classList.remove('menu-open');
+  if(location.hash!==hash)history.pushState(null,'',hash);
+  target.scrollIntoView({block:'start',behavior:'instant'});
+  window.dispatchEvent(new Event('vedrushaa:after-jump'));
+  if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
+  target.focus({preventScroll:true});
+  return true;
+}
+document.addEventListener('click',event=>{
+  if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+  const link=event.target instanceof Element && event.target.closest('#links a[href^="#"], #home a[href^="#"]');
   if(!link)return;
-  event.preventDefault();
-  const hash=link.getAttribute('href');
-  closeMenu(()=>{
-    const target=document.querySelector(hash);
-    if(target && !target.hidden){
-      history.pushState(null,'',hash);
-      target.scrollIntoView({block:'start',behavior:'smooth'});
-    }else if(hash==='#money-talks'){
-      window.location.hash='money';
-    }
-  });
+  if(jumpToSection(link.getAttribute('href')))event.preventDefault();
 });
+// The hero video is already loading during the intro. Respect reduced motion
+// by showing its first decoded frame rather than restoring a static poster.
+const heroVideo=document.querySelector('#home .hero-video');
+if(heroVideo){
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const syncVideo=()=>{if(motion.matches){heroVideo.autoplay=false;heroVideo.pause();}else{heroVideo.autoplay=true;heroVideo.play().catch(()=>{});}};
+  syncVideo();
+  if(motion.addEventListener)motion.addEventListener('change',syncVideo);
+  else motion.addListener(syncVideo);
+}
 document.addEventListener('pointerdown',event=>{
   if(!el('site-nav').contains(event.target)&&!linksPanel.hidden)closeMenu();
 });

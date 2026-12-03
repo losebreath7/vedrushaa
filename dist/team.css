@@ -111,3 +111,17 @@
 #gallery .team-phone-video{display:block;object-position:center}
 #gallery .team-phone-play{z-index:1;cursor:pointer}
 #gallery .team-phone-status{position:absolute;z-index:2;top:7%;left:0;right:0;width:max-content;max-width:90%;margin:auto;padding:3px 7px;border-radius:8px;background:#0009;color:white;font-size:clamp(8px,.65vw,12px);pointer-events:none}
+
+/* Phone follows the actual section edges, not the letterboxed 1920:900 layout.
+   Artwork and screen share one 800:900 coordinate space. */
+#gallery .team-profile{inset:0;left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;container-type:normal;overflow:hidden}
+#gallery .team-profile-layout{position:absolute;inset:0;z-index:2;pointer-events:none}
+#gallery .team-profile-layout .team-copy,#gallery .team-profile-layout .team-controls{pointer-events:auto}
+#gallery .team-phone{left:0;top:auto;bottom:0;height:auto;aspect-ratio:800/900}
+@media(min-width:701px) and (orientation:landscape){
+#gallery .team-profile-layout{inset:auto;left:50%;top:50%;width:min(100%,213.333333svh);height:auto;aspect-ratio:1920/900;transform:translate(-50%,-50%);container-type:inline-size}
+#gallery .team-phone{width:min(41.666667%,88.888889svh)}
+}
+@media(max-width:700px),(orientation:portrait){
+#gallery .team-phone{width:55%;bottom:0}
+}

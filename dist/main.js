@@ -148,9 +148,11 @@ const points = arr => arr.map(([x,y])=>x+'% '+y+'%').join(',');
 intro.querySelector('.left').style.clipPath = 'polygon(0 0,'+points(seam)+',0 100%)';
 intro.querySelector('.right').style.clipPath = 'polygon(100% 0,100% 100%,'+points(seam.slice().reverse().map(([x,y])=>[x-.04,y]))+')';
 let startTear, endTear;
+const tearEffect = window.createInterludeTear?.(intro);
 function finish(){
   clearTimeout(startTear);
   clearTimeout(endTear);
+  tearEffect?.reset();
   if (intro.hidden) return;
   const restoreFocus = intro.contains(document.activeElement);
   intro.hidden=true;
@@ -167,8 +169,13 @@ function playIntro(){
   document.querySelectorAll('#site-nav,header,main,footer').forEach(n=>n.inert=true);
   startTear=setTimeout(()=>{
     if (reduced.matches) return finish();
-    intro.classList.add('tearing');
-    endTear=setTimeout(finish,1050);
+    if (tearEffect && !intro.hasAttribute('data-legacy-tear')) {
+      intro.classList.add('interlude-running');
+      tearEffect.run(finish);
+    } else {
+      intro.classList.add('tearing');
+      endTear=setTimeout(finish,1050);
+    }
   },6000);
 }
 el('skip').onclick=finish;
@@ -178,7 +185,7 @@ if(!reduced.matches && !location.hash && scrollY<2){
   playIntro();
   const assets = [...intro.querySelectorAll('.left .academy-art img')];
   Promise.allSettled(assets.map(img=>img.decode())).then(()=>{
-    if (!intro.hidden && !intro.classList.contains('tearing')) playIntro();
+    if (!intro.hidden && !intro.classList.contains('tearing') && !intro.classList.contains('interlude-running')) playIntro();
   });
 }
 const ring = document.querySelector('.type-ring');

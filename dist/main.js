@@ -12,6 +12,7 @@ function closeMenu(after) {
   menu.textContent='MENU (+)';
   const finishClose=()=>{
     linksPanel.hidden=true;
+    linksPanel.classList.remove('is-navigating');
     document.documentElement.classList.remove('menu-open');
     if(after)after();
   };
@@ -21,6 +22,7 @@ function closeMenu(after) {
 menu.onclick=()=>{
   if(menu.getAttribute('aria-expanded')==='true')return closeMenu();
   clearTimeout(menuTimer);
+  linksPanel.classList.remove('is-navigating');
   linksPanel.hidden=false;
   document.documentElement.classList.add('menu-open');
   menu.textContent='MENU (−)';
@@ -35,19 +37,19 @@ function jumpToSection(hash) {
     hash='#money'; target=el('money');
   }
   if(!target || target.hidden)return false;
-  const root=document.documentElement;
-  window.dispatchEvent(new Event('vedrushaa:before-jump'));
-  clearTimeout(menuTimer);
-  linksPanel.classList.remove('is-open');
-  linksPanel.hidden=true;
-  menu.setAttribute('aria-expanded','false');
-  menu.textContent='MENU (+)';
-  root.classList.remove('menu-open');
-  if(location.hash!==hash)history.pushState(null,'',hash);
-  target.scrollIntoView({block:'start',behavior:'instant'});
-  window.dispatchEvent(new Event('vedrushaa:after-jump'));
-  if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
-  target.focus({preventScroll:true});
+  const navigate=()=>{
+    window.dispatchEvent(new Event('vedrushaa:before-jump'));
+    if(location.hash!==hash)history.pushState(null,'',hash);
+    target.scrollIntoView({block:'start',behavior:'instant'});
+    window.dispatchEvent(new CustomEvent('vedrushaa:after-jump',{detail:{target}}));
+    if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
+    target.focus({preventScroll:true});
+  };
+  if(!linksPanel.hidden){
+    // Use the existing reverse menu motion; keep the old page covered.
+    linksPanel.classList.add('is-navigating');
+    closeMenu(navigate);
+  }else navigate();
   return true;
 }
 document.addEventListener('click',event=>{

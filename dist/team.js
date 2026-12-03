@@ -11,6 +11,33 @@
   const overview=profile.querySelector('.team-overview');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let active=0, motion=[];
+  const compact=matchMedia('(max-width:700px), (orientation:portrait)');
+  let revealTimer=0;
+  let entered=false;
+  function reveal(open){
+    people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
+  }
+  function enter(){
+    if(entered)return;
+    entered=true;
+    clearTimeout(revealTimer);
+    reveal(false);
+    revealTimer=setTimeout(()=>reveal(true),420);
+  }
+  function leave(){
+    entered=false;
+    clearTimeout(revealTimer);
+    if(profile.hidden)reveal(false);
+  }
+  const visibility=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.intersectionRatio>=.82)enter();
+      else if(entry.intersectionRatio<.2)leave();
+    }
+  },{threshold:[0,.2,.82]});
+  visibility.observe(section);
+  compact.addEventListener('change',()=>reveal(entered));
+  reveal(false);
   function cancel(){motion.forEach(a=>a.cancel());motion=[];}
   function animate(node, x, delay=0){
     if(reduced.matches)return;
@@ -37,7 +64,7 @@
   }
   function back(){
     cancel();videoOpen(false);
-    profile.hidden=true;people.hidden=false;
+    profile.hidden=true;people.hidden=false;reveal(true);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }

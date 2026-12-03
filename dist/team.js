@@ -8,6 +8,18 @@
   const figure=profile.querySelector('.team-figure'), copy=profile.querySelector('.team-copy');
   const phone=profile.querySelector('.team-phone'), art=phone.querySelector('.team-phone-art'), video=phone.querySelector('video'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
+  const phoneSlugs=[slugs[0],slugs[1],slugs[2],slugs[6],slugs[4],slugs[3],slugs[7],slugs[5]];
+  const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.png');
+  const imageCache=new Map();
+  function readyImage(src){
+    if(!imageCache.has(src)){
+      const img=new Image();img.src=src;
+      imageCache.set(src,img.decode().catch(()=>{imageCache.delete(src);}));
+    }
+    return imageCache.get(src);
+  }
+  let profileRequest=0;
+  let requestedIndex=0;
   let videoRequest=0;
   const availableVideos=new Map();
   // Temporary stock footage: Vanessa Garcia / Pexels 6324558.
@@ -66,6 +78,21 @@
     video.hidden=true;play.hidden=true;status.hidden=true;play.disabled=false;
   }
   function videoUrl(index){return 'team-video-'+slugs[index]+'.mp4';}
+  function startVideo(source,request,muted){
+    if(request!==videoRequest || profile.hidden)return;
+    selectedVideo=source;
+    video.muted=muted;
+    video.loop=source===demoVideo;
+    video.playsInline=true;
+    video.hidden=false;play.hidden=true;
+    status.textContent=source===demoVideo?'Демо-видео':'';
+    status.hidden=source!==demoVideo;
+    video.src=source;
+    video.play().catch(()=>{
+      if(request!==videoRequest)return;
+      video.hidden=true;play.hidden=false;status.hidden=true;
+    });
+  }
   async function checkVideo(index,request){
     const url=videoUrl(index);
     try{
@@ -76,47 +103,51 @@
       if(request===videoRequest && !profile.hidden){
         selectedVideo=availableVideos.get(url)?url:demoVideo;
         play.querySelector('small').textContent=selectedVideo===demoVideo?'Демо-видео':'Видеовизитка';
-        play.hidden=false;
+        startVideo(selectedVideo,request,true);
       }
-    }catch{if(request===videoRequest && !profile.hidden){selectedVideo=demoVideo;play.querySelector('small').textContent='Демо-видео';play.hidden=false;}}
+    }catch{if(request===videoRequest && !profile.hidden){selectedVideo=demoVideo;play.querySelector('small').textContent='Демо-видео';startVideo(demoVideo,request,true);}}
   }
   play.addEventListener('click',()=>{
-    videoRequest++;
-    const request=videoRequest;
-    status.hidden=true;play.hidden=true;video.hidden=false;
-    video.src=selectedVideo;
-    video.play().catch(error=>{
-      if(request!==videoRequest)return;
-      video.hidden=true;play.hidden=false;status.hidden=true;
-    });
+    startVideo(selectedVideo,++videoRequest,false);
   });
   video.addEventListener('error',()=>{if(!video.getAttribute('src'))return;video.hidden=true;play.hidden=false;status.hidden=true;});
-  function show(index){
+  async function show(index){
+    const target=(index+names.length)%names.length;
+    requestedIndex=target;
+    const request=++profileRequest;
+    const figureSrc=buttons[target].querySelector('img').getAttribute('src');
+    await Promise.all([readyImage(phoneImages[target]),readyImage(figureSrc)]);
+    if(request!==profileRequest)return;
+    const first=profile.hidden;
     cancel();resetVideo();
-    active=(index+names.length)%names.length;
+    active=target;
     name.textContent=names[active];
     profile.dataset.person=String(active);
-    art.src='team-phone-'+slugs[active]+'.png';
-    figure.src=buttons[active].querySelector('img').getAttribute('src');
+    art.src=phoneImages[active];
+    figure.src=figureSrc;
     neo.hidden=active!==1;
     count.textContent=String(active+1).padStart(2,'0')+'/08';
     people.hidden=true;profile.hidden=false;
     checkVideo(active,videoRequest);
-    animate(phone,-innerWidth);animate(copy,-innerWidth*.25,50);animate(figure,innerWidth,50);
+    if(first){animate(phone,-innerWidth);animate(copy,-innerWidth*.25,50);animate(figure,innerWidth,50);}
+    else if(!reduced.matches){motion.push(phone.animate([{opacity:.85},{opacity:1}],{duration:180}),figure.animate([{opacity:.85},{opacity:1}],{duration:180}));}
   }
   function back(){
+    profileRequest++;
     cancel();resetVideo();
     profile.hidden=true;people.hidden=false;stopTimer();entered=true;reveal(true);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i);overview.focus({preventScroll:true});}));
-  prev.addEventListener('click',()=>show(active-1));
-  next.addEventListener('click',()=>show(active+1));
+  function warmImages(){phoneImages.forEach(readyImage);buttons.forEach(b=>readyImage(b.querySelector('img').getAttribute('src')));}
+  if('requestIdleCallback' in window)requestIdleCallback(warmImages,{timeout:1500});else setTimeout(warmImages,500);
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i).then(()=>{if(!profile.hidden)overview.focus({preventScroll:true});});}));
+  prev.addEventListener('click',()=>show(requestedIndex-1));
+  next.addEventListener('click',()=>show(requestedIndex+1));
   overview.addEventListener('click',back);
   section.addEventListener('keydown',e=>{
     if(profile.hidden||e.target===video)return;
     if(e.key==='Escape'){e.preventDefault();back();}
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(active+(e.key==='ArrowLeft'?-1:1));}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(requestedIndex+(e.key==='ArrowLeft'?-1:1));}
   });
 })();

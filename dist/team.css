@@ -97,16 +97,17 @@
 #gallery .team-profile[data-person="4"] .team-figure{left:49%;width:51%}
 }
 
-/* Screen bounds measured individually against the 400 × 450 mockup previews. */
-#gallery .team-phone-screen{left:var(--screen-x);top:var(--screen-y);width:var(--screen-w);height:var(--screen-h);border-radius:var(--screen-r,13%) / 6%;background:#171717}
-#gallery .team-profile[data-person="0"]{--screen-x:51.25%;--screen-y:9.11%;--screen-w:35.75%;--screen-h:66.44%}
-#gallery .team-profile[data-person="1"]{--screen-x:50.5%;--screen-y:9.11%;--screen-w:36%;--screen-h:66.67%}
-#gallery .team-profile[data-person="2"]{--screen-x:51.25%;--screen-y:8.89%;--screen-w:35.5%;--screen-h:66.44%}
-#gallery .team-profile[data-person="3"]{--screen-x:47.75%;--screen-y:9.11%;--screen-w:35.5%;--screen-h:66.44%}
-#gallery .team-profile[data-person="4"]{--screen-x:51.25%;--screen-y:9.11%;--screen-w:35.5%;--screen-h:66.44%}
-#gallery .team-profile[data-person="5"]{--screen-x:51.25%;--screen-y:9.11%;--screen-w:35.5%;--screen-h:66.44%}
-#gallery .team-profile[data-person="6"]{--screen-x:51.25%;--screen-y:9.11%;--screen-w:35.5%;--screen-h:66.44%}
-#gallery .team-profile[data-person="7"]{--screen-x:51.25%;--screen-y:8.89%;--screen-w:35.75%;--screen-h:66.67%}
+/* Screen bounds follow the corrected artwork assignment. Slight overlap covers the original white display. */
+#gallery .team-phone-screen{left:var(--screen-x);top:var(--screen-y);width:var(--screen-w);height:var(--screen-h);border-radius:14% / 6.5%;background:#171717}
+#gallery .team-profile[data-person="0"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36.25%;--screen-h:66.9%}
+#gallery .team-profile[data-person="1"]{--screen-x:50.25%;--screen-y:8.9%;--screen-w:36.5%;--screen-h:67.1%}
+#gallery .team-profile[data-person="2"]{--screen-x:51%;--screen-y:8.7%;--screen-w:36%;--screen-h:66.9%}
+#gallery .team-profile[data-person="3"]{--screen-x:47.5%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
+#gallery .team-profile[data-person="4"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
+#gallery .team-profile[data-person="5"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
+#gallery .team-profile[data-person="6"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
+#gallery .team-profile[data-person="7"]{--screen-x:51%;--screen-y:8.7%;--screen-w:36.25%;--screen-h:67.1%}
 #gallery .team-phone-island{z-index:2;top:1.75%;left:35%;width:30%;height:4.1%}
 #gallery .team-phone-video{display:block;object-position:center}
 #gallery .team-phone-play{z-index:1;cursor:pointer}
+#gallery .team-phone-status{position:absolute;z-index:2;top:7%;left:0;right:0;width:max-content;max-width:90%;margin:auto;padding:3px 7px;border-radius:8px;background:#0009;color:white;font-size:clamp(8px,.65vw,12px);pointer-events:none}

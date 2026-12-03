@@ -125,3 +125,5 @@
 @media(max-width:700px),(orientation:portrait){
 #gallery .team-phone{width:55%;bottom:0}
 }
+
+#gallery .team-profile .team-figure,#gallery .team-profile .team-copy{transition:none}

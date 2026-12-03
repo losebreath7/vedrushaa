@@ -6,7 +6,9 @@
   const names=['Кейт','NEO','Арин','Ирада','Полина','Рима','Джули','Лиона'];
   const name=profile.querySelector('.team-name'), neo=profile.querySelector('.team-neo'), count=profile.querySelector('.team-count');
   const figure=profile.querySelector('.team-figure'), copy=profile.querySelector('.team-copy');
-  const video=profile.querySelector('.team-video-slot'), toggle=profile.querySelector('.team-video-toggle');
+  const phone=profile.querySelector('.team-phone'), art=phone.querySelector('.team-phone-art'), video=phone.querySelector('video'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
+  const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
+  let videoRequest=0;
   const prev=profile.querySelector('.team-prev'), next=profile.querySelector('.team-next');
   const overview=profile.querySelector('.team-overview');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,6 +29,7 @@
     const r=section.getBoundingClientRect();
     const h=document.documentElement.clientHeight;
     if(r.bottom<=0 || r.top>=h){
+      if(!profile.hidden)video.pause();
       stopTimer();entered=false;
       if(profile.hidden)reveal(false);
       return;
@@ -53,27 +56,38 @@
     if(reduced.matches)return;
     motion.push(node.animate([{translate:x+'px 0'},{translate:'0px 0'}],{duration:520,delay,easing:'cubic-bezier(.18,.75,.22,1)',fill:'backwards'}));
   }
-  function videoOpen(open){
-    profile.classList.toggle('is-video',open);
-    video.hidden=!open;
-    toggle.setAttribute('aria-expanded',String(open));
-    if(open){animate(video,0);video.querySelector('button').focus({preventScroll:true});}
+  function resetVideo(){
+    videoRequest++;
+    video.pause();video.removeAttribute('src');video.load();
+    video.hidden=true;play.hidden=false;status.hidden=true;play.disabled=false;
   }
+  play.addEventListener('click',()=>{
+    videoRequest++;
+    const request=videoRequest;
+    status.hidden=true;play.hidden=true;video.hidden=false;
+    video.src='team-video-'+slugs[active]+'.mp4';
+    video.play().catch(error=>{
+      if(request!==videoRequest)return;
+      if(error.name==='NotSupportedError'){
+        video.hidden=true;status.hidden=false;
+      }
+    });
+  });
+  video.addEventListener('error',()=>{if(!video.getAttribute('src'))return;video.hidden=true;play.hidden=true;status.hidden=false;});
   function show(index){
-    cancel();
+    cancel();resetVideo();
     active=(index+names.length)%names.length;
-    videoOpen(false);
     name.textContent=names[active];
+    profile.dataset.person=String(active);
+    art.src='team-phone-'+slugs[active]+'.png';
     figure.src=buttons[active].querySelector('img').getAttribute('src');
     neo.hidden=active!==1;
     count.textContent=String(active+1).padStart(2,'0')+'/08';
-    people.hidden=true;
-    profile.hidden=false;
-    animate(copy,-innerWidth);
-    animate(figure,innerWidth,50);
+    people.hidden=true;profile.hidden=false;
+    animate(phone,-innerWidth);animate(copy,-innerWidth*.25,50);animate(figure,innerWidth,50);
   }
   function back(){
-    cancel();videoOpen(false);
+    cancel();resetVideo();
     profile.hidden=true;people.hidden=false;stopTimer();entered=true;reveal(true);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
@@ -82,11 +96,9 @@
   prev.addEventListener('click',()=>show(active-1));
   next.addEventListener('click',()=>show(active+1));
   overview.addEventListener('click',back);
-  toggle.addEventListener('click',()=>videoOpen(true));
-  video.querySelector('button').addEventListener('click',()=>{videoOpen(false);toggle.focus({preventScroll:true});});
   section.addEventListener('keydown',e=>{
-    if(profile.hidden)return;
-    if(e.key==='Escape'){e.preventDefault();if(!video.hidden){videoOpen(false);toggle.focus({preventScroll:true});}else back();}
+    if(profile.hidden||e.target===video)return;
+    if(e.key==='Escape'){e.preventDefault();back();}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(active+(e.key==='ArrowLeft'?-1:1));}
   });
 })();

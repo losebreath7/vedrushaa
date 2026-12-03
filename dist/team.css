@@ -45,7 +45,7 @@
 #gallery .team-person span{display:none}
 @media (min-width:701px) and (orientation:landscape){
 #gallery .people{position:absolute;inset:auto;left:50%;top:50%;width:min(100%,213.333333svh);height:auto;aspect-ratio:1920/900;transform:translate(-50%,-50%);overflow:visible}
-#gallery .team-person{left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);transition:left 850ms cubic-bezier(.22,.75,.22,1),top 850ms cubic-bezier(.22,.75,.22,1),width 850ms cubic-bezier(.22,.75,.22,1),height 850ms cubic-bezier(.22,.75,.22,1);scale:none;opacity:1;pointer-events:none}
+#gallery .team-person{left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);transition:left 1500ms cubic-bezier(.22,.75,.22,1),top 1500ms cubic-bezier(.22,.75,.22,1),width 1500ms cubic-bezier(.22,.75,.22,1),height 1500ms cubic-bezier(.22,.75,.22,1);scale:none;opacity:1;pointer-events:none}
 #gallery .people.is-spread .team-person{left:var(--ex);top:var(--ey);width:var(--ew);height:var(--eh);pointer-events:auto}
 #gallery .team-person img{width:100%;height:100%;object-fit:contain;display:block}
 #gallery .people:has(.team-person:hover) .team-person:not(:hover){opacity:1}

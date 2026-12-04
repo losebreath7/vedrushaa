@@ -63,7 +63,15 @@ document.addEventListener('click',event=>{
 const heroVideo=document.querySelector('#home .hero-video');
 if(heroVideo){
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const syncVideo=()=>{if(motion.matches){heroVideo.autoplay=false;heroVideo.pause();}else{heroVideo.autoplay=true;heroVideo.play().catch(()=>{});}};
+  let heroVisible=true;
+  const syncVideo=()=>{
+    if(motion.matches||!heroVisible||document.hidden){heroVideo.autoplay=false;heroVideo.pause();}
+    else{heroVideo.autoplay=true;heroVideo.play().catch(()=>{});}
+  };
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    heroVisible=entry.isIntersecting;syncVideo();
+  }).observe(document.getElementById('home'));
+  document.addEventListener('visibilitychange',syncVideo);
   syncVideo();
   if(motion.addEventListener)motion.addEventListener('change',syncVideo);
   else motion.addListener(syncVideo);
@@ -220,10 +228,7 @@ el('replay').onclick=playIntro;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if (!el('links').hidden) menu.focus(); finish();closeMenu();}});
 if(!reduced.matches && !location.hash && scrollY<2){
   playIntro();
-  const assets = [...intro.querySelectorAll('.left .academy-art img')];
-  Promise.allSettled(assets.map(img=>img.decode())).then(()=>{
-    if (!intro.hidden && !intro.classList.contains('tearing') && !intro.classList.contains('interlude-running')) playIntro();
-  });
+  // Keep the four-second intro timer independent of image decoding.
 }
 const ring = document.querySelector('.type-ring');
 const canvas = ring.querySelector('canvas');
@@ -231,7 +236,7 @@ canvas.width=856;canvas.height=342;
 const ctx=canvas.getContext('2d');
 const words=Array.from('GOOD ENGLISH IS FUCKING SEXY · '.repeat(2));
 const tau=Math.PI*2;
-let ringFrame=0, ringAngle=-Math.PI/2, ringTime=null, ringPaused=false;
+let ringFrame=0, ringAngle=-Math.PI/2, ringTime=null, ringPaused=false, ringVisible=true, ringGlyphs=null;
 function drawRing(t){
   if(!ctx)return;
   if(ringTime!==null&&!ringPaused&&!reduced.matches)
@@ -241,12 +246,18 @@ function drawRing(t){
   ctx.clearRect(0,0,856,342);
   ctx.font='700 49px Inter, Arial, sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  const widths=words.map(char=>ctx.measureText(char).width+2);
-  const total=widths.reduce((a,b)=>a+b,0);
-  let offset=0;
-  const glyphs=words.map((char,i)=>{
-    const a=ringAngle+(offset+widths[i]/2)*tau/total;
-    offset+=widths[i];
+  if(!ringGlyphs){
+    const widths=words.map(char=>ctx.measureText(char).width+2);
+    const total=widths.reduce((a,b)=>a+b,0);
+    let offset=0;
+    ringGlyphs=words.map((char,i)=>{
+      const base=(offset+widths[i]/2)*tau/total;
+      offset+=widths[i];
+      return {char,base};
+    });
+  }
+  const glyphs=ringGlyphs.map(({char,base})=>{
+    const a=ringAngle+base;
     return {char,a,depth:Math.cos(a)};
   }).sort((a,b)=>a.depth-b.depth);
   glyphs.forEach(({char,a,depth})=>{
@@ -259,16 +270,19 @@ function drawRing(t){
     ctx.restore();
   });
   ringFrame=0;
-  if(!reduced.matches&&!document.hidden&&!ringPaused)ringFrame=requestAnimationFrame(drawRing);
+  if(ringVisible&&!reduced.matches&&!document.hidden&&!ringPaused)ringFrame=requestAnimationFrame(drawRing);
 }
 function setRing(){
   if(ringFrame)cancelAnimationFrame(ringFrame);
   ringFrame=0;ringTime=null;
-  if(!document.hidden)drawRing(performance.now());
+  if(ringVisible&&!document.hidden)drawRing(performance.now());
 }
 ring.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){ringPaused=true;setRing();}});
 ring.addEventListener('pointerleave',()=>{ringPaused=false;setRing();});
 reduced.addEventListener('change',setRing);
 document.addEventListener('visibilitychange',setRing);
-document.fonts?.ready.then(setRing);
+document.fonts?.ready.then(()=>{ringGlyphs=null;setRing();});
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+  ringVisible=entry.isIntersecting;setRing();
+}).observe(ring);
 setRing();

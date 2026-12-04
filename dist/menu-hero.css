@@ -15,7 +15,7 @@ html.menu-open #site-nav #menu{color:#fff;mix-blend-mode:normal}
 #site-nav #menu:hover,#site-nav #menu:focus-visible,html.menu-open #site-nav #menu:hover,html.menu-open #site-nav #menu:focus-visible{color:#d01616;mix-blend-mode:normal;text-decoration:none}
 @media(prefers-reduced-motion:reduce){#site-nav #menu{transition:none}}
 #links .menu-items{position:absolute;left:2.6042%;top:14.667%;height:70.667%;width:45%;display:flex;flex-direction:column;justify-content:space-between;z-index:2}
-#site-nav #links .menu-items a{display:flex;align-items:center;gap:clamp(12px,1.35vw,26px);padding:0;text-transform:uppercase;white-space:nowrap;transform:translateX(-110vw);transition:transform .43s cubic-bezier(.55,.02,.82,.4);transition-delay:calc((6 - var(--i))*15ms);font:900 clamp(15px,2.08333vw,48px)/1.2 Inter,Arial,sans-serif}
+#site-nav #links .menu-items a{display:flex;align-items:center;gap:clamp(12px,1.35vw,26px);padding:0;text-transform:uppercase;white-space:nowrap;transform:translateX(-110vw);transition:transform .43s cubic-bezier(.55,.02,.82,.4);transition-delay:calc((7 - var(--i))*15ms);font:900 clamp(15px,2.08333vw,48px)/1.2 Inter,Arial,sans-serif}
 #links .menu-items small{font:500 clamp(10px,.9375vw,20px)/1.2 Inter,Arial,sans-serif;min-width:1.75em}
 #site-nav #links.is-open .menu-items a{transform:translateX(0);transition:transform .52s cubic-bezier(.18,.75,.22,1);transition-delay:calc(var(--i)*35ms)}
 #site-nav #links .menu-items a:hover,#site-nav #links .menu-items a:focus-visible{color:#d01616;text-decoration:none}

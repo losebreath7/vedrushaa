@@ -28,3 +28,115 @@ html.menu-open #site-nav #menu{color:#fff;mix-blend-mode:normal}
 #links .menu-portrait{left:20%;top:49%;width:80%;height:51%;opacity:.4}
 }
 @media(prefers-reduced-motion:reduce){#site-nav #links,#site-nav #links .menu-items a,#links .menu-portrait{transition:none!important}}
+
+/* Mobile hero — Figma 173:43 (402 × 874). Desktop stays untouched.
+   Coordinates track the visible viewport; safe-area insets protect controls. */
+#home .hero-mobile-title {display:none}
+@media (max-width:700px) and (orientation:portrait) {
+  #home {
+    --hero-gutter: max(4.975vw, env(safe-area-inset-left, 0px));
+    --hero-right: max(4.975vw, env(safe-area-inset-right, 0px));
+    --hero-bottom: max(34px, env(safe-area-inset-bottom, 0px));
+    --hero-top: max(62px, env(safe-area-inset-top, 0px));
+    --hero-cta-size: clamp(24px, 7.557vw, 33.25px);
+    height:100svh;
+    min-height:0;
+    background:#060606;
+  }
+  /* Preserve the real moving video, cropped to the portrait composition.
+     The black stage remains full-bleed, including behind browser chrome. */
+  #home .hero-photo {inset:0;background:#060606}
+  #home .hero-video {
+    inset:14.53% 0 auto;
+    width:100%;
+    height:74.6%;
+    object-fit:cover;
+    object-position:50% center;
+    filter:grayscale(1);
+  }
+  #home .hero-photo::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to bottom,#060606 0%,#060606 12%,transparent 23%,transparent 65%,rgba(6,6,6,.22) 77%,#060606 89%,#060606 100%);
+    pointer-events:none;
+  }
+  #home .type-ring,#home .quiz-link {display:none}
+  #home .hero-note {
+    font:500 clamp(11px,3.234vw,14px)/1.22 Inter,Arial,sans-serif;
+    text-transform:none;
+    top:auto;
+    color:#f4f1e9;
+    z-index:1;
+    max-width:none;
+    min-height:44px;
+    display:flex;
+    align-items:flex-start;
+    letter-spacing:0;
+  }
+  #home .lesson {
+    left:var(--hero-gutter);
+    right:auto;
+    top:calc(var(--hero-top) + 38px);
+    width:35%;
+    white-space:normal;
+  }
+  #home .about-link {
+    left:auto;
+    right:var(--hero-right);
+    top:calc(var(--hero-top) + 38px);
+    width:22.2%;
+    text-align:right;
+    justify-content:flex-end;
+  }
+  #home .price-link,#home .scandal {
+    top:auto;
+    bottom:calc(var(--hero-bottom) + 54px);
+    font-size:clamp(11px,2.985vw,13px);
+    width:28%;
+    min-height:48px;
+    align-items:flex-start;
+  }
+  #home .price-link {left:var(--hero-gutter);right:auto;width:24%}
+  #home .scandal {left:auto;right:var(--hero-right);text-align:right;justify-content:flex-end}
+  #home .fig-title {
+    left:var(--hero-gutter);
+    right:var(--hero-right);
+    top:auto;
+    bottom:calc(var(--hero-bottom) + 130px);
+    width:auto;
+    margin:0;
+    color:#d01616;
+    line-height:1;
+  }
+  #home .fig-title img {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  #home .hero-mobile-title {
+    display:block;
+    font:900 clamp(28px,8.826vw,38px)/.87 Inter,Arial,sans-serif;
+    letter-spacing:0;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  #home .hero-cta {
+    left:var(--hero-gutter);
+    right:var(--hero-right);
+    bottom:var(--hero-bottom);
+    min-height:44px;
+    font:700 var(--hero-cta-size)/1.1 Inter,Arial,sans-serif;
+    letter-spacing:-.035em;
+    justify-content:flex-start;
+    gap:.16em;
+    white-space:nowrap;
+    color:#f4f1e9;
+  }
+  #home .hero-cta svg {flex:none;width:.83em;height:.83em}
+  /* The fixed menu remains usable on other sections; align only while
+     the hero is the current viewport, via a progressively enhanced state. */
+  body:has(#home:hover) #site-nav {--nav-y:max(10px,calc(max(62px,env(safe-area-inset-top,0px)) - 14px))}
+}
+@media (max-width:700px) and (orientation:portrait) and (max-height:680px) {
+  #home .fig-title {bottom:calc(var(--hero-bottom) + 106px)}
+  #home .price-link,#home .scandal {bottom:calc(var(--hero-bottom) + 46px);min-height:44px}
+  #home .hero-mobile-title {font-size:clamp(25px,7.6vw,34px)}
+  #home .lesson,#home .about-link {top:calc(var(--hero-top) + 30px)}
+}

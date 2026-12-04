@@ -20,7 +20,7 @@
           return y < bounds.top + bounds.height * floor / 100 ? '#000000' : '#a8a8a8';
         }
         case 'money':
-          if (element.closest('.file-3') && !element.closest('.folder-paper')) return '#fff674';
+          if (element.closest('.file-3, .mp-folder[data-index="3"]') && !element.closest('.folder-paper, .mp-sheet')) return '#fff674';
           break;
       }
       return getComputedStyle(section).backgroundColor;

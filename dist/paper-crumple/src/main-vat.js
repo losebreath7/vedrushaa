@@ -26,7 +26,8 @@ const colorSettings = {
 scene.background = null;
 
 // カメラ — 斜め前方から見る (GUI で調整できる)
-const cameraSettings = { x: 0, y: 2.2, z: 3.6, targetY: 0.35 };
+const mobileScene = matchMedia("(max-width:700px) and (orientation:portrait)").matches;
+const cameraSettings = mobileScene ? { x:0, y:2.8, z:5.2, targetY:0.72 } : { x: 0, y: 2.2, z: 3.6, targetY: 0.35 };
 const camera = new THREE.PerspectiveCamera(
   40,
   width() / height(),
@@ -86,7 +87,7 @@ scene.add(ambient);
 const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
 dirLight.position.set(-2, 2.6, 1.4);
 dirLight.castShadow = true;
-dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.mapSize.set(mobileScene ? 1024 : 2048, mobileScene ? 1024 : 2048);
 dirLight.shadow.camera.left = -4;
 dirLight.shadow.camera.right = 4;
 dirLight.shadow.camera.top = 4;
@@ -294,9 +295,9 @@ const PAPER_OFFSETS = [
 
 // 開いた紙: カメラ正面 OPEN_DISTANCE 先に、画面高さの90%で正対表示する
 // (ステージ上のどの紙玉よりもカメラに近い距離にして、必ず最前面に見えるようにする)
-const OPEN_SCREEN_RATIO = 0.9;
+const OPEN_SCREEN_RATIO = mobileScene ? 0.94 : 0.9;
 const OPEN_DISTANCE = 1.5;
-const CLOSED_SCALE = 0.82;
+const CLOSED_SCALE = mobileScene ? 0.68 : 0.82;
 
 const flatSize = { width: 1, depth: 1.4 };
 
@@ -539,7 +540,12 @@ function captureTransform(paper) {
 }
 
 function getThrowBounds() {
-  return STAGE_BOUNDS;
+  if (!mobileScene) return STAGE_BOUNDS;
+  // Fit the narrowest part of the floor frustum, including the paper radius.
+  const z = 1.15;
+  const depth = (camera.position.z-z)*Math.cos(Math.atan2(camera.position.y-cameraSettings.targetY,camera.position.z)) + (camera.position.y-restCenterY)*Math.sin(Math.atan2(camera.position.y-cameraSettings.targetY,camera.position.z));
+  const half = Math.max(collisionRadius*1.6, depth*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect*0.94);
+  return {minX:-half,maxX:half,minZ:WALL_Z,maxZ:z};
 }
 
 const _viewDir = new THREE.Vector3();
@@ -639,6 +645,7 @@ async function init() {
 }
 
 function initialPaperPosition(i) {
+  if (mobileScene) return randomSpawnPosition();
   if (i < PAPER_OFFSETS.length) {
     return new THREE.Vector3(PAPER_OFFSETS[i][0], restMeshY, PAPER_OFFSETS[i][2]);
   }
@@ -651,7 +658,7 @@ function randomSpawnPosition() {
   const pos = new THREE.Vector3(0, restMeshY, 0);
   // 既存の紙と重ならない位置を探す (見つからなければ最後の候補で妥協)
   for (let attempt = 0; attempt < 40; attempt++) {
-    pos.x = randomRange(Math.max(bounds.minX + margin,-camera.aspect*1.25), Math.min(bounds.maxX - margin,camera.aspect*1.25));
+    pos.x = mobileScene ? randomRange(bounds.minX + margin,bounds.maxX - margin) : randomRange(Math.max(bounds.minX + margin,-camera.aspect*1.25), Math.min(bounds.maxX - margin,camera.aspect*1.25));
     pos.z = randomRange(bounds.minZ + margin, bounds.maxZ - margin);
     const clear = papers.every((p) => {
       const dx = p.body.position.x - pos.x;
@@ -777,7 +784,43 @@ const grabPlane = new THREE.Plane();
 const grabHitPoint = new THREE.Vector3();
 let pointerState = null;
 
-renderer.domElement.style.touchAction = "pan-y pinch-zoom";
+renderer.domElement.style.touchAction = mobileScene ? "auto" : "pan-y pinch-zoom";
+// Touch uses its own non-passive move handler: tap opens, vertical swipe scrolls,
+// and holding a paper for 250 ms enables free-direction dragging.
+let touchHold = null;
+let touchGesture = null;
+function clearTouchHold(){clearTimeout(touchHold);touchHold=null;}
+function touchPoint(e,id){return Array.from(e.changedTouches).find(t=>t.identifier===id);}
+if(mobileScene){
+  const canvas=renderer.domElement;
+  canvas.addEventListener("touchstart",e=>{
+    if(e.touches.length!==1){clearTouchHold();if(pointerState?.grabbing)releaseGrab(pointerState.paper,false);pointerState=null;touchGesture=null;return;}
+    if(!animData)return;
+    const t=e.changedTouches[0],p=pickPaper(t);
+    if(!p)return;
+    touchGesture={id:t.identifier,p,x:t.clientX,y:t.clientY,moved:false};
+    if(isGrabbable(p))touchHold=setTimeout(()=>{
+      if(!touchGesture||touchGesture.moved||!isGrabbable(p))return;
+      pointerState={paper:p,grabbing:false};beginGrab(p,t);
+    },250);
+  },{passive:true});
+  canvas.addEventListener("touchmove",e=>{
+    const g=touchGesture;if(!g)return;
+    const t=touchPoint(e,g.id);if(!t)return;
+    if(pointerState?.grabbing){if(e.cancelable)e.preventDefault();updateGrabTarget(g.p,t);return;}
+    if(Math.hypot(t.clientX-g.x,t.clientY-g.y)>9){g.moved=true;clearTouchHold();}
+  },{passive:false});
+  function endTouch(e,cancelled){
+    const g=touchGesture;if(!g)return;
+    const t=touchPoint(e,g.id);if(!t&&!cancelled)return;
+    clearTouchHold();
+    if(pointerState?.grabbing){releaseGrab(g.p,!cancelled);pointerState=null;}
+    else if(!cancelled&&!g.moved&&t){if(e.cancelable)e.preventDefault();handleClick(t);}
+    touchGesture=null;
+  }
+  canvas.addEventListener("touchend",e=>endTouch(e,false),{passive:false});
+  canvas.addEventListener("touchcancel",e=>endTouch(e,true),{passive:true});
+}
 
 function updatePointer(e) {
   const rect = renderer.domElement.getBoundingClientRect();
@@ -789,7 +832,13 @@ function pickPaper(e) {
   updatePointer(e);
   raycaster.setFromCamera(pointer, camera);
   const hit = raycaster.intersectObjects(papers.map((p) => p.mesh));
-  if (hit.length === 0) return null;
+  if (hit.length === 0) {
+    if(!mobileScene)return null;
+    const rect=renderer.domElement.getBoundingClientRect();
+    let nearest=null,best=24;
+    for(const p of papers){if(!isGrabbable(p))continue;const q=p.mesh.position.clone();q.y+=collisionRadius;q.project(camera);if(q.z< -1||q.z>1)continue;const d=Math.hypot(e.clientX-(rect.left+(q.x+1)*rect.width/2),e.clientY-(rect.top+(1-q.y)*rect.height/2));if(d<best){best=d;nearest=p;}}
+    return nearest;
+  }
   return papers.find((p) => p.mesh === hit[0].object) || null;
 }
 
@@ -798,6 +847,7 @@ function isGrabbable(paper) {
 }
 
 renderer.domElement.addEventListener("pointerdown", (e) => {
+  if(mobileScene && e.pointerType==="touch")return;
   if (!animData || pointerState) return;
   const p = pickPaper(e);
   if (!p) return;
@@ -819,6 +869,7 @@ renderer.domElement.addEventListener("pointerdown", (e) => {
 });
 
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if(mobileScene && e.pointerType==="touch")return;
   if (!pointerState) {
     updateHoverCursor(e);
     return;
@@ -839,6 +890,7 @@ renderer.domElement.addEventListener("pointermove", (e) => {
 });
 
 renderer.domElement.addEventListener("pointerup", (e) => {
+  if(mobileScene && e.pointerType==="touch")return;
   if (!pointerState || e.pointerId !== pointerState.pointerId) return;
   if (pointerState.grabbing) {
     releaseGrab(pointerState.paper, true);
@@ -849,6 +901,7 @@ renderer.domElement.addEventListener("pointerup", (e) => {
 });
 
 renderer.domElement.addEventListener("pointercancel", (e) => {
+  if(mobileScene && e.pointerType==="touch")return;
   if (!pointerState || e.pointerId !== pointerState.pointerId) return;
   if (pointerState.grabbing) releaseGrab(pointerState.paper, false);
   pointerState = null;
@@ -872,7 +925,7 @@ function handleClick(e) {
     activePaper = null;
   }
 
-  if (previousActive === p || p.state !== "closed") return;
+  if (previousActive === p || (p.state !== "closed" && !(mobileScene && p.state === "rolling"))) return;
 
   startOpen(p);
   activePaper = p;

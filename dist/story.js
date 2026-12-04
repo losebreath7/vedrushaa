@@ -370,9 +370,10 @@
     const factor=e.deltaMode===1 ? 18 : e.deltaMode===2 ? height : 1;
     if(caughtWheel || advance(dir,Math.abs(e.deltaY)*factor)) {caughtWheel=true;e.preventDefault();}
   },{passive:false});
-  let start=null, consumed=false;
+  let start=null, consumed=false, nativeTeamScroll=false;
   window.addEventListener('touchstart',e=>{
     consumed=false;
+    nativeTeamScroll=false;
     start=e.touches.length===1 ? [e.touches[0].clientX,e.touches[0].clientY] : null;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
@@ -380,6 +381,13 @@
     if(!start || e.touches.length!==1 || blocked()) return;
     const dy=start[1]-e.touches[0].clientY;
     if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(start[0]-e.touches[0].clientX)) return;
+    if(!consumed && !nativeTeamScroll){
+      const team=document.getElementById('gallery').getBoundingClientRect();
+      const prices=document.getElementById('money').getBoundingClientRect();
+      nativeTeamScroll=(team.top<=3 && prices.top>3 && dy>0) ||
+        (team.top < -3 && prices.top>=-3 && dy<0);
+    }
+    if(nativeTeamScroll)return;
     const b=section.getBoundingClientRect();
     const within = b.top<=2 && b.bottom>=height-2;
     const entering = dy>0 ? b.top>2 && b.top<=height+2 : b.bottom<height-2 && b.bottom>=-2;

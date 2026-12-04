@@ -47,6 +47,12 @@
     frame=0;
     const r=section.getBoundingClientRect();
     const h=document.documentElement.clientHeight;
+    if(!profile.hidden && compact.matches && !reduced.matches && matchMedia('(pointer:coarse)').matches){
+      const progress=Math.min(1,Math.max(0,-r.top / (h * .65)));
+      phone.style.transform=progress ? 'translateX('+(-100*progress)+'%)' : '';
+    }else{
+      phone.style.transform='';
+    }
     if(r.bottom<=0 || r.top>=h){
       if(!profile.hidden)video.pause();
       stopTimer();entered=false;

@@ -7,3 +7,22 @@
 #feedback h2{z-index:2;pointer-events:none}
 /* Full-height canvas allows paper to cross the headline on mobile too. */
 @media(prefers-reduced-motion:reduce){#feedback-paper-scene canvas{transition:none}}
+
+/* Portrait layout: the projected floor and the full-height interactive canvas
+   remain aligned; reserve the upper left for the original headline. */
+@media(max-width:700px) and (orientation:portrait){
+  #feedback.stage{height:100svh;min-height:0}
+  #feedback h2{
+    left:max(5vw,env(safe-area-inset-left,0px));
+    right:max(5vw,env(safe-area-inset-right,0px));
+    top:max(112px,calc(env(safe-area-inset-top,0px) + 60px));
+    font-size:clamp(25px,8.3vw,36px);
+    line-height:1.04;
+    letter-spacing:-.035em;
+    text-align:left;
+  }
+  #feedback-paper-scene canvas{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+}
+@media(max-width:700px) and (orientation:portrait) and (max-height:620px){
+  #feedback h2{top:max(76px,calc(env(safe-area-inset-top,0px) + 38px));font-size:clamp(23px,7vw,31px)}
+}

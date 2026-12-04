@@ -73,7 +73,7 @@ main .story-pin {position:sticky;top:0;height:100svh;min-height:0;overflow:hidde
 #journal {position:relative}
 
 /* Check screen — Figma desktop 1920×900 / mobile 402×874. */
-main #check.stage{display:block!important;box-sizing:border-box;padding:0;gap:0;color:#fff;background:#090909 url(check-texture-desktop.png) 0 0/109.4792% 115.1111% no-repeat;background-position:0 -1.4444svh}
+main #check.stage{display:block!important;box-sizing:border-box;padding:0;gap:0;color:#fff;background:#040406}
 #check h2{left:1.97917%;top:71.88889%;bottom:auto;right:auto;font:900 clamp(34px,4.791667vw,120px)/1.03261 Inter,Arial,sans-serif;letter-spacing:normal;color:#fff}
 #check .honest{left:40.72917%;top:78.44444%;bottom:auto;width:25%;margin:0;font:italic 500 clamp(11px,.9375vw,22px)/1.22 Inter,Arial,sans-serif;text-transform:uppercase}
 #check .chip{box-sizing:border-box;position:absolute;left:var(--x);top:var(--y);width:var(--w);height:10.7313%;min-height:0;padding:0 3%;display:flex;align-items:center;justify-content:center;text-align:center;border:clamp(1px,.100606vw,2px) solid currentColor;border-radius:100px;font:500 clamp(11px,1.207272vw,27px)/1.2 Inter,Arial,sans-serif;text-transform:none;color:#fff;background:transparent}
@@ -81,7 +81,7 @@ main #check.stage{display:block!important;box-sizing:border-box;padding:0;gap:0;
 #check .chip:hover,#check .chip[aria-pressed=true]{background:#fff;color:#090909}
 #check .chip:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:700px){
- main #check.stage{min-height:620px;background:#090909 url(check-texture-mobile.png) 0 0/100% 100.4577% no-repeat}
+ main #check.stage{min-height:620px;background:#040406}
  #check h2{left:4.97512%;top:11.55606%;font:900 clamp(27px,9.20398vw,48px)/1.21622 Inter,Arial,sans-serif}
  #check .honest{left:4.97512%;top:22.99771%;width:90%;font:500 clamp(12px,3.48259vw,18px)/1.22 Inter,Arial,sans-serif;text-transform:none}
  #check .chip{left:var(--mx);top:var(--my);width:var(--mw);height:5.72082%;min-height:44px;padding:0 3%;border-width:1px;font:500 clamp(10px,2.98507vw,15px)/1.25 Inter,Arial,sans-serif}

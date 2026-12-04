@@ -4,6 +4,13 @@
   const theme = document.querySelector('meta[name="theme-color"]');
   const initialTheme = theme.content;
   const sections = '#intro, #links, #home, #kate, #check, #journal, #feedback, #gallery, #money, #money-talks, #site-footer';
+  // Paint into the scrolling document itself. Safari can show adjacent
+  // document pixels through its glass even when the root tint is correct.
+  const footer = document.getElementById('site-footer');
+  const edges = document.createElement('div');
+  edges.className = 'mobile-glass-edges';
+  edges.setAttribute('aria-hidden', 'true');
+  document.body.append(edges);
   let frame = 0;
 
   function edgeColor(x, y) {
@@ -39,6 +46,17 @@
     const viewport = window.visualViewport;
     const x = (viewport?.offsetLeft || 0) + (viewport?.width || innerWidth) / 2;
     const y = viewport?.offsetTop || 0;
+    const visibleHeight = viewport?.height || innerHeight;
+    const start = scrollY + y;
+    const end = start + visibleHeight;
+    // Keep the decorative layer inside the existing scroll range, including
+    // at the footer, so that the layer never creates more scrollable space.
+    const documentEnd = scrollY + footer.getBoundingClientRect().bottom;
+    const bottomRoom = Math.max(0, documentEnd - end);
+    edges.style.top = start + 'px';
+    edges.style.height = visibleHeight + 'px';
+    edges.style.setProperty('--paint-above', Math.min(256, Math.max(0, start)) + 'px');
+    edges.style.setProperty('--paint-below', Math.min(256, bottomRoom) + 'px');
     const top = edgeColor(x, y + 1);
     const bottom = edgeColor(x, y + (viewport?.height || innerHeight) - 1);
     root.style.setProperty('--mobile-edge-top', top);

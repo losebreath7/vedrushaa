@@ -79,11 +79,12 @@ if(heroVideo){
 document.addEventListener('pointerdown',event=>{
   if(!el('site-nav').contains(event.target)&&!linksPanel.hidden)closeMenu();
 });
-const responses = ['Начнём с коротких реплик вслух.', 'Поработаем с ритмом и интонацией.', 'Разберём грамматику на твоих фразах.', 'Попробуем флиртовать своими словами.', 'Дадим себе право на ошибку.', 'Посмотрим, что уже получается в разговоре.'];
-document.querySelectorAll('.chip').forEach(button => {
+// Keep the existing single-choice interaction and adapt feedback to the five new options.
+const responses = ['Начнём с самого начала.','Поработаем над живой речью и сленгом.','Разберём грамматику на твоих фразах.','Потренируем понимание живой речи на слух.','Больше разговорной практики.'];
+document.querySelectorAll('#check .chip').forEach(button => {
   button.onclick = () => {
-    document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === button));
-    document.querySelector('.honest').textContent = responses[button.dataset.answer];
+    document.querySelectorAll('#check .chip').forEach(b => b.setAttribute('aria-pressed', b === button));
+    document.querySelector('#check .honest').textContent = responses[button.dataset.answer];
   };
 });
 const reader = el('reader');

@@ -184,25 +184,18 @@ const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут',
 })();
 
 const intro = el('intro');
-intro.querySelector('.right').append(intro.querySelector('.academy-page').cloneNode(true));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const seam = Array.from({length:101}, (_,i) => {
-  const x = 50 + .55*Math.sin(i*.21) + .3*Math.cos(i*2.1) + .16*Math.sin(i*3.77);
-  return [x,i];
-});
-const points = arr => arr.map(([x,y])=>x+'% '+y+'%').join(',');
-intro.querySelector('.left').style.clipPath = 'polygon(0 0,'+points(seam)+',0 100%)';
-intro.querySelector('.right').style.clipPath = 'polygon(100% 0,100% 100%,'+points(seam.slice().reverse().map(([x,y])=>[x-.04,y]))+')';
-let startTear, endTear;
-const tearEffect = window.createInterludeTear?.(intro);
+const sheet = intro.querySelector('.sheet.left');
+intro.querySelector('.sheet.right').hidden = true;
+sheet.style.clipPath = 'none';
+const pullEffect = window.createHeroPaperPull?.(intro, sheet);
+let startPull;
 function finish(){
-  clearTimeout(startTear);
-  clearTimeout(endTear);
-  tearEffect?.reset();
+  clearTimeout(startPull);
+  pullEffect?.reset();
   if (intro.hidden) return;
   const restoreFocus = intro.contains(document.activeElement);
   intro.hidden=true;
-  intro.classList.remove('tearing');
   document.documentElement.style.overflow='';
   document.querySelectorAll('#site-nav,header,main,footer').forEach(n=>n.inert=false);
   if (restoreFocus) el('menu').focus({preventScroll:true});
@@ -213,23 +206,17 @@ function playIntro(){
   intro.hidden=false;
   document.documentElement.style.overflow='hidden';
   document.querySelectorAll('#site-nav,header,main,footer').forEach(n=>n.inert=true);
-  startTear=setTimeout(()=>{
-    if (reduced.matches) return finish();
-    if (tearEffect && !intro.hasAttribute('data-legacy-tear')) {
-      intro.classList.add('interlude-running');
-      tearEffect.run(finish);
-    } else {
-      intro.classList.add('tearing');
-      endTear=setTimeout(finish,1050);
-    }
-  },4000);
+  startPull=setTimeout(()=>{
+    if (reduced.matches || !pullEffect) return finish();
+    pullEffect.run(finish);
+  },2000);
 }
 el('skip').onclick=finish;
 el('replay').onclick=playIntro;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if (!el('links').hidden) menu.focus(); finish();closeMenu();}});
 if(!reduced.matches && !location.hash && scrollY<2){
   playIntro();
-  // Keep the four-second intro timer independent of image decoding.
+  // Keep the intro timer independent of image decoding.
 }
 const ring = document.querySelector('.type-ring');
 const canvas = ring.querySelector('canvas');

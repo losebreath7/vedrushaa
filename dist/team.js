@@ -16,7 +16,7 @@
     const image=new Image();
     image.className=template.className;
     image.alt=template.alt;
-    image.decoding='sync';
+    image.decoding='async';
     image.src=src;
     await image.decode();
     return image;
@@ -34,6 +34,23 @@
   let active=0, motion=[];
   const compact=matchMedia('(max-width:700px), (orientation:portrait)');
   let revealTimer=0, frame=0, entered=false;
+  function releaseVideo(player){
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
+  let resumeVideo=null;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      resumeVideo=!video.paused?video:null;
+      video.pause();
+    }else{
+      const player=resumeVideo;
+      resumeVideo=null;
+      const bounds=section.getBoundingClientRect();
+      if(player===video&&!profile.hidden&&bounds.bottom>0&&bounds.top<innerHeight)playVideo(player);
+    }
+  });
   function reveal(open){
     people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
   }
@@ -125,7 +142,7 @@
   }
   function displayVideo(player){
     if(player!==video){
-      video.pause();
+      releaseVideo(video);
       video.replaceWith(player);
       video=player;
     }
@@ -171,12 +188,12 @@
       const [player,nextArt,nextFigure]=await Promise.all([
         prepareVideo(target),prepareImage(art,phoneImages[target]),prepareImage(figure,figureSrc)
       ]);
-      if(request!==profileRequest)return;
+      if(request!==profileRequest){if(player!==video)releaseVideo(player);return;}
       const first=profile.hidden;
       cancel();
       if(!first){
         await slideCard(false);
-        if(request!==profileRequest)return;
+        if(request!==profileRequest){if(player!==video)releaseVideo(player);return;}
       }
       // Swap content only while the outgoing elements are outside the viewport.
       active=target;

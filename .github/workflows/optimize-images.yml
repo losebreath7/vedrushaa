@@ -1,0 +1,36 @@
+name: Optimize images (lossless)
+on:
+  push:
+    branches: [perf/resource-lifecycle]
+    paths:
+      - '.github/workflows/optimize-images.yml'
+      - 'scripts/optimize_images.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  optimize:
+    if: github.ref == 'refs/heads/perf/resource-lifecycle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python scripts/optimize_images.py
+      - name: Save optimization report
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-optimization-report
+          path: image-optimization-report.json
+      - name: Commit verified assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist image-optimization-report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Optimize PNG assets losslessly and update references"
+            git push origin HEAD:perf/resource-lifecycle
+          fi

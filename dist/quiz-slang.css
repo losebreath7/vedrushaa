@@ -13,8 +13,8 @@
 #slang-scene .slang-question{position:absolute;left:57.36%;top:10.6%;width:39.78%;font-size:clamp(13px,1.675cqw,28px);font-weight:700;line-height:1.2;letter-spacing:normal;text-align:center;margin:0}
 #slang-scene .slang-answers{position:absolute;left:57.36%;top:19.15%;width:39.78%;height:71.07%;display:grid;grid-template-rows:200fr 180fr 80fr;gap:5.426%;min-height:0}
 #slang-scene .slang-answer{background:#fff;border:0;border-radius:1.535cqw;padding:1.4cqw 1.8cqw;color:#0b0b0e;font-size:clamp(11px,1.675cqw,28px);font-weight:500;line-height:1.2;text-align:center;transition:background .18s ease,color .18s ease;overflow-wrap:break-word}
-@media(hover:hover){#slang-scene .slang-answer:hover{background:#d11516;color:#fff}}
-#slang-scene .slang-answer[aria-pressed=true]{background:#d11516;color:#fff}
+@media(hover:hover){#slang-scene .slang-answer:hover{background:#e5e5e5;color:#0b0b0e}}
+#slang-scene .slang-answer[aria-pressed=true]{background:#c9c9c9;color:#0b0b0e}
 #slang-scene .slang-result{position:absolute;z-index:4;left:12%;bottom:4%;width:32%;max-height:34%;object-fit:contain;pointer-events:none;animation:slang-result-in .28s ease both}
 #slang-scene .slang-result[hidden]{display:none}
 #slang-scene :focus-visible{outline:2px solid #d11516;outline-offset:3px}

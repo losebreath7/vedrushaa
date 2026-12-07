@@ -43,7 +43,7 @@ window.createHeroPaperPull = function(root, sheet) {
       sheet.style.transform='translate3d(0,'+offset+'px,0)';
       sheet.style.clipPath='polygon(0 '+bend+'px, 18% '+(bend*.78)+'px, 38% '+(bend*.26)+'px, 50% 0, 68% '+(bend*.3)+'px, 85% '+(bend*.8)+'px, 100% '+bend+'px,100% 100%,0 100%)';
       sheet.style.setProperty('--paper-bend',bend+'px');
-      hand.style.transform='translate3d(-38%, '+(-size*.46-(1-approach)*size*.9+offset)+'px,0)';
+      hand.style.transform='translate3d(-43%, '+(-size*.60-(1-approach)*size*.9+offset)+'px,0)';
       if(t<1850)frame=requestAnimationFrame(draw);
       else done();
     }

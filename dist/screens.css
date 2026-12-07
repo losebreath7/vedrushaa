@@ -10,7 +10,10 @@ main .stage{height:100svh;min-height:560px;position:relative;overflow:hidden;iso
 
 /* The label blends directly with the document. The dropdown stays opaque. */
 #site-nav { display:contents; --nav-x:max(2.6vw,env(safe-area-inset-left)); --nav-y:max(clamp(18px,5vh,55px),env(safe-area-inset-top)); }
-#site-nav[inert] {visibility:hidden}
+#site-nav[inert] {pointer-events:none}
+#site-nav[inert] #menu {z-index:6;pointer-events:none}
+/* Reserve the classic scrollbar gutter even while intro/menu locks scrolling. */
+html {scrollbar-gutter:stable}
 #site-nav #menu,#site-nav #links {position:fixed;left:var(--nav-x);right:auto;z-index:6;}
 #site-nav #menu {top:var(--nav-y);min-height:44px;min-width:52px;text-align:left;color:white;mix-blend-mode:difference;font-size:clamp(12px,.94vw,18px);}
 #site-nav #links {top:calc(var(--nav-y) + 44px);max-height:65svh;overflow:auto;box-shadow:0 4px 16px #0002}

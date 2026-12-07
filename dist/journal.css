@@ -15,3 +15,10 @@
 #journal .journal-controls{opacity:0;pointer-events:none}
 #journal .journal-controls:focus-within{opacity:1;pointer-events:auto}
 #journal .journal-book.has-error .journal-controls{opacity:1;pointer-events:auto}
+
+/* Desktop reference: spread x=36.8–92.5%, y=7.6–86.5% at 1114×541. */
+@media (min-width:768px) and (orientation:landscape){
+  #journal .journal-book{right:7.5%;top:7.5%;width:55.7%;height:79%;}
+  #journal-mount,#journal .journal-fallback{bottom:0;}
+  #journal .journal-controls{bottom:0;}
+}

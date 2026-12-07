@@ -10,7 +10,7 @@ const titles = [
 const mount = document.querySelector('#journal-mount');
 const pages = titles.map((alt, index) => ({
   alt,
-  src: new URL('journal-v2-' + String(index + 1).padStart(2, '0') + '.png', import.meta.url).href
+  src: new URL('journal-v2-' + String(index + 1).padStart(2, '0') + '.webp', import.meta.url).href
 }));
 
 async function openJournal() {

@@ -10,7 +10,7 @@
   const phone=profile.querySelector('.team-phone'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   const phoneSlugs=[slugs[0],slugs[1],slugs[2],slugs[6],slugs[4],slugs[3],slugs[7],slugs[5]];
-  const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.png');
+  const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.webp');
   let art=phone.querySelector('.team-phone-art');
   async function prepareImage(template,src){
     const image=new Image();

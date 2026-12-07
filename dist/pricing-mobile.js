@@ -55,7 +55,7 @@ main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!importan
   const root=document.createElement('div');root.className='mp-root';root.dataset.from='bottom';
   const spec=[
     {color:'blue',ink:'#322b2b',height:128,y:444,x:20,ny:9,ly:31,sheet:96,ref:348,footer:37,gap:14,label:'Пробное занятие',title:'Полноценный урок,\nа не созвон на 15 минут.'},
-    {color:'red',ink:'#fff',height:134,y:542,x:218,ny:11,ly:29,sheet:199,ref:343,footer:44,gap:30,label:'Индивидуальные\nс Кейт',title:fileTitles[1]},
+    {color:'red',ink:'#151515',height:134,y:542,x:218,ny:11,ly:29,sheet:199,ref:343,footer:44,gap:30,label:'Индивидуальные\nс Кейт',title:fileTitles[1]},
     {color:'green',ink:'#fff',height:125,y:633,x:20,ny:18,ly:42,sheet:95,ref:538,footer:48,gap:5,label:'Мини-группы',title:'Мини-группы'},
     {color:'yellow',ink:'#322b2b',height:138,y:737,x:198,ny:11.5,ly:29,sheet:142,ref:595,footer:52,gap:5,label:'Индивидуальные\nс учителем команды',title:'Индивидуальные с учителем команды'}
   ];

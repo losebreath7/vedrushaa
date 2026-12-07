@@ -1,0 +1,247 @@
+[
+  {
+    "file": "team-01-kate.png",
+    "original": 1461191,
+    "optimized": 939368
+  },
+  {
+    "file": "team-02-neo.png",
+    "original": 1366861,
+    "optimized": 840618
+  },
+  {
+    "file": "team-03-arin.png",
+    "original": 1937364,
+    "optimized": 1171844
+  },
+  {
+    "file": "team-04-irada.png",
+    "original": 2252548,
+    "optimized": 1480174
+  },
+  {
+    "file": "team-05-polina.png",
+    "original": 2041047,
+    "optimized": 1308816
+  },
+  {
+    "file": "team-06-rima.png",
+    "original": 2420322,
+    "optimized": 1579478
+  },
+  {
+    "file": "team-07-julie.png",
+    "original": 2219432,
+    "optimized": 1441160
+  },
+  {
+    "file": "team-08-liona.png",
+    "original": 1733777,
+    "optimized": 1110092
+  },
+  {
+    "file": "team-phone-01-kate.png",
+    "original": 1802993,
+    "optimized": 1106692
+  },
+  {
+    "file": "team-phone-02-neo.png",
+    "original": 2240862,
+    "optimized": 1388492
+  },
+  {
+    "file": "team-phone-03-arin.png",
+    "original": 1980543,
+    "optimized": 1210326
+  },
+  {
+    "file": "team-phone-04-irada.png",
+    "original": 2100204,
+    "optimized": 1291340
+  },
+  {
+    "file": "team-phone-05-polina.png",
+    "original": 1778883,
+    "optimized": 1092576
+  },
+  {
+    "file": "team-phone-06-rima.png",
+    "original": 1820074,
+    "optimized": 1114958
+  },
+  {
+    "file": "team-phone-07-julie.png",
+    "original": 2160035,
+    "optimized": 1309390
+  },
+  {
+    "file": "team-phone-08-liona.png",
+    "original": 1935649,
+    "optimized": 1200970
+  },
+  {
+    "file": "journal-v2-01.png",
+    "original": 1853438,
+    "optimized": 1169518
+  },
+  {
+    "file": "journal-v2-02.png",
+    "original": 855693,
+    "optimized": 511348
+  },
+  {
+    "file": "journal-v2-03.png",
+    "original": 809010,
+    "optimized": 473740
+  },
+  {
+    "file": "journal-v2-04.png",
+    "original": 1546744,
+    "optimized": 969788
+  },
+  {
+    "file": "journal-v2-05.png",
+    "original": 207754,
+    "optimized": 51712
+  },
+  {
+    "file": "journal-v2-06.png",
+    "original": 884581,
+    "optimized": 529384
+  },
+  {
+    "file": "journal-v2-07.png",
+    "original": 156099,
+    "optimized": 55078
+  },
+  {
+    "file": "journal-v2-08.png",
+    "original": 340588,
+    "optimized": 202562
+  },
+  {
+    "file": "journal-v2-09.png",
+    "original": 322509,
+    "optimized": 191368
+  },
+  {
+    "file": "journal-v2-10.png",
+    "original": 461566,
+    "optimized": 254196
+  },
+  {
+    "file": "journal-v2-11.png",
+    "original": 572259,
+    "optimized": 326016
+  },
+  {
+    "file": "journal-v2-12.png",
+    "original": 1331298,
+    "optimized": 815724
+  },
+  {
+    "file": "journal-v2-13.png",
+    "original": 2260076,
+    "optimized": 1437642
+  },
+  {
+    "file": "journal-v2-14.png",
+    "original": 338226,
+    "optimized": 183556
+  },
+  {
+    "file": "academy-abc.png",
+    "original": 30495,
+    "optimized": 20130
+  },
+  {
+    "file": "academy-books.png",
+    "original": 38522,
+    "optimized": 26338
+  },
+  {
+    "file": "academy-dots.png",
+    "original": 14810,
+    "optimized": 9250
+  },
+  {
+    "file": "academy-pencil.png",
+    "original": 26252,
+    "optimized": 15658
+  },
+  {
+    "file": "academy-teacher.png",
+    "original": 376402,
+    "optimized": 233672
+  },
+  {
+    "file": "check-texture-desktop.png",
+    "original": 1978288,
+    "optimized": 1183448
+  },
+  {
+    "file": "check-texture-mobile.png",
+    "original": 536924,
+    "optimized": 349830
+  },
+  {
+    "file": "footer-left.png",
+    "original": 240411,
+    "optimized": 160628
+  },
+  {
+    "file": "footer-right.png",
+    "original": 196997,
+    "optimized": 128796
+  },
+  {
+    "file": "intro-hand-closed.png",
+    "original": 238627,
+    "optimized": 150910
+  },
+  {
+    "file": "intro-hand-half.png",
+    "original": 162506,
+    "optimized": 102214
+  },
+  {
+    "file": "intro-hand-open.png",
+    "original": 178729,
+    "optimized": 112704
+  },
+  {
+    "file": "menu-portrait.png",
+    "original": 2850378,
+    "optimized": 1760338
+  },
+  {
+    "file": "money-girl.png",
+    "original": 1364819,
+    "optimized": 895650
+  },
+  {
+    "file": "money-wallet.png",
+    "original": 3153981,
+    "optimized": 1908754
+  },
+  {
+    "file": "quiz-slang-bubble.png",
+    "original": 187643,
+    "optimized": 109582
+  },
+  {
+    "file": "quiz-slang-false.png",
+    "original": 500854,
+    "optimized": 368016
+  },
+  {
+    "file": "quiz-slang-girl.png",
+    "original": 1180220,
+    "optimized": 804330
+  },
+  {
+    "file": "quiz-slang-true.png",
+    "original": 593274,
+    "optimized": 453154
+  }
+]

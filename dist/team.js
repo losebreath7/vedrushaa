@@ -10,7 +10,7 @@
   const phone=profile.querySelector('.team-phone'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   const phoneSlugs=[slugs[0],slugs[1],slugs[2],slugs[6],slugs[4],slugs[3],slugs[7],slugs[5]];
-  const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.png');
+  const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.webp');
   let art=phone.querySelector('.team-phone-art');
   async function prepareImage(template,src){
     const image=new Image();
@@ -93,6 +93,18 @@
   compact.addEventListener('change',()=>{reveal(entered);schedule();});
   reduced.addEventListener('change',()=>reveal(entered));
   reveal(false);schedule();
+  // Start loading the overview before the slide-in transition reaches it.
+  if('IntersectionObserver' in window){
+    const warmObserver=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      warmObserver.disconnect();
+      buttons.forEach(button=>{
+        const image=button.querySelector('img');
+        if(image)image.loading='eager';
+      });
+    },{rootMargin:'900px 0px'});
+    warmObserver.observe(section);
+  }
   function cancel(){motion.forEach(a=>a.cancel());motion=[];}
   function animate(node, x, delay=0){
     if(reduced.matches)return;

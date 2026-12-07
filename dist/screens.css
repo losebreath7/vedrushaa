@@ -119,6 +119,6 @@ main #check.stage{display:block!important;box-sizing:border-box;padding:0;gap:0;
 /* Services background: independent non-interactive video and dimming layers. */
 main #money.stage{background:#202020;isolation:isolate}
 #money .services-video{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#202020;container-type:size}
-#money .services-video iframe{position:absolute;left:50%;top:50%;width:max(100cqw,177.7778cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
+#money .services-video iframe{position:absolute;left:50%;top:30%;width:max(140cqw,248.8889cqh);height:max(140cqh,78.75cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
 #money .services-video::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25);pointer-events:none}
 #money .mp-root{z-index:1}

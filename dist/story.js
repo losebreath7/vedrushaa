@@ -215,7 +215,7 @@
       busyUntil=0;
     }
     finishMotion=finish;
-    Promise.all(animations.map(a=>a.finished)).then(()=>{if(finishMotion===finish)finish();},()=>{});
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(finishMotion===finish)finish();});
   }
   function show(next, animate) {
     if(next===active)return;
@@ -336,7 +336,7 @@
   }
   function advance(dir, travel) {
     if (blocked()) return false;
-    if(performance.now()<busyUntil)return true;
+    if(finishMotion)finishMotion();
     if(outerTransition(dir))return true;
     const bounds = section.getBoundingClientRect();
     const offset = -bounds.top;
@@ -357,7 +357,7 @@
     const target=external && !entering ? external.getBoundingClientRect().top : bounds.top+next*height;
     window.scrollTo({top:scrollY+target,behavior:'instant'});
     readScroll(!external);
-    if(external)crossBoundary(external,entering);
+    if(external && !reduced.matches)crossBoundary(external,entering);
     return true;
   }
   let wheelTime = -Infinity, wheelDirection = 0, caughtWheel = false;
@@ -365,10 +365,13 @@
     if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
     if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || blocked()) return;
     const now=performance.now(), dir=Math.sign(e.deltaY);
-    if(now-wheelTime>180 || dir!==wheelDirection) caughtWheel=false;
+    // Inertial events belong to the same gesture, including small sign changes.
+    if(now-wheelTime>220) caughtWheel=false;
     wheelTime=now; wheelDirection=dir;
     const factor=e.deltaMode===1 ? 18 : e.deltaMode===2 ? height : 1;
-    if(caughtWheel || advance(dir,Math.abs(e.deltaY)*factor)) {caughtWheel=true;e.preventDefault();}
+    if(!e.cancelable)return;
+    if(caughtWheel){e.preventDefault();return;}
+    if(advance(dir,Math.abs(e.deltaY)*factor)){caughtWheel=true;e.preventDefault();}
   },{passive:false});
   let start=null, consumed=false, nativeTeamScroll=false;
   window.addEventListener('touchstart',e=>{
@@ -378,7 +381,8 @@
   },{passive:true});
   window.addEventListener('touchmove',e=>{
     if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
-    if(!start || e.touches.length!==1 || blocked()) return;
+    if(!start || e.touches.length!==1 || blocked() || !e.cancelable) return;
+    if(consumed){e.preventDefault();return;}
     const dy=start[1]-e.touches[0].clientY;
     if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(start[0]-e.touches[0].clientX)) return;
     if(!consumed && !nativeTeamScroll){
@@ -391,14 +395,17 @@
     const b=section.getBoundingClientRect();
     const within = b.top<=2 && b.bottom>=height-2;
     const entering = dy>0 ? b.top>2 && b.top<=height+2 : b.bottom<height-2 && b.bottom>=-2;
-    if(consumed || within || entering || outerPair(Math.sign(dy))) {
-      if(e.cancelable)e.preventDefault();
-      if(!consumed && Math.abs(dy)>=32) consumed=advance(Math.sign(dy),Math.abs(dy));
+    if((within || entering || outerPair(Math.sign(dy))) && Math.abs(dy)>=12) {
+      consumed=advance(Math.sign(dy),Math.abs(dy));
+      if(consumed)e.preventDefault();
     }
   },{passive:false});
+  for(const type of ['touchend','touchcancel'])window.addEventListener(type,()=>{start=null;consumed=false;nativeTeamScroll=false;},{passive:true});
+  window.addEventListener('vedrushaa:before-jump',()=>{caughtWheel=false;wheelTime=-Infinity;start=null;consumed=false;});
   window.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,button,a,[contenteditable=true]'))return;
     const dir = ['PageDown','ArrowDown'].includes(e.key) ? 1 : ['PageUp','ArrowUp'].includes(e.key) ? -1 : e.key===' ' ? (e.shiftKey?-1:1) : 0;
-    if(dir && !e.repeat && advance(dir,height)) e.preventDefault();
+    if(dir && e.repeat){e.preventDefault();return;}
+    if(dir && advance(dir,height)) e.preventDefault();
   });
 })();

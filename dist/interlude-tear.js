@@ -12,6 +12,12 @@ window.createHeroPaperPull = function(root, sheet) {
     hand.append(img); return img;
   });
   root.append(hand);
+  // Decode all poses before the animation can begin, including on cold cache.
+  const ready=Promise.all(poses.map(img=>img.decode ? img.decode() : new Promise((resolve,reject)=>{
+    if(img.complete){img.naturalWidth?resolve():reject(new Error('Hand image unavailable'));return;}
+    img.addEventListener('load',resolve,{once:true});
+    img.addEventListener('error',reject,{once:true});
+  }))).then(()=>true,()=>false);
   let frame=0,generation=0,timeout=0;
   const clamp=n=>Math.min(1,Math.max(0,n));
   const ease=n=>n*n*(3-2*n);
@@ -26,10 +32,13 @@ window.createHeroPaperPull = function(root, sheet) {
     hand.style.transform='';
     poses.forEach(img=>img.style.opacity='0');
   }
-  function run(done){
+  async function run(done){
     reset();
     const token=generation;
-    if(poses.some(img=>!img.complete||!img.naturalWidth)){done();return;}
+    const loaded=await Promise.race([ready,new Promise(resolve=>{timeout=setTimeout(()=>resolve(false),1800);})]);
+    if(token!==generation)return;
+    clearTimeout(timeout);
+    if(!loaded||poses.some(img=>!img.naturalWidth)){done();return;}
     root.classList.add('paper-pulling');
     const start=performance.now();
     function draw(now){
@@ -47,9 +56,9 @@ window.createHeroPaperPull = function(root, sheet) {
       const grabY=mix(-size*.23,gripY,close);
       const offset=pull*(h+size*.24);
       const handY=(t<680?openY:t<840?halfY:t<1000?grabY:gripY)+offset;
-      poses[0].style.opacity=t<840?String(1-curl):'0';
-      poses[1].style.opacity=t<840?String(curl):String(1-close);
-      poses[2].style.opacity=String(close);
+      // Never crossfade two transparent silhouettes: one full-opacity pose per frame.
+      const active=t<760?0:t<920?1:2;
+      poses.forEach((img,i)=>{img.style.opacity=i===active?'1':'0';});
       sheet.style.transform='translate3d(0,'+offset+'px,0)';
       hand.style.transform='translate3d(-50%,'+handY+'px,0)';
       if(t<1850)frame=requestAnimationFrame(draw);else done();

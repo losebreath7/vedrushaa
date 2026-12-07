@@ -21,6 +21,7 @@ async function openJournal() {
     layout: 'auto',
     pageAspect: 1377 / 1000,
     loop: false,
+    preload: 2,
     paper: { showThrough: 0.015 }
   });
 }

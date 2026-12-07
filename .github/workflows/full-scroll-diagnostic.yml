@@ -60,6 +60,28 @@ jobs:
                 console.log(JSON.stringify({mobile,dir,i,before,after,settled}));
               }
             }
+            // Isolated inputs at the start of the story: a fresh input during motion must not disappear.
+            await page.evaluate(()=>{const el=document.querySelector('#kate');window.scrollTo({top:scrollY+el.getBoundingClientRect().top,behavior:'instant'});});
+            await page.waitForTimeout(1500);
+            async function single(dir){
+              if(!mobile){await page.mouse.move(20,450);await page.mouse.wheel(0,dir*120);}
+              else{
+                const x=20,start=dir>0?680:180;
+                await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+                for(let i=1;i<=5;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start-dir*i*45}]});await page.waitForTimeout(20);}
+                await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+              }
+            }
+            for(const delay of [180,350,600,1000]){
+              const before=await snap();
+              await single(1);await page.waitForTimeout(delay);await single(1);
+              await page.waitForTimeout(2200);
+              const after=await snap();
+              console.log(JSON.stringify({test:'rapid-repeat',mobile,delay,before,after,stepDelta:Number(after.step)-Number(before.step)}));
+            }
+            const before=await snap();
+            await single(1);await page.waitForTimeout(350);await single(-1);await page.waitForTimeout(2200);
+            console.log(JSON.stringify({test:'rapid-reversal',mobile,before,after:await snap()}));
             await context.close();
           }
           await browser.close();

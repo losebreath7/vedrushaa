@@ -157,7 +157,7 @@
   });
   let active = -1;
   let busyUntil = 0;
-  let height = 0;
+  let height = 0, layoutWidth = 0, layoutMobile = null;
   let finishMotion = null;
   let boundaryTarget = null;
   const home = document.getElementById('home');
@@ -261,15 +261,20 @@
     });
   }
   function readScroll(animate=true) {
-    if(boundaryTarget!==null && Math.abs(scrollY-boundaryTarget)>2 && finishMotion)finishMotion();
+    if(finishMotion)return;
     if(skipping)return;
     const position = -section.getBoundingClientRect().top / height;
     show(Math.max(0, Math.min(pages.length-1, Math.round(position))), animate);
   }
   function resize() {
+    const nextHeight=pin.clientHeight;
+    if(!nextHeight)return;
+    const nextWidth=pin.clientWidth;
+    if(nextHeight===height && nextWidth===layoutWidth && mobile.matches===layoutMobile)return;
     if(finishMotion)finishMotion();
-    height = pin.clientHeight;
-    if (!height) return;
+    height=nextHeight;
+    layoutWidth=nextWidth;
+    layoutMobile=mobile.matches;
     section.style.height = (height*pages.length)+'px';
     const w = mobile.matches ? 400 : 1920, h = mobile.matches ? 700 : 900;
     pin.style.setProperty('--board-width',w+'px');
@@ -309,7 +314,8 @@
   const outerPages = () => Array.from(document.querySelectorAll('#check,#journal,#feedback,#gallery,#money,#money-talks')).filter(el=>!el.hidden && el.getClientRects().length);
   function outerPair(dir) {
     const list = outerPages();
-    const current = list.findIndex(el=>Math.abs(el.getBoundingClientRect().top)<=3);
+    const tolerance=Math.max(3,Math.min(16,innerHeight*.02));
+    const current = list.findIndex(el=>Math.abs(el.getBoundingClientRect().top)<=tolerance);
     const old = list[current], next = list[current+dir];
     if(current<0 || !next || !old || Math.abs(old.clientHeight-innerHeight)>Math.max(40,innerHeight*.15))return null;
     return [old,next];
@@ -336,7 +342,7 @@
   }
   function advance(dir, travel) {
     if (blocked()) return false;
-    if(finishMotion)finishMotion();
+    if(finishMotion)return true;
     if(outerTransition(dir))return true;
     const bounds = section.getBoundingClientRect();
     const offset = -bounds.top;
@@ -362,11 +368,11 @@
   }
   let wheelTime = -Infinity, wheelDirection = 0, caughtWheel = false;
   window.addEventListener('wheel',e=>{
-    if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
+    if(e.target instanceof Element && e.target.closest('.folder-paper, .mp-sheet, #reader, #links')) return;
     if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || blocked()) return;
     const now=performance.now(), dir=Math.sign(e.deltaY);
     // Inertial events belong to the same gesture, including small sign changes.
-    if(now-wheelTime>220) caughtWheel=false;
+    if(now-wheelTime>300) caughtWheel=false;
     wheelTime=now; wheelDirection=dir;
     const factor=e.deltaMode===1 ? 18 : e.deltaMode===2 ? height : 1;
     if(!e.cancelable)return;
@@ -380,7 +386,7 @@
     start=e.touches.length===1 ? [e.touches[0].clientX,e.touches[0].clientY] : null;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
-    if(e.target instanceof Element && e.target.closest('.folder-paper, #reader, #links')) return;
+    if(e.target instanceof Element && e.target.closest('.folder-paper, .mp-sheet, #reader, #links')) return;
     if(!start || e.touches.length!==1 || blocked() || !e.cancelable) return;
     if(consumed){e.preventDefault();return;}
     const dy=start[1]-e.touches[0].clientY;

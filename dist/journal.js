@@ -30,5 +30,5 @@ const observer = new IntersectionObserver(entries => {
     observer.disconnect();
     openJournal();
   }
-}, { rootMargin: '400px' });
+}, { rootMargin: '900px' });
 observer.observe(mount);

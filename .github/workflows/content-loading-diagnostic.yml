@@ -1,0 +1,62 @@
+name: Content loading diagnostic
+on:
+  push:
+    branches: [diagnostic/content-loading]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Measure content loading
+        run: |
+          python3 -m http.server 8765 --directory dist >/tmp/site.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+          for(const mobile of [false,true]){
+            const context=await browser.newContext(mobile?{viewport:{width:393,height:852},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1440,height:900}});
+            await context.addInitScript(()=>{
+              window.longTasks=[];
+              try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.longTasks.push({start:e.startTime,duration:e.duration});}).observe({type:'longtask',buffered:true});}catch{}
+              performance.setResourceTimingBufferSize(3000);
+            });
+            const page=await context.newPage();
+            const cdp=await context.newCDPSession(page);
+            await cdp.send('Network.enable');
+            await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:50,downloadThroughput:1250000,uploadThroughput:625000});
+            await cdp.send('Performance.enable');
+            const errors=[],failed=[];
+            page.on('pageerror',e=>errors.push(String(e)));
+            page.on('requestfailed',r=>failed.push({url:r.url(),error:r.failure()?.errorText}));
+            const started=Date.now();
+            await page.goto('http://127.0.0.1:8765',{waitUntil:'domcontentloaded'});
+            await page.waitForTimeout(6000);
+            const skip=page.locator('#skip');if(await skip.isVisible())await skip.click();
+            await page.waitForTimeout(1000);
+            for(const id of ['home','kate','check','journal','feedback','gallery','money','money-talks','site-footer']){
+              await page.evaluate(id=>{window.dispatchEvent(new Event('vedrushaa:before-jump'));const el=document.getElementById(id);el.scrollIntoView({behavior:'instant',block:'start'});window.dispatchEvent(new CustomEvent('vedrushaa:after-jump',{detail:{target:el}}));},id);
+              const begin=await page.evaluate(()=>performance.now());
+              const observations=[];
+              for(const wait of [0,500,1500,3000]){
+                if(wait)await page.waitForTimeout(wait);
+                observations.push(await page.evaluate(({id,begin})=>{
+                  const el=document.getElementById(id);
+                  const imgs=[...el.querySelectorAll('img')].filter(e=>e.getClientRects().length&&e.currentSrc&&e.getBoundingClientRect().bottom>0&&e.getBoundingClientRect().top<innerHeight);
+                  const resources=performance.getEntriesByType('resource').filter(e=>e.startTime>=begin-100).map(e=>({url:e.name.replace(location.origin+'/',''),type:e.initiatorType,start:Math.round(e.startTime-begin),ms:Math.round(e.duration),transfer:e.transferSize,decodedBytes:e.decodedBodySize}));
+                  return {elapsed:Math.round(performance.now()-begin),y:scrollY,images:imgs.map(e=>({src:e.currentSrc.split('/').pop(),ready:e.complete&&e.naturalWidth>0,w:e.naturalWidth,h:e.naturalHeight})),journal:el.querySelector('[data-leafthrough]')?.dataset.state||null,resources,longTasks:window.longTasks.filter(e=>e.start>=begin)};
+                },{id,begin}));
+              }
+              const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(e=>[e.name,e.value]));
+              console.log(JSON.stringify({mobile,id,observations,heap:metrics.JSHeapUsedSize,nodes:metrics.Nodes,taskDuration:metrics.TaskDuration,errors:errors.splice(0),failed:failed.splice(0)}));
+            }
+            console.log(JSON.stringify({mobile,totalMs:Date.now()-started,summary:await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name.replace(location.origin+'/',''),start:Math.round(e.startTime),ms:Math.round(e.duration),transfer:e.transferSize})))}));
+            await context.close();
+          }
+          await browser.close();
+          JS

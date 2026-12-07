@@ -22,3 +22,9 @@
   #journal-mount,#journal .journal-fallback{bottom:0;}
   #journal .journal-controls{bottom:0;}
 }
+
+/* Renderer has internal padding: scale its complete visual and hit area about the spine. */
+@media (min-width:768px) and (orientation:landscape){
+  #journal-mount{transform:scale(1.55);transform-origin:50% 50%;}
+  #journal .journal-fallback{transform:none;}
+}

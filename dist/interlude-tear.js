@@ -34,16 +34,19 @@ window.createHeroPaperPull = function(root, sheet) {
       const t=now-start;
       const h=root.clientHeight;
       const size=hand.offsetWidth;
-      const approach=ease(clamp(t/500));
-      const pull=clamp((t-680)/1170);
+      const approach=ease(clamp(t/650));
+      const pull=clamp((t-800)/1050);
       const travel=ease(pull);
       const bend=Math.sin(Math.PI*pull)*Math.min(18,h*.035);
       const offset=travel*(h+size*.6);
-      if(t>=500)root.classList.add('paper-gripped');
+      if(t>=650)root.classList.add('paper-gripped');
       sheet.style.transform='translate3d(0,'+offset+'px,0)';
       sheet.style.clipPath='polygon(0 '+bend+'px, 18% '+(bend*.78)+'px, 38% '+(bend*.26)+'px, 50% 0, 68% '+(bend*.3)+'px, 85% '+(bend*.8)+'px, 100% '+bend+'px,100% 100%,0 100%)';
       sheet.style.setProperty('--paper-bend',bend+'px');
-      hand.style.transform='translate3d(-43%, '+(-size*.60-(1-approach)*size*.9+offset)+'px,0)';
+      // Rotated grip tip is approximately 38% across and 37% down the image.
+      const gripY=-size*.37;
+      const handY=gripY+(1-approach)*(h+size*.6)+offset;
+      hand.style.transform='translate3d(-58%, '+handY+'px,0)';
       if(t<1850)frame=requestAnimationFrame(draw);
       else done();
     }

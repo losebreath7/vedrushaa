@@ -20,6 +20,12 @@
   scene.addEventListener('click',e=>{if(fine.matches&&!open&&e.target!==button&&!button.contains(e.target)&&!button.classList.contains('is-hidden'))setOpen(true);});
   close.addEventListener('click',()=>setOpen(false));
   stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)setOpen(false);});
-  const images=[...stage.querySelectorAll('img')];
-  Promise.all(images.map(img=>img.complete?(img.naturalWidth?Promise.resolve():Promise.reject()):new Promise((resolve,reject)=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true});}))).then(()=>{stage.hidden=false;ready=true;reset();window.ScrollTrigger?.refresh();}).catch(()=>{ /* Preserve the existing production page until both assets are present. */ });
+  // A failed or delayed artwork request must not hide the payment section.
+  stage.hidden=false;
+  ready=true;
+  reset();
+  window.ScrollTrigger?.refresh();
+  for(const img of stage.querySelectorAll('img')){
+    if(!img.complete)img.addEventListener('load',fitHeading,{once:true});
+  }
 })();

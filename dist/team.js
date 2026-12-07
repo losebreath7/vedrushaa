@@ -93,6 +93,18 @@
   compact.addEventListener('change',()=>{reveal(entered);schedule();});
   reduced.addEventListener('change',()=>reveal(entered));
   reveal(false);schedule();
+  // Start loading the overview before the slide-in transition reaches it.
+  if('IntersectionObserver' in window){
+    const warmObserver=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      warmObserver.disconnect();
+      buttons.forEach(button=>{
+        const image=button.querySelector('img');
+        if(image)image.loading='eager';
+      });
+    },{rootMargin:'900px 0px'});
+    warmObserver.observe(section);
+  }
   function cancel(){motion.forEach(a=>a.cancel());motion=[];}
   function animate(node, x, delay=0){
     if(reduced.matches)return;

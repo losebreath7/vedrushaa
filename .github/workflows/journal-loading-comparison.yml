@@ -1,0 +1,56 @@
+name: Journal loading comparison
+on:
+  push:
+    branches: [perf/journal-initial-load]
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Measure real journal rendering
+        run: |
+          git worktree add --detach /tmp/baseline ae72c6c58b3ff99e08fc544abd409b09cbd9f64a
+          python3 -m http.server 8765 --directory dist > /tmp/candidate.log 2>&1 &
+          python3 -m http.server 8766 --directory /tmp/baseline/dist > /tmp/baseline.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+          let failures=0;
+          for(const viewport of [{width:1440,height:900},{width:393,height:852}]){
+            for(const [label,port] of [['baseline',8766],['candidate',8765]]){
+              const context=await browser.newContext({viewport,deviceScaleFactor:1});
+              const page=await context.newPage();
+              const errors=[],requests=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              page.on('request',r=>{if(/journal-v2-\d+\.png/.test(r.url()))requests.push(r.url().split('/').pop());});
+              const cdp=await context.newCDPSession(page);
+              await cdp.send('Network.enable');
+              await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:50,downloadThroughput:1250000,uploadThroughput:625000});
+              await page.goto('http://127.0.0.1:'+port,{waitUntil:'domcontentloaded'});
+              await page.waitForTimeout(6000);
+              const skip=page.locator('#skip');if(await skip.isVisible())await skip.click();
+              await page.waitForTimeout(1000);
+              const start=Date.now();
+              await page.evaluate(()=>document.querySelector('#journal').scrollIntoView({behavior:'instant',block:'start'}));
+              const book=page.locator('#journal-mount [data-leafthrough]');
+              let ready=false;
+              try{await page.locator('#journal-mount [data-state="ready"]').waitFor({timeout:45000});ready=true;}catch{}
+              const readyMs=Date.now()-start;
+              await page.waitForTimeout(3000);
+              const state=await book.count()?await book.evaluate(e=>({state:e.dataset.state,canvas:!!e.querySelector('canvas'),width:e.clientWidth,height:e.clientHeight})):null;
+              console.log(JSON.stringify({label,viewport,ready,readyMs,state,requests,errors}));
+              if(label==='candidate'&&(!ready||!state?.canvas||!state.width||!state.height))failures++;
+              await context.close();
+            }
+          }
+          await browser.close();
+          if(failures)process.exitCode=1;
+          JS

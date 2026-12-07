@@ -7,7 +7,7 @@ const root=document.documentElement;
 scene.append(result);
 let resultTimer=null;
 function hideResult(){clearTimeout(resultTimer);resultTimer=null;result.hidden=true;result.removeAttribute('src');result.alt='';}
-const assets=['quiz-slang-girl.webp','quiz-slang-bubble.webp','quiz-slang-true.webp','quiz-slang-false.webp'];
+const assets=['quiz-slang-girl.png','quiz-slang-bubble.png','quiz-slang-true.png','quiz-slang-false.png'];
 let warmed=false;
 function warm(){if(warmed)return;warmed=true;assets.forEach(src=>{const img=new Image();img.src=src;});}
 if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){warm();obs.disconnect();}},{rootMargin:'250px'});obs.observe(trigger);}

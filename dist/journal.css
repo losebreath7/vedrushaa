@@ -25,3 +25,6 @@
 .journal-turn.forward,.journal-turn.backward{left:0}
 #journal .journal-controls{width:100%;gap:4px;font-size:12px}
 }
+
+#journal .journal-controls{pointer-events:auto}
+#journal .journal-controls:hover,#journal .journal-controls:focus-within{opacity:1}

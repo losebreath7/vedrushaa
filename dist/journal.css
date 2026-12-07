@@ -1,61 +1,17 @@
 #journal .journal-book {
   position: absolute;
-  inset: 5% 5% 7% 33%;
+  inset: 4.7% 6% 14% 32%;
   z-index: 2;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) 44px;
-  justify-items: center;
   pointer-events: none;
 }
-#journal-mount {
-  position: relative;
-  align-self: center;
-  width: min(100%, calc((88svh - 44px) * 2 / 1.377));
-  aspect-ratio: 2000 / 1377;
-  perspective: 1800px;
-  user-select: none;
-  touch-action: pan-y pinch-zoom;
-}
-.journal-page, .journal-sheet {
-  position: absolute;
-  inset-block: 0;
-  width: 50%;
-}
-[data-side="left"].journal-page, [data-side="left"].journal-sheet { left: 0; transform-origin: right center; }
-[data-side="right"].journal-page, [data-side="right"].journal-sheet { right: 0; transform-origin: left center; }
-.journal-page { pointer-events: auto; cursor: grab; box-shadow: 0 3px 12px #0003; }
-#journal-mount img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  -webkit-user-drag: none;
-}
-.journal-sheet { transform-style: preserve-3d; z-index: 1; pointer-events: none; }
-.journal-sheet img {
-  position: absolute;
-  inset: 0;
-  background: #faf8f3;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.journal-sheet img + img { transform: rotateY(180deg); }
-#journal .journal-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font: 500 14px/1 Arial, sans-serif;
-  pointer-events: auto;
-}
-.journal-controls button { min-width: 44px; min-height: 44px; font-size: 22px; }
-.journal-controls button:disabled { opacity: .35; }
+#journal-mount { width: 100%; height: 100%; }
+#journal-mount canvas { max-width: none; max-height: none; }
+#journal-mount [data-leafthrough-hit-area] { pointer-events: auto; }
 @media (max-width: 767px), (orientation: portrait) {
   #journal .popcorn { display: none; }
   #journal h2 { top: 13%; left: 5%; right: 5%; bottom: auto; font-size: clamp(24px, 8vw, 46px); }
   #journal h2 br { display: none; }
   #journal h2 br::after { content: ' '; }
   #journal strong { top: 25%; left: 5%; bottom: auto; right: auto; font-size: clamp(22px, 7vw, 40px); }
-  #journal .journal-book { inset: 32% 10% 7%; }
-  #journal-mount { width: min(100%, calc((61svh - 44px) / 1.377)); aspect-ratio: 1000 / 1377; }
-  .journal-page, .journal-sheet { width: 100%; }
+  #journal .journal-book { inset: 32% 10% 12%; }
 }

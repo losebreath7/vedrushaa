@@ -9,15 +9,34 @@ window.createHeroPaperPull = function(root, sheet) {
     const img=new Image();
     img.src='intro-hand-'+name+'.png';
     img.alt=''; img.decoding='async';
-    hand.append(img); return img;
+    return img;
   });
+  const layers=poses.map(()=>{const canvas=document.createElement('canvas');hand.append(canvas);return canvas;});
   root.append(hand);
+  // Preserve the original pose, extending only the bottom of the forearm.
+  // Mirrored strips retain its halftone texture and meet without a hard seam.
+  function extendArm(img,canvas){
+    const w=img.naturalWidth,h=img.naturalHeight;
+    const strip=Math.max(2,Math.round(h*.08));
+    canvas.width=w;canvas.height=h*4;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return false;
+    ctx.drawImage(img,0,0);
+    for(let y=h,k=0;y<canvas.height;y+=strip,k++){
+      ctx.save();
+      if(k%2===0){ctx.translate(0,y+strip);ctx.scale(1,-1);}
+      else ctx.translate(0,y);
+      ctx.drawImage(img,0,h-strip,w,strip,0,0,w,strip);
+      ctx.restore();
+    }
+    return true;
+  }
   // Decode all poses before the animation can begin, including on cold cache.
   const ready=Promise.all(poses.map(img=>img.decode ? img.decode() : new Promise((resolve,reject)=>{
     if(img.complete){img.naturalWidth?resolve():reject(new Error('Hand image unavailable'));return;}
     img.addEventListener('load',resolve,{once:true});
     img.addEventListener('error',reject,{once:true});
-  }))).then(()=>true,()=>false);
+  }))).then(()=>poses.every((img,i)=>extendArm(img,layers[i]))).catch(()=>false);
   let frame=0,generation=0,timeout=0;
   const clamp=n=>Math.min(1,Math.max(0,n));
   const ease=n=>n*n*(3-2*n);
@@ -30,7 +49,7 @@ window.createHeroPaperPull = function(root, sheet) {
     sheet.style.transform=''; sheet.style.clipPath='none';
     sheet.style.removeProperty('--paper-bend');
     hand.style.transform='';
-    poses.forEach(img=>img.style.opacity='0');
+    layers.forEach(img=>img.style.opacity='0');
   }
   async function run(done){
     reset();
@@ -58,7 +77,7 @@ window.createHeroPaperPull = function(root, sheet) {
       const handY=(t<680?openY:t<840?halfY:t<1000?grabY:gripY)+offset;
       // Never crossfade two transparent silhouettes: one full-opacity pose per frame.
       const active=t<760?0:t<920?1:2;
-      poses.forEach((img,i)=>{img.style.opacity=i===active?'1':'0';});
+      layers.forEach((img,i)=>{img.style.opacity=i===active?'1':'0';});
       sheet.style.transform='translate3d(0,'+offset+'px,0)';
       hand.style.transform='translate3d(-50%,'+handY+'px,0)';
       if(t<1850)frame=requestAnimationFrame(draw);else done();

@@ -188,11 +188,11 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sheet = intro.querySelector('.sheet.left');
 intro.querySelector('.sheet.right').hidden = true;
 sheet.style.clipPath = 'none';
-const pullEffect = window.createHeroPaperPull(intro, sheet);
+const pullEffect = window.createHeroPaperPull?.(intro, sheet);
 let startPull;
 function finish(){
   clearTimeout(startPull);
-  pullEffect.reset();
+  pullEffect?.reset();
   if (intro.hidden) return;
   const restoreFocus = intro.contains(document.activeElement);
   intro.hidden=true;
@@ -207,7 +207,7 @@ function playIntro(){
   document.documentElement.style.overflow='hidden';
   document.querySelectorAll('#site-nav,header,main,footer').forEach(n=>n.inert=true);
   startPull=setTimeout(()=>{
-    if (reduced.matches) return finish();
+    if (reduced.matches || !pullEffect) return finish();
     pullEffect.run(finish);
   },2000);
 }

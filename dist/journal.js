@@ -36,7 +36,7 @@ async function turn(d){
  const back=slots(target).filter(n=>n!==null)[d>0?0:slots(target).filter(n=>n!==null).length-1];
  const page=document.createElement('div');page.className='journal-turn '+(d>0?'forward':'backward');
  for(const [n,side] of [[turning,'front'],[back,'back']]){const face=document.createElement('div');face.className='journal-face '+side;const img=document.createElement('img');img.src=pages[n].src;img.alt='';face.append(img);page.append(face);}
- old.remove();mount.append(page);
+ old?.remove();mount.append(page);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const anim=page.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(d>0?-180:180)+'deg)'}],{duration:540,easing:'ease-in-out',fill:'forwards'});await anim.finished.catch(()=>{});}
  page.remove();index=target;update();
  }catch(e){console.warn('Journal page failed to load',e);}finally{busy=false;}
@@ -49,4 +49,5 @@ mount.addEventListener('pointerup',e=>{if(startX===null)return;const dx=e.client
 host.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1);}});
 media.addEventListener('change',()=>{if(!media.matches&&index>0&&index%2===0)index--;mount.replaceChildren(frame(index));update();});
 mount.tabIndex=0;mount.setAttribute('aria-label','Перелистывание журнала');
-load(0).then(()=>{mount.replaceChildren(frame(0));host.classList.add('is-ready');update();}).catch(()=>{host.classList.add('has-error');});
+mount.replaceChildren(frame(0));
+load(0).then(()=>{host.classList.add('is-ready');update();}).catch(()=>{host.classList.add('has-error');});

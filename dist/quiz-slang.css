@@ -42,3 +42,13 @@ html.slang-open,html.slang-open body{overflow:hidden;overscroll-behavior:none}
 html.slang-open #check > h2,html.slang-open #check > .honest,html.slang-open #check > .chip{visibility:hidden}
 #slang-scene .slang-menu{display:none}
 @media(min-width:761px) and (min-aspect-ratio:1/1){#slang-scene .slang-card{transform:translate(1.15%,3.6%)}#slang-scene .slang-art{left:0;width:48%;height:67.49%}#slang-scene .slang-girl{left:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:left bottom}#slang-scene .slang-bubble{left:27%;top:2.9%;width:26.45%;height:39.12%}}
+
+/* Refine Figma composition and center temporary answer feedback. */
+#slang-scene .slang-close{padding:0;border:0;background:transparent;box-shadow:none;appearance:none;-webkit-appearance:none;outline-offset:-3px}
+#slang-scene .slang-close:focus:not(:focus-visible){outline:none}
+#slang-scene .slang-answer{padding-inline:3cqw}
+#slang-scene .slang-result{position:fixed;left:50%;top:50%;bottom:auto;width:min(48vw,560px);height:auto;max-height:58dvh;max-width:none;transform:translate(-50%,-50%);z-index:20;object-fit:contain;animation:slang-feedback-pop .22s ease both}
+@keyframes slang-feedback-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(min-width:761px) and (min-aspect-ratio:1/1){#slang-scene .slang-art{left:-2%}#slang-scene .slang-bubble{left:27%;top:.8%}}
+@media(max-width:760px),(max-aspect-ratio:1/1){#slang-scene .slang-bubble{top:8%}#slang-scene .slang-result{width:min(78vw,420px);max-height:50dvh}#slang-scene .slang-answer{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){#slang-scene .slang-result{animation:none!important}}

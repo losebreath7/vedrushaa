@@ -4,8 +4,8 @@ const cover=document.querySelector('#journal-cover');
 const prev=document.querySelector('#journal-prev');
 const next=document.querySelector('#journal-next');
 const count=document.querySelector('#journal-count');
-const titles=['ENGLISH. BUT MAKE IT REAL.','STOP STUDYING. START SPEAKING.','TALK LIKE A HUMAN.','NO BORING SHIT.'];
-const pages=titles.map((alt,i)=>({src:new URL('journal-0'+(i+1)+'.png',import.meta.url).href,alt}));
+const titles=["Методика Vedrusha’s English School","Английский для жизни — фотография","Английский, который нужен тебе, а не учебнику","Живой английский — фотографии","Учимся на живом английском. Твоя жизнь — это материал урока","Repeat — повторение","Дриллы. Сначала понимание, потом речь","Слова учим в действии","Произношение — часть каждого урока","Короткая домашка каждый день","Преподаватель — собеседник, а не экзаменатор","Для кого это работает особенно хорошо","Единые стандарты и форматы","Vedrusha’s — Real Life"];
+const pages=titles.map((alt,i)=>({src:new URL('journal-v2-'+String(i+1).padStart(2,'0')+'.png',import.meta.url).href,alt}));
 let book=null,index=0,started=false;
 function update(visible=[index]){
   const first=visible[0]??index,last=visible.at(-1)??first;

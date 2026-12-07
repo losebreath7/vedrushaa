@@ -1,0 +1,64 @@
+name: Scroll browser diagnostic
+on:
+  push:
+    branches: [fix/scroll-transition-guards]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Compare baseline and candidate
+        shell: bash
+        run: |
+          git worktree add --detach /tmp/baseline bbe4b64a97d7a8513471306f02cc85ca14706631
+          python3 -m http.server 8765 --directory dist > /tmp/candidate.log 2>&1 &
+          python3 -m http.server 8766 --directory /tmp/baseline/dist > /tmp/baseline.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch();
+          let failures=0;
+          for(const [label,port] of [['baseline',8766],['candidate',8765]]){
+            for(const mobile of [false,true]){
+              const context=await browser.newContext(mobile?{viewport:{width:393,height:852},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1440,height:900}});
+              const page=await context.newPage();
+              const errors=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              await page.goto('http://127.0.0.1:'+port,{waitUntil:'domcontentloaded'});
+              await page.waitForTimeout(6000);
+              const intro=page.locator('#intro:not([hidden])');
+              if(await intro.count()){const skip=page.locator('#skip');if(await skip.isVisible())await skip.click();await page.waitForTimeout(1500);}
+              const snap=()=>page.evaluate(()=>({y:scrollY,step:document.querySelector('.story-pin')?.dataset.step,overlap:document.documentElement.classList.contains('story-overlap'),top:document.getElementById('check').getBoundingClientRect().top,h:document.getElementById('kate').querySelector('.story-pin').clientHeight}));
+              await page.evaluate(()=>{const target=document.getElementById('kate');window.scrollTo({top:scrollY+target.getBoundingClientRect().top,behavior:'instant'});});
+              await page.waitForTimeout(1500);
+              const cdp=mobile?await context.newCDPSession(page):null;
+              async function gesture(dir){
+                if(!mobile){
+                  await page.mouse.move(700,450);
+                  for(let i=0;i<18;i++){await page.mouse.wheel(0,dir*(i<5?140:Math.max(3,60-i*3)));await page.waitForTimeout(35);}
+                }else{
+                  const x=195,start=dir>0?680:180;
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+                  for(let i=1;i<=16;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start-dir*i*29}]});await page.waitForTimeout(25);}
+                  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+                }
+                await page.waitForTimeout(1800);
+              }
+              const first=await snap();await gesture(1);const second=await snap();await page.waitForTimeout(650);const settled=await snap();
+              await gesture(1);const third=await snap();await gesture(-1);const reverse=await snap();
+              const pass=Number(second.step)===Number(first.step)+1&&Number(third.step)===Number(second.step)+1&&Number(reverse.step)===Number(third.step)-1&&Math.abs(settled.y-second.y)<=2&&!reverse.overlap;
+              console.log(JSON.stringify({label,mobile,first,second,settled,third,reverse,pass,errors}));
+              if(label==='candidate'&&!pass)failures++;
+              await context.close();
+            }
+          }
+          await browser.close();
+          if(failures)process.exitCode=1;
+          JS

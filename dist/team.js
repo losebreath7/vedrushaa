@@ -39,7 +39,18 @@
     player.removeAttribute('src');
     player.load();
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();});
+  let resumeVideo=null;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      resumeVideo=!video.paused?video:null;
+      video.pause();
+    }else{
+      const player=resumeVideo;
+      resumeVideo=null;
+      const bounds=section.getBoundingClientRect();
+      if(player===video&&!profile.hidden&&bounds.bottom>0&&bounds.top<innerHeight)playVideo(player);
+    }
+  });
   function reveal(open){
     people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
   }

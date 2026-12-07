@@ -10,13 +10,13 @@
   const phone=profile.querySelector('.team-phone'), play=phone.querySelector('.team-phone-play'), status=phone.querySelector('.team-phone-status');
   const slugs=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
   const phoneSlugs=[slugs[0],slugs[1],slugs[2],slugs[6],slugs[4],slugs[3],slugs[7],slugs[5]];
-  const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.webp');
+  const phoneImages=phoneSlugs.map(slug=>'team-phone-'+slug+'.png');
   let art=phone.querySelector('.team-phone-art');
   async function prepareImage(template,src){
     const image=new Image();
     image.className=template.className;
     image.alt=template.alt;
-    image.decoding='async';
+    image.decoding='sync';
     image.src=src;
     await image.decode();
     return image;
@@ -34,23 +34,6 @@
   let active=0, motion=[];
   const compact=matchMedia('(max-width:700px), (orientation:portrait)');
   let revealTimer=0, frame=0, entered=false;
-  function releaseVideo(player){
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
-  }
-  let resumeVideo=null;
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){
-      resumeVideo=!video.paused?video:null;
-      video.pause();
-    }else{
-      const player=resumeVideo;
-      resumeVideo=null;
-      const bounds=section.getBoundingClientRect();
-      if(player===video&&!profile.hidden&&bounds.bottom>0&&bounds.top<innerHeight)playVideo(player);
-    }
-  });
   function reveal(open){
     people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
   }
@@ -93,18 +76,6 @@
   compact.addEventListener('change',()=>{reveal(entered);schedule();});
   reduced.addEventListener('change',()=>reveal(entered));
   reveal(false);schedule();
-  // Start loading the overview before the slide-in transition reaches it.
-  if('IntersectionObserver' in window){
-    const warmObserver=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting)return;
-      warmObserver.disconnect();
-      buttons.forEach(button=>{
-        const image=button.querySelector('img');
-        if(image)image.loading='eager';
-      });
-    },{rootMargin:'900px 0px'});
-    warmObserver.observe(section);
-  }
   function cancel(){motion.forEach(a=>a.cancel());motion=[];}
   function animate(node, x, delay=0){
     if(reduced.matches)return;
@@ -154,7 +125,7 @@
   }
   function displayVideo(player){
     if(player!==video){
-      releaseVideo(video);
+      video.pause();
       video.replaceWith(player);
       video=player;
     }
@@ -200,12 +171,12 @@
       const [player,nextArt,nextFigure]=await Promise.all([
         prepareVideo(target),prepareImage(art,phoneImages[target]),prepareImage(figure,figureSrc)
       ]);
-      if(request!==profileRequest){if(player!==video)releaseVideo(player);return;}
+      if(request!==profileRequest)return;
       const first=profile.hidden;
       cancel();
       if(!first){
         await slideCard(false);
-        if(request!==profileRequest){if(player!==video)releaseVideo(player);return;}
+        if(request!==profileRequest)return;
       }
       // Swap content only while the outgoing elements are outside the viewport.
       active=target;

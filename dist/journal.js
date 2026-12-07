@@ -37,7 +37,7 @@ async function start(){
     const {LeafThrough}=await import('https://cdn.jsdelivr.net/npm/leafthrough@0.1.8/+esm');
     if(failed)return;
     const layout=matchMedia('(max-width:767px),(orientation:portrait)').matches?'single':'spread';
-    book=new LeafThrough(mount,{pages,startPage:index,label:'Vedrushaa / The English Issue',layout,bleed:false,maxPixelRatio:1.5,preload:2,pageAspect:1.377,loop:false,paper:{showThrough:0.015,sheetGap:0.0005,wrinkles:0,bulge:0},interaction:{keyboard:true},onReady:showReady,onError:fallback,onPageChange:detail=>{if(!failed)update(detail.visiblePages)}});
+    book=new LeafThrough(mount,{pages,startPage:index,label:'Vedrushaa / The English Issue',layout,bleed:false,maxPixelRatio:layout==='spread'?3:1.5,preload:2,pageAspect:1.377,loop:false,paper:{showThrough:0.015,sheetGap:0.0005,wrinkles:0,bulge:0},interaction:{keyboard:true},onReady:showReady,onError:fallback,onPageChange:detail=>{if(!failed)update(detail.visiblePages)}});
     if(!failed)update(book.visiblePages);
     mount.addEventListener('webglcontextlost',fallback,true);
   }catch(error){fallback(error);}

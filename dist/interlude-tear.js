@@ -1,89 +1,77 @@
-/* Hero animation based on the six selected Figma frames.
- * Three isolated original image layers; all travel is relative to the viewport.
+/* Adapted from Codrops Interlude, src/transitions/tear.ts (MIT).
+ * Copyright (c) 2026 Codrops. See interlude-tear-LICENSE.txt.
+ * Native requestAnimationFrame and Web Animations replace Astro/GSAP.
  */
-window.createHeroPaperPull = function(root, sheet) {
-  const hand = document.createElement('div');
-  hand.className = 'intro-pull-hand';
-  hand.setAttribute('aria-hidden','true');
-  const poses=['open','half','closed'].map(name=>{
-    const img=new Image();
-    img.src='intro-hand-'+name+'.png';
-    img.alt=''; img.decoding='async';
-    return img;
+window.createInterludeTear = function(root) {
+  const sheets = [root.querySelector('.sheet.left'),root.querySelector('.sheet.right')];
+  if(sheets.some(s=>!s) || !Element.prototype.animate) return null;
+  const ROWS=80, WANDER=.09, RIM=[3,7], FIBRES=.12, PAPER='#f6f3ec';
+  const original=sheets.map(s=>({clip:s.style.clipPath,origin:s.style.transformOrigin,background:s.style.background,overflow:s.style.overflow}));
+  const holders=sheets.map(s=>{
+    const holder=document.createElement('div');
+    Object.assign(holder.style,{position:'absolute',inset:'0',pointerEvents:'none'});
+    s.before(holder);holder.append(s);
+    const shade=document.createElement('div'),strip=document.createElement('div');
+    Object.assign(shade.style,{position:'absolute',inset:'0',filter:'drop-shadow(0 0 1px rgba(0,0,0,.35))',pointerEvents:'none'});
+    Object.assign(strip.style,{position:'absolute',inset:'0',background:PAPER,visibility:'hidden'});
+    shade.append(strip);holder.append(shade);
+    return {holder,strip};
   });
-  const layers=poses.map(()=>{const canvas=document.createElement('canvas');hand.append(canvas);return canvas;});
-  root.append(hand);
-  // Preserve the original pose, extending only the bottom of the forearm.
-  // Mirrored strips retain its halftone texture and meet without a hard seam.
-  function extendArm(img,canvas){
-    const w=img.naturalWidth,h=img.naturalHeight;
-    const strip=Math.max(2,Math.round(h*.08));
-    canvas.width=w;canvas.height=h*4;
-    const ctx=canvas.getContext('2d');
-    if(!ctx)return false;
-    ctx.drawImage(img,0,0);
-    for(let y=h,k=0;y<canvas.height;y+=strip,k++){
-      ctx.save();
-      if(k%2===0){ctx.translate(0,y+strip);ctx.scale(1,-1);}
-      else ctx.translate(0,y);
-      ctx.drawImage(img,0,h-strip,w,strip,0,0,w,strip);
-      ctx.restore();
+  let raf=0,animations=[],generation=0;
+  const px=(x,y)=>x.toFixed(1)+'px '+y.toFixed(1)+'px';
+  const rowY=(i,h)=>i/ROWS*h;
+  function tearLine(x,width,height){
+    const waves=[1,2.3,5.1].map((frequency,i)=>({frequency,phase:Math.random()*Math.PI*2,size:width*WANDER/(i+1)/1.6}));
+    const xs=[],rims=[];
+    for(let i=0;i<=ROWS;i++){
+      const t=i/ROWS;
+      xs.push(x+waves.reduce((sum,w)=>sum+Math.sin(t*w.frequency*Math.PI+w.phase)*w.size,0)+(Math.random()-.5)*6);
+      rims.push(RIM[0]+Math.random()*(RIM[1]-RIM[0])+(Math.random()<FIBRES?6+Math.random()*6:0));
     }
-    return true;
+    return {xs,rims,width,height};
   }
-  // Decode all poses before the animation can begin, including on cold cache.
-  const ready=Promise.all(poses.map(img=>img.decode ? img.decode() : new Promise((resolve,reject)=>{
-    if(img.complete){img.naturalWidth?resolve():reject(new Error('Hand image unavailable'));return;}
-    img.addEventListener('load',resolve,{once:true});
-    img.addEventListener('error',reject,{once:true});
-  }))).then(()=>poses.every((img,i)=>extendArm(img,layers[i]))).catch(()=>false);
-  let frame=0,generation=0,timeout=0;
-  const clamp=n=>Math.min(1,Math.max(0,n));
-  const ease=n=>n*n*(3-2*n);
-  const mix=(a,b,t)=>a+(b-a)*t;
+  function half({xs,width,height},side){
+    const edge=xs.map((x,i)=>px(x,rowY(i,height)));
+    return 'polygon('+[...edge,...(side<0?[px(0,height),px(0,0)]:[px(width,height),px(width,0)])].join(',')+')';
+  }
+  function rim({xs,rims,height},side,reach){
+    const along=xs.map((x,i)=>px(x+side*rims[i]*Math.min(Math.max((reach-i)/3,0),1),rowY(i,height)));
+    return 'polygon('+[...along,...xs.map((x,i)=>px(x,rowY(i,height))).reverse()].join(',')+')';
+  }
   function reset(){
-    generation++;
-    cancelAnimationFrame(frame); clearTimeout(timeout);
-    frame=0;
-    root.classList.remove('paper-pulling','paper-gripped');
-    sheet.style.transform=''; sheet.style.clipPath='none';
-    sheet.style.removeProperty('--paper-bend');
-    hand.style.transform='';
-    layers.forEach(img=>img.style.opacity='0');
+    generation++;cancelAnimationFrame(raf);raf=0;
+    animations.forEach(a=>a.cancel());animations=[];
+    holders.forEach(({holder,strip},i)=>{
+      holder.style.transformOrigin='';strip.style.visibility='hidden';strip.style.clipPath='';
+      sheets[i].style.clipPath=original[i].clip;
+      sheets[i].style.transformOrigin=original[i].origin;
+    });
+    root.classList.remove('interlude-running');
   }
-  async function run(done){
-    reset();
-    const token=generation;
-    const loaded=await Promise.race([ready,new Promise(resolve=>{timeout=setTimeout(()=>resolve(false),1800);})]);
-    if(token!==generation)return;
-    clearTimeout(timeout);
-    if(!loaded||poses.some(img=>!img.naturalWidth)){done();return;}
-    root.classList.add('paper-pulling');
+  function run(done){
+    reset();root.classList.add('interlude-running');
+    const token=generation,w=root.clientWidth,h=root.clientHeight;
+    if(!w||!h){done();return;}
+    const current=tearLine(w/2,w,h);
+    sheets.forEach((s,i)=>s.style.clipPath=half(current,i===0?-1:1));
+    holders.forEach(({strip})=>strip.style.visibility='visible');
     const start=performance.now();
     function draw(now){
       if(token!==generation)return;
-      const t=now-start, h=root.clientHeight;
-      const size=hand.offsetHeight;
-      // Open hand rises to the top, then the fingers curl in two stages.
-      const rise=ease(clamp(t/680));
-      const curl=ease(clamp((t-680)/160));
-      const close=ease(clamp((t-840)/160));
-      const pull=ease(clamp((t-1000)/850));
-      const gripY=-size*.15;
-      const openY=mix(h+size*.05,-size*.12,rise);
-      const halfY=mix(-size*.12,-size*.23,curl);
-      const grabY=mix(-size*.23,gripY,close);
-      const offset=pull*(h+size*.24);
-      const handY=(t<680?openY:t<840?halfY:t<1000?grabY:gripY)+offset;
-      // Never crossfade two transparent silhouettes: one full-opacity pose per frame.
-      const active=t<760?0:t<920?1:2;
-      layers.forEach((img,i)=>{img.style.opacity=i===active?'1':'0';});
-      sheet.style.transform='translate3d(0,'+offset+'px,0)';
-      hand.style.transform='translate3d(-50%,'+handY+'px,0)';
-      if(t<1850)frame=requestAnimationFrame(draw);else done();
+      const t=Math.min(1,(now-start)/700),reach=(ROWS+3)*t*t;
+      holders[0].strip.style.clipPath=rim(current,1,reach);
+      holders[1].strip.style.clipPath=rim(current,-1,reach);
+      if(t<1){raf=requestAnimationFrame(draw);return;}
+      const origin=px(current.xs[ROWS],h);
+      const apart=Math.max(Math.max(...current.xs)+80,w-Math.min(...current.xs)+80)+Math.sin(4*Math.PI/180)*h;
+      holders.forEach(({holder},i)=>{
+        const side=i===0?-1:1;holder.style.transformOrigin=origin;
+        animations.push(holder.animate([{transform:'translateX(0) rotate(0deg)'},{transform:'translateX('+side*apart+'px) rotate('+side*4+'deg)'}],{duration:1200,easing:'cubic-bezier(.77,0,.175,1)',fill:'forwards'}));
+        animations.push(holder.animate([{filter:'drop-shadow(0 0 0 rgba(0,0,0,0))'},{filter:'drop-shadow(0 18px 30px rgba(0,0,0,.3))'}],{duration:360,fill:'forwards'}));
+      });
+      Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(token===generation)done();});
     }
-    frame=requestAnimationFrame(draw);
-    timeout=setTimeout(()=>{if(token===generation)done();},2200);
+    raf=requestAnimationFrame(draw);
   }
   return {run,reset};
 };

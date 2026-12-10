@@ -1,0 +1,78 @@
+name: Mobile Hero browser check
+on:
+  push:
+    branches: [fix/mobile-hero-v2]
+  pull_request:
+    paths:
+      - 'dist/hero-mobile*'
+      - 'dist/index.html'
+      - 'dist/main.js'
+      - 'dist/mobile-edges.js'
+      - '.github/workflows/mobile-hero-check.yml'
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Check Hero geometry and interactions
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --directory dist >/tmp/hero-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium, webkit } from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          fs.mkdirSync('hero-check',{recursive:true});
+          for(const [engine,browserType] of [['chromium',chromium],['webkit',webkit]]){
+            const browser=await browserType.launch();
+            for(const [width,height] of [[320,568],[375,667],[402,874],[430,932],[1440,900]]){
+              const mobile=width<=700;
+              const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+              await page.goto('http://127.0.0.1:8765',{waitUntil:'domcontentloaded'});
+              const skip=page.locator('#skip');
+              if(await skip.isVisible())await skip.click();
+              await page.waitForFunction(()=>document.querySelector('#intro').hidden,null,{timeout:10000});
+              await page.evaluate(()=>document.fonts.ready);
+              if(mobile){
+                const result=await page.evaluate(async()=>{
+                  const q=s=>document.querySelector(s), b=s=>q(s).getBoundingClientRect();
+                  const imgs=['.hero-mobile-ring','.hero-mobile-portrait','.hero-mobile-arrow'].map(q);
+                  await Promise.all(imgs.map(img=>img.decode()));
+                  const home=b('#home'),title=b('.fig-title'),cta=b('.hero-cta'),portrait=b('.hero-mobile-portrait'),menu=b('#menu');
+                  return {home:home.toJSON(),title:title.toJSON(),cta:cta.toJSON(),portrait:portrait.toJSON(),menu:menu.toJSON(),assets:imgs.map(i=>i.naturalWidth),scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,videoPaused:q('.hero-video').paused,videoHidden:getComputedStyle(q('.hero-photo')).display==='none'};
+                });
+                console.log(engine,width,height,JSON.stringify(result));
+                assert(result.assets.every(n=>n>1));
+                assert(result.videoPaused&&result.videoHidden);
+                assert(result.title.bottom<=result.cta.top+1);
+                assert(result.cta.bottom<=result.home.bottom+1);
+                assert(result.portrait.width>=result.home.width-1);
+                assert(result.scrollWidth<=result.clientWidth+1);
+                assert(result.menu.top>=0&&result.menu.bottom<=result.portrait.top+1);
+                await page.screenshot({path:'hero-check/'+engine+'-'+width+'.png'});
+                await page.locator('#menu').click();
+                await page.waitForFunction(()=>document.querySelector('#links').classList.contains('is-open'));
+                await page.locator('#menu').click();
+                await page.waitForFunction(()=>!document.querySelector('#links').classList.contains('is-open'));
+              }else{
+                assert(await page.locator('.hero-mobile-art').isHidden());
+                assert(await page.locator('.hero-mobile-title').isHidden());
+                assert(await page.locator('.hero-photo').isVisible());
+                await page.screenshot({path:'hero-check/'+engine+'-desktop.png'});
+              }
+              await page.close();
+            }
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-hero-screenshots
+          path: hero-check/

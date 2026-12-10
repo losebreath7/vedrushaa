@@ -60,18 +60,30 @@ document.addEventListener('click',event=>{
 });
 // The hero video is already loading during the intro. Respect reduced motion
 // by showing its first decoded frame rather than restoring a static poster.
+const heroMobile=matchMedia('(max-width: 700px)');
+const heroHome=document.getElementById('home');
+function syncMobileHeroMenu(){
+  const rect=heroHome.getBoundingClientRect();
+  document.documentElement.classList.toggle('hero-mobile-active',heroMobile.matches&&rect.top<=0&&rect.bottom>innerHeight/2);
+}
+window.addEventListener('scroll',syncMobileHeroMenu,{passive:true});
+window.addEventListener('resize',syncMobileHeroMenu,{passive:true});
+window.addEventListener('vedrushaa:after-jump',syncMobileHeroMenu);
+heroMobile.addEventListener('change',syncMobileHeroMenu);
+syncMobileHeroMenu();
 const heroVideo=document.querySelector('#home .hero-video');
 if(heroVideo){
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let heroVisible=true;
   const syncVideo=()=>{
-    if(motion.matches||!heroVisible||document.hidden){heroVideo.autoplay=false;heroVideo.pause();}
+    if(heroMobile.matches||motion.matches||!heroVisible||document.hidden){heroVideo.autoplay=false;heroVideo.pause();}
     else{heroVideo.autoplay=true;heroVideo.play().catch(()=>{});}
   };
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
     heroVisible=entry.isIntersecting;syncVideo();
   }).observe(document.getElementById('home'));
   document.addEventListener('visibilitychange',syncVideo);
+  heroMobile.addEventListener('change',syncVideo);
   syncVideo();
   if(motion.addEventListener)motion.addEventListener('change',syncVideo);
   else motion.addListener(syncVideo);
@@ -274,16 +286,17 @@ function drawRing(t){
     ctx.restore();
   });
   ringFrame=0;
-  if(ringVisible&&!reduced.matches&&!document.hidden&&!ringPaused)ringFrame=requestAnimationFrame(drawRing);
+  if(!heroMobile.matches&&ringVisible&&!reduced.matches&&!document.hidden&&!ringPaused)ringFrame=requestAnimationFrame(drawRing);
 }
 function setRing(){
   if(ringFrame)cancelAnimationFrame(ringFrame);
   ringFrame=0;ringTime=null;
-  if(ringVisible&&!document.hidden)drawRing(performance.now());
+  if(!heroMobile.matches&&ringVisible&&!document.hidden)drawRing(performance.now());
 }
 ring.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){ringPaused=true;setRing();}});
 ring.addEventListener('pointerleave',()=>{ringPaused=false;setRing();});
 reduced.addEventListener('change',setRing);
+heroMobile.addEventListener('change',setRing);
 document.addEventListener('visibilitychange',setRing);
 document.fonts?.ready.then(()=>{ringGlyphs=null;setRing();});
 if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{

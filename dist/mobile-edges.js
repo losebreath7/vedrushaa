@@ -4,8 +4,8 @@
   const theme = document.querySelector('meta[name="theme-color"]');
   const initialTheme = theme.content;
   const sections = '#intro, #links, #home, #kate, #check, #journal, #feedback, #gallery, #money, #money-talks, #site-footer';
-  // Paint into the scrolling document itself. Safari can show adjacent
-  // document pixels through its glass even when the root tint is correct.
+  // Preserve the bottom chrome fallback, but leave the document above
+  // the viewport uncovered so Safari can sample the actual page content.
   const footer = document.getElementById('site-footer');
   const edges = document.createElement('div');
   edges.className = 'mobile-glass-edges';
@@ -55,7 +55,6 @@
     const bottomRoom = Math.max(0, documentEnd - end);
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
-    edges.style.setProperty('--paint-above', Math.min(256, Math.max(0, start)) + 'px');
     edges.style.setProperty('--paint-below', Math.min(256, bottomRoom) + 'px');
     const top = edgeColor(x, y + 1);
     const bottom = edgeColor(x, y + (viewport?.height || innerHeight) - 1);

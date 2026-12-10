@@ -82,13 +82,17 @@
   }
   function advance(dir){return go(index+dir);}
   // Wheel packets, including trackpad inertia, are one gesture until a quiet gap.
-  let wheelLast=-Infinity,wheelUsed=false,wheelDistance=0;
+  let wheelLast=-Infinity,wheelUsed=false,wheelDistance=0,wheelLocal=false;
   window.addEventListener('wheel',e=>{
-    if(blocked()||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY||localInput(e.target)||localScroll(e.target,Math.sign(e.deltaY)))return;
-    if(e.cancelable)e.preventDefault();
+    if(blocked()||e.ctrlKey||!e.deltaY)return;
     const now=performance.now();
-    if(now-wheelLast>240){wheelUsed=false;wheelDistance=0;}
+    if(now-wheelLast>240){
+      wheelUsed=false;wheelDistance=0;
+      wheelLocal=Math.abs(e.deltaX)>Math.abs(e.deltaY)||localInput(e.target)||localScroll(e.target,Math.sign(e.deltaY));
+    }
     wheelLast=now;
+    if(wheelLocal||e.defaultPrevented)return;
+    if(e.cancelable)e.preventDefault();
     if(wheelUsed)return;
     wheelDistance+=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1);
     if(Math.abs(wheelDistance)<20)return;
@@ -96,21 +100,24 @@
     advance(Math.sign(wheelDistance));
   },{passive:false});
   // Each finger lift starts a fresh gesture, even during an existing animation.
+  // Read defaultPrevented after the local canvas/journal handlers: holding a
+  // paper to drag it and horizontal book gestures must never turn the scene.
   let touch=null;
   window.addEventListener('touchstart',e=>{
     touch=e.touches.length===1&&!blocked()&&!localInput(e.target)
-      ? {x:e.touches[0].clientX,y:e.touches[0].clientY,target:e.target,used:false}:null;
+      ? {x:e.touches[0].clientX,y:e.touches[0].clientY,target:e.target,used:false,local:false}:null;
   },{passive:true,capture:true});
   window.addEventListener('touchmove',e=>{
-    if(!touch||e.touches.length!==1||blocked())return;
+    if(!touch||e.touches.length!==1||blocked()||touch.local)return;
     if(touch.used){if(e.cancelable)e.preventDefault();return;}
+    if(e.defaultPrevented){touch.local=true;return;}
     const dx=e.touches[0].clientX-touch.x,dy=touch.y-e.touches[0].clientY;
-    if(Math.abs(dx)>=Math.abs(dy)||Math.abs(dy)<18)return;
-    if(localScroll(touch.target,Math.sign(dy)))return;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+    if(Math.abs(dx)>=Math.abs(dy)||localScroll(touch.target,Math.sign(dy))){touch.local=true;return;}
     if(e.cancelable)e.preventDefault();
     touch.used=true;
     advance(Math.sign(dy));
-  },{passive:false,capture:true});
+  },{passive:false});
   for(const event of ['touchend','touchcancel'])window.addEventListener(event,()=>{touch=null;},{passive:true,capture:true});
   window.addEventListener('keydown',e=>{
     if(blocked()||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof Element&&e.target.closest('input,textarea,select,button,a,[contenteditable=true],video'))return;

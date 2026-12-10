@@ -125,3 +125,11 @@ main #money.stage{background:#202020;isolation:isolate}
 #money .services-video iframe{position:absolute;left:50%;top:40%;width:max(100cqw,177.7778cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
 #money .services-video::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25);pointer-events:none}
 #money .mp-root{z-index:1}
+
+/* Desktop pricing: reveal more of the video while keeping every folder label visible. */
+@media(min-width:701px){
+ #money .file-0,#money .file-1{top:76.2%}
+ #money .file-2,#money .file-3{bottom:-10%}
+ #money .folder-hit{gap:1.2vh;padding-top:1.2vh}
+ #money .folder-hit b{font-size:clamp(16px,min(1.78vw,3.8vh),42px)}
+}

@@ -7,6 +7,8 @@
   // Preserve the bottom chrome fallback, but leave the document above
   // the viewport uncovered so Safari can sample the actual page content.
   const footer = document.getElementById('site-footer');
+  const pricing = document.getElementById('money');
+  const nativeIOS = CSS.supports('-webkit-touch-callout', 'none');
   const edges = document.createElement('div');
   edges.className = 'mobile-glass-edges';
   edges.setAttribute('aria-hidden', 'true');
@@ -56,6 +58,19 @@
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
     edges.style.setProperty('--paint-below', Math.min(256, bottomRoom) + 'px');
+    // In the pricing experiment, let Safari sample genuine scrolling pixels.
+    const bounds = pricing.getBoundingClientRect();
+    const video = pricing.querySelector('.services-video')?.getBoundingClientRect();
+    const pricingVisible = nativeIOS && pricing.classList.contains('mp-ready') &&
+      bounds.top <= y + 6 && video && video.bottom > y + 6;
+    if (pricingVisible) {
+      edges.style.display = 'none';
+      root.style.removeProperty('--mobile-edge-top');
+      root.style.removeProperty('--mobile-edge-bottom');
+      if (theme.content !== initialTheme) theme.content = initialTheme;
+      return;
+    }
+    edges.style.removeProperty('display');
     const top = edgeColor(x, y + 1);
     const bottom = edgeColor(x, y + (viewport?.height || innerHeight) - 1);
     root.style.setProperty('--mobile-edge-top', top);

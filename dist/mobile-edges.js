@@ -58,7 +58,7 @@
     // Keep the decorative layer inside the existing scroll range, including
     // at the footer, so that the layer never creates more scrollable space.
     const documentEnd = scrollY + footer.getBoundingClientRect().bottom;
-    const bottomRoom = window.sceneDeck ? 256 : Math.max(0, documentEnd - end);
+    const bottomRoom = window.sceneDeck ? (nativeIOS ? Math.max(0,Math.min(256,document.documentElement.scrollHeight-end)) : 0) : Math.max(0, documentEnd - end);
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
     edges.style.setProperty('--paint-below', Math.min(256, bottomRoom) + 'px');

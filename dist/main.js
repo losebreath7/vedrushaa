@@ -151,7 +151,10 @@ const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут',
     const frames=[{x:21,y:108,w:965,h:509},{x:1028,y:55,w:871,h:509},{x:21,y:195,w:965,h:576},{x:707,y:195,w:1184,h:576}];
     for(const {wrapper,i} of folders){
       const f=frames[i], y=wrapper.offsetTop, x=wrapper.offsetLeft;
-      const top=h*(mobile?.10:f.y/900), height=h*(mobile?.49:f.h/900);
+      const originalFolderTop=h*(i<2?.582:.785);
+      // Preserve the approved paper geometry relative to its actual folder.
+      const folderShift=mobile?0:y-originalFolderTop;
+      const top=h*(mobile?.10:f.y/900)+folderShift, height=h*(mobile?.49:f.h/900);
       const left=mobile?0:w*f.x/1920;
       const width=mobile?w:w*f.w/1920;
       wrapper.style.setProperty('--slot-top',(top-y)+'px');

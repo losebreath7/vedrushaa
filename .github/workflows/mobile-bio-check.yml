@@ -1,11 +1,11 @@
 name: Mobile bio Figma check
 on:
   push:
-    branches: [fix/mobile-kate-bio]
+    branches: [fix/mobile-kate-bio-full-art]
   pull_request:
     paths:
       - 'dist/bio-mobile*'
-      - 'dist/kate-mobile-173-78.png'
+      - 'dist/kate-mobile-full-173-78.png'
       - 'dist/index.html'
       - '.github/workflows/mobile-bio-check.yml'
 jobs:
@@ -33,35 +33,41 @@ jobs:
             for(const [width,height] of [[320,568],[375,667],[402,715],[402,874],[430,932],[1440,900]]){
               const mobile=width<=700;
               const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
+              if(mobile&&engine==='webkit'){
+                await page.addInitScript(()=>{const supports=CSS.supports.bind(CSS);CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:supports(...args);});
+                await page.route(/(?:scene-navigation\.css|ios-safe-area\.css|story\.css|bio-mobile\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{const response=await route.fetch();const body=(await response.text()).replace(/@supports\s*\(\s*-webkit-touch-callout\s*:\s*none\s*\)/g,'@supports (display: block)');await route.fulfill({response,body});});
+              }
               await page.goto('http://127.0.0.1:8765/#kate',{waitUntil:'domcontentloaded'});
               await page.waitForSelector('#kate.story-ready');
               await page.waitForFunction(()=>window.vedrushaaScenes?.id==='kate');
               await page.waitForFunction(()=>!document.querySelector('#kate .bio-panel').hidden);
               if(mobile)await page.waitForFunction(()=>document.documentElement.classList.contains('bio-mobile-active'));
               await page.evaluate(()=>document.fonts.ready);
-              if(mobile)await page.waitForFunction(()=>!!document.querySelector('.bio-panel').style.getPropertyValue('--bio-art-fit'));
+              if(mobile)await page.waitForFunction(()=>!!document.querySelector('.bio-panel').style.getPropertyValue('--bio-note-bottom'));
               await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
               const result=await page.evaluate(async()=>{
                 const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect().toJSON();
                 const img=q('.bio-girl img');await img.decode();
                 const style=getComputedStyle(q('#kate .bio-panel h2'));
-                return {panel:b('.bio-panel'),title:b('#kate .bio-panel h2'),intro:b('.bio-intro'),note:b('.bio-note'),art:b('.bio-girl img'),menu:b('#menu'),src:img.currentSrc,asset:[img.naturalWidth,img.naturalHeight],titleSize:parseFloat(style.fontSize),titleWeight:style.fontWeight,align:style.textAlign,bg:getComputedStyle(q('.bio-panel')).backgroundColor,scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,storyPages:document.querySelectorAll('#kate .story-page').length};
+                return {panel:b('.bio-panel'),pin:b('.story-pin'),menuFont:getComputedStyle(q('#menu')).fontSize,menuTop:getComputedStyle(q('#menu')).top,edgeDisplay:q('.mobile-glass-edges').style.display,title:b('#kate .bio-panel h2'),intro:b('.bio-intro'),note:b('.bio-note'),art:b('.bio-girl img'),menu:b('#menu'),src:img.currentSrc,asset:[img.naturalWidth,img.naturalHeight],titleSize:parseFloat(style.fontSize),titleWeight:style.fontWeight,align:style.textAlign,bg:getComputedStyle(q('.bio-panel')).backgroundColor,scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,storyPages:document.querySelectorAll('#kate .story-page').length};
               });
               console.log(engine,width,height,JSON.stringify(result));
               assert(result.storyPages>1);
               assert(result.scrollWidth<=result.clientWidth+1);
               if(mobile){
-                assert(result.src.endsWith('/kate-mobile-173-78.png'));
-                assert.deepEqual(result.asset,[402,480]);
+                assert(result.src.endsWith('/kate-mobile-full-173-78.png'));
+                assert.deepEqual(result.asset,[438,962]);
                 assert(Math.abs(result.titleSize-width*38/402)<.5);
                 assert(result.titleWeight==='900'&&result.align==='left');
                 assert(result.bg==='rgb(244, 241, 233)');
-                assert(result.menu.bottom<=result.title.top+2);
+                assert(result.menu.top+30<=result.title.top+2);
                 assert(result.title.bottom<=result.intro.top+1);
                 assert(result.intro.bottom<=result.note.top+1);
                 assert(result.note.bottom+5<=result.art.top,'Artwork must start below the text');
-                assert(Math.abs(result.art.bottom-result.panel.bottom)<2);
-                assert(Math.abs(result.art.width/result.art.height-402/480)<.01);
+                assert(Math.abs(result.art.width-width*438/402)<2,'full Figma width');
+                assert(result.art.bottom>result.pin.bottom+100,'original art continues below viewport');
+                assert(Math.abs(result.art.width/result.art.height-438/962)<.01);
+                if(engine==='webkit'){assert(result.panel.bottom>=result.pin.bottom+120,'iOS document overscan');assert.equal(result.edgeDisplay,'none');}
                 if(width===402&&height===874){
                   assert(Math.abs(result.title.left-result.panel.left-20)<2);
                   assert(Math.abs(result.title.top-result.panel.top-99)<2);
@@ -73,12 +79,13 @@ jobs:
                 assert(!await page.evaluate(()=>document.documentElement.classList.contains('bio-mobile-active')));
               }
               await page.screenshot({path:'bio-check/'+engine+'-'+width+'x'+height+'.png'});
-              await page.locator('#speech-trigger').click();
+              await page.locator('#speech-trigger').click(mobile?{position:{x:width/2,y:40}}:{});
               assert(await page.locator('#speech').isVisible());
               const origin=await page.evaluate(()=>scrollY);
               await page.evaluate(()=>window.vedrushaaScenes.go('kate:1',{animate:false}));
               await page.waitForFunction(()=>!document.documentElement.classList.contains('bio-mobile-active'));
               assert(await page.evaluate(()=>window.vedrushaaStory.page.matches('article')));
+              if(mobile){const menu=await page.locator('#menu').evaluate(el=>({font:getComputedStyle(el).fontSize,top:getComputedStyle(el).top}));assert.equal(menu.font,result.menuFont,'same menu size as story');assert.equal(menu.top,result.menuTop,'same menu position as story');}
               await page.evaluate(()=>window.vedrushaaScenes.go('kate',{animate:false}));
               if(mobile)await page.waitForFunction(()=>document.documentElement.classList.contains('bio-mobile-active'));
               assert(Math.abs(await page.evaluate(()=>scrollY)-origin)<=2);

@@ -94,7 +94,8 @@
     // cover the lower artwork with the generic solid-colour fallback.
     const storyArt = nativeIOS && root.classList.contains('scene-mode') &&
       matchMedia('(max-width:700px)').matches &&
-      document.querySelector('#kate.story-illustrated[data-scene-state="active"]') &&
+      (document.querySelector('#kate.story-illustrated[data-scene-state="active"]') ||
+       (root.dataset.activeScene==='kate' && document.querySelector('#kate[data-scene-state="active"] .bio-panel:not([hidden])'))) &&
       !document.querySelector('#links:not([hidden]),#intro:not([hidden])');
     if(storyArt) {
       const paper='#f4f1e9';

@@ -1,0 +1,40 @@
+/* iPhone Safari: actual document background above each scroll stop.
+ * Keep section heights and internal coordinates unchanged. Pricing has its
+ * own tested implementation in pricing-mobile.js; do not override it here.
+ */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width:700px) {
+    html { --ios-section-bleed: max(72px, env(safe-area-inset-top, 0px)); }
+
+    /* Allocate the strip in the document instead of drawing a fixed overlay.
+       The section's own shadow paints its solid background into that strip.
+       The first screen is at scrollY=0 and already has a solid dark top. */
+    #kate, #check, .journal-hold, #feedback, #gallery,
+    #money-talks:not([hidden]), #english-dealer, #site-footer {
+      margin-block-start: var(--ios-section-bleed);
+    }
+    #kate { --ios-top-background: #f4f1e9; }
+    #journal { --ios-top-background: #f4f1e9; }
+    #feedback { --ios-top-background: #000; }
+    #gallery, #money-talks { --ios-top-background: #fff; }
+    #english-dealer { --ios-top-background: #171416; }
+    #site-footer { --ios-top-background: #000; }
+    #kate, #kate .story-pin, #journal, #feedback, #gallery,
+    #money-talks:not([hidden]), #english-dealer, #site-footer {
+      box-shadow: 0 calc(-1 * var(--ios-section-bleed)) 0 var(--ios-top-background);
+    }
+
+    /* A real extension of the existing animated canvas, not a second canvas.
+       Clip the other three edges at the original bounds. */
+    html:not(.story-overlap) main #check.stage {
+      overflow:visible;
+      clip-path:inset(calc(-1 * var(--ios-section-bleed)) 0 0 0);
+    }
+    html:not(.story-overlap) #check #stars {
+      top:calc(-1 * var(--ios-section-bleed));
+      bottom:auto;
+      height:calc(100% + var(--ios-section-bleed));
+      background:#040406;
+    }
+  }
+}

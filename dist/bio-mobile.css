@@ -29,9 +29,11 @@
     font:500 2.98507vw/1.25 "Story Inter",Inter,Arial,sans-serif;
     letter-spacing:normal;color:#3b3b3b;z-index:2;
   }
+  #kate .bio-panel .bio-note-line{display:block;white-space:nowrap}
+  #kate .bio-panel .bio-note-break{display:none}
   #kate .bio-panel .bio-girl{
     left:50%;right:auto;top:auto;bottom:0;
-    width:min(100%,46svh);height:auto;max-height:54.91991%;
+    width:min(100%,46svh,var(--bio-art-fit,100%));height:auto;max-height:54.91991%;
     aspect-ratio:402/480;transform:translateX(-50%);padding:0;
     display:block;z-index:1;
   }

@@ -39,6 +39,8 @@ jobs:
               await page.waitForFunction(()=>!document.querySelector('#kate .bio-panel').hidden);
               if(mobile)await page.waitForFunction(()=>document.documentElement.classList.contains('bio-mobile-active'));
               await page.evaluate(()=>document.fonts.ready);
+              if(mobile)await page.waitForFunction(()=>!!document.querySelector('.bio-panel').style.getPropertyValue('--bio-art-fit'));
+              await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
               const result=await page.evaluate(async()=>{
                 const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect().toJSON();
                 const img=q('.bio-girl img');await img.decode();
@@ -57,7 +59,7 @@ jobs:
                 assert(result.menu.bottom<=result.title.top+2);
                 assert(result.title.bottom<=result.intro.top+1);
                 assert(result.intro.bottom<=result.note.top+1);
-                assert(result.note.bottom<=result.art.top+18);
+                assert(result.note.bottom+5<=result.art.top,'Artwork must start below the text');
                 assert(Math.abs(result.art.bottom-result.panel.bottom)<2);
                 assert(Math.abs(result.art.width/result.art.height-402/480)<.01);
                 if(width===402&&height===874){

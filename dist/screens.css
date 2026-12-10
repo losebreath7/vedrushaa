@@ -108,11 +108,8 @@ main #check.stage{display:block!important;box-sizing:border-box;padding:0;gap:0;
     display:block;position:absolute;inset-inline:0;top:0;height:0;
     pointer-events:none;z-index:2147483646;
   }
-  .mobile-glass-edges::before,.mobile-glass-edges::after {
+  .mobile-glass-edges::after {
     content:"";position:absolute;inset-inline:0;pointer-events:none;
-  }
-  .mobile-glass-edges::before {
-    bottom:100%;height:var(--paint-above,0px);background:var(--mobile-edge-top);
   }
   .mobile-glass-edges::after {
     top:100%;height:var(--paint-below,0px);background:var(--mobile-edge-bottom);

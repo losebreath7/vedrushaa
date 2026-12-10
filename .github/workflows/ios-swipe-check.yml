@@ -8,7 +8,7 @@ on:
       - 'dist/index.html'
       - '.github/workflows/ios-swipe-check.yml'
   push:
-    branches: [fix/ios-safe-area-scroll-stops]
+    branches: [fix/ios-safe-area-scroll-stops, fix/mobile-hero-cylinder-video]
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -43,11 +43,18 @@ jobs:
           await page.goto('http://127.0.0.1:8765/#journal',{waitUntil:'domcontentloaded'});
           await page.waitForSelector('#money.mp-ready',{state:'attached'});
           assert(await page.evaluate(()=>CSS.supports('-webkit-touch-callout','none')));
-          const atStop=async id=>page.waitForFunction(id=>{
+          const atStop=async id=>{
+            console.log('Waiting for stop:',id);
+            try{await page.waitForFunction(id=>{
             const el=document.getElementById(id);
             const margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
             return !document.documentElement.classList.contains('story-overlap')&&Math.abs(el.getBoundingClientRect().top-margin)<4;
           },id,{timeout:10000});
+            }catch(error){
+              console.error('Stop geometry:',await page.evaluate(id=>({id,scrollY,top:document.getElementById(id).getBoundingClientRect().top,margin:getComputedStyle(document.getElementById(id)).scrollMarginTop,overlap:document.documentElement.classList.contains('story-overlap')}),id));
+              throw error;
+            }
+          };
           const jump=async id=>{
             await page.evaluate(id=>document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'}),id);
             await atStop(id);
@@ -72,10 +79,29 @@ jobs:
           await atStop('feedback');
           await touch(1);
           await atStop('gallery');
-          // Wheel uses the same custom transition; team-to-pricing touch is
-          // deliberately native in the existing design.
-          await page.mouse.move(200,350);
-          await page.mouse.wheel(0,200);
+          // Team-to-pricing touch is deliberately native; verify the custom
+          // handler leaves it alone. Mobile WebKit cannot emit mouse.wheel().
+          const nativeTouch=await page.evaluate(()=>{
+            const send=(type,y)=>{
+              const e=new Event(type,{bubbles:true,cancelable:true});
+              Object.defineProperty(e,'touches',{value:type==='touchend'?[]:[{clientX:200,clientY:y}]});
+              document.body.dispatchEvent(e);
+              return e.defaultPrevented;
+            };
+            send('touchstart',500);
+            const prevented=send('touchmove',410);
+            send('touchend',410);
+            return !prevented;
+          });
+          assert(nativeTouch,'Team-to-pricing touch must remain native');
+          // Exercise the real custom wheel handler with a DOM event instead
+          // of Playwright's unsupported mobile mouse driver.
+          const wheelConsumed=await page.evaluate(()=>{
+            const event=new WheelEvent('wheel',{deltaY:200,deltaMode:0,bubbles:true,cancelable:true});
+            document.body.dispatchEvent(event);
+            return event.defaultPrevented;
+          });
+          assert(wheelConsumed,'Custom wheel transition did not handle team-to-pricing');
           await atStop('money');
           const pricing=await page.evaluate(()=>{
             const el=document.getElementById('money'), video=el.querySelector('.services-video');

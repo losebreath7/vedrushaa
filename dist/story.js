@@ -18,6 +18,7 @@
   const pin = section.querySelector('.story-pin');
   const mobile = matchMedia('(max-width:700px), (orientation:portrait)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const iosIllustration = () => CSS.supports('-webkit-touch-callout','none') && matchMedia('(max-width:700px)').matches;
   const scenes = window.kateScenes;
   classroom.remove();
   const pages = [panel];
@@ -61,6 +62,12 @@
       if(l&&r)left=(W-width)/2;
       if(t&&b)top=(H-height)/2;
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+      if(node.classList.contains('story-edge-layer')) {
+        // Use existing overscan pixels first. When an export ends exactly at
+        // the artboard edge, reflect its edge strip outside the original view.
+        node.toggleAttribute('data-bleed-top', t && top <= 2);
+        node.toggleAttribute('data-bleed-bottom', b && top+height >= H-2);
+      }
     }
   }
   function populate(article, scene) {
@@ -77,13 +84,20 @@
       const [x,y,w,h] = layer.box;
       const width = mobile.matches ? 400 : 1920;
       const height = mobile.matches ? 700 : 900;
-      image.dataset.from = layer.from || (y+h < height*.4 ? 'top' :
+      let node = image;
+      if(iosIllustration()) {
+        node = document.createElement('div');
+        node.className = 'story-edge-layer';
+        node.style.setProperty('--story-layer-image', 'url("'+image.src+'")');
+        node.append(image);
+      }
+      node.dataset.from = layer.from || (y+h < height*.4 ? 'top' :
         x+w/2 < width*.48 ? 'left' : x+w/2 > width*.52 ? 'right' : 'bottom');
       // Keep scenery behind the main artwork regardless of the export order.
       // Explicit depth overrides are available for intentional foreground details.
-      image.style.zIndex = String(layer.depth ?? (layer.from ? 30 : 10));
-      place(image, layer.box, layer.from ? 'actor' : 'scenery');
-      board.append(image);
+      node.style.zIndex = String(layer.depth ?? (layer.from ? 30 : 10));
+      place(node, layer.box, layer.from ? 'actor' : 'scenery');
+      board.append(node);
     }
     const caption = document.createElement('p');
     caption.className = 'story-copy';
@@ -205,6 +219,7 @@
     speech(false);
     active=next;
     pin.dataset.step=next;
+    section.classList.toggle('story-illustrated',next>0);
     updateStoryControl();
     for(let i=Math.max(1,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-1]);
     page.hidden=false;

@@ -128,8 +128,8 @@ main #money.stage{background:#202020;isolation:isolate}
 
 /* Desktop pricing: reveal more of the video while keeping every folder label visible. */
 @media(min-width:701px){
- #money .file-0,#money .file-1{top:76.2%}
- #money .file-2,#money .file-3{bottom:-10%}
+ #money .file-0,#money .file-1{top:70.2%}
+ #money .file-2,#money .file-3{bottom:-6%}
  #money .folder-hit{gap:1.2vh;padding-top:1.2vh}
- #money .folder-hit b{font-size:clamp(16px,min(1.78vw,3.8vh),42px)}
+ #money .folder-hit b{font-size:clamp(13.6px,min(1.513vw,3.23vh),35.7px)}
 }

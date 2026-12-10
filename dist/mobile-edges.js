@@ -110,11 +110,12 @@
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
-  for (const event of ['scroll', 'resize', 'pageshow', 'vedrushaa:after-jump']) {
+  for (const event of ['scroll', 'scrollend', 'resize', 'pageshow', 'vedrushaa:after-jump', 'vedrushaa:edge-settled']) {
     window.addEventListener(event, schedule, {passive:true});
   }
   window.visualViewport?.addEventListener('resize', schedule);
   window.visualViewport?.addEventListener('scroll', schedule);
+  window.visualViewport?.addEventListener('scrollend', schedule);
   mobile.addEventListener('change', schedule);
   const observer = new MutationObserver(schedule);
   for (const element of [root, document.querySelector('#intro'), document.querySelector('#links')]) {

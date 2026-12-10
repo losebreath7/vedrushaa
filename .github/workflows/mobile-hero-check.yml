@@ -1,7 +1,7 @@
 name: Mobile Hero browser check
 on:
   push:
-    branches: [fix/mobile-hero-safari]
+    branches: [fix/mobile-hero-cylinder-video]
   pull_request:
     paths:
       - 'dist/hero-mobile*'
@@ -42,23 +42,35 @@ jobs:
               if(mobile){
                 const result=await page.evaluate(async()=>{
                   const q=s=>document.querySelector(s), b=s=>q(s).getBoundingClientRect();
-                  const imgs=['.hero-mobile-ring','.hero-mobile-portrait','.hero-mobile-arrow'].map(q);
+                  const imgs=['.hero-mobile-arrow'].map(q);
                   await Promise.all(imgs.map(img=>img.decode()));
-                  const home=b('#home'),title=b('.fig-title'),cta=b('.hero-cta'),portrait=b('.hero-mobile-portrait'),menu=b('#menu'),ring=b('.hero-mobile-ring');
+                  const home=b('#home'),title=b('.fig-title'),cta=b('.hero-cta'),portrait=b('.hero-photo'),menu=b('#menu'),ring=b('.hero-mobile-ring');
                   const visibleRingTop=Math.min(portrait.top,ring.bottom)-ring.top;
                   const titleSize=parseFloat(getComputedStyle(q('.fig-title')).fontSize),ctaSize=parseFloat(getComputedStyle(q('.hero-cta')).fontSize);
                   const bodyBackground=getComputedStyle(document.body).backgroundColor,rootBackground=getComputedStyle(document.documentElement).backgroundColor;
                   const range=document.createRange();range.setStart(q('.hero-cta').firstChild,0);range.setEnd(q('.hero-cta').firstChild,q('.hero-cta').firstChild.length);const textBounds=range.getBoundingClientRect(),arrow=b('.hero-mobile-arrow-picture');
-                  return {home:home.toJSON(),title:title.toJSON(),cta:cta.toJSON(),portrait:portrait.toJSON(),menu:menu.toJSON(),ring:ring.toJSON(),visibleRingTop,titleSize,ctaSize,bodyBackground,rootBackground,textRight:textBounds.right,arrowLeft:arrow.left,assets:imgs.map(i=>i.naturalWidth),scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,videoPaused:q('.hero-video').paused,videoHidden:getComputedStyle(q('.hero-photo')).display==='none'};
+                  return {home:home.toJSON(),title:title.toJSON(),cta:cta.toJSON(),portrait:portrait.toJSON(),menu:menu.toJSON(),ring:ring.toJSON(),visibleRingTop,titleSize,ctaSize,bodyBackground,rootBackground,textRight:textBounds.right,arrowLeft:arrow.left,assets:imgs.map(i=>i.naturalWidth),scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,videoHidden:getComputedStyle(q('.hero-photo')).display==='none',videoSource:q('.hero-video source').getAttribute('src'),ringPixels:q('.hero-mobile-ring').getContext('2d').getImageData(0,0,q('.hero-mobile-ring').width,q('.hero-mobile-ring').height).data.some((n,i)=>i%4===3&&n>0)};
                 });
                 console.log(engine,width,height,JSON.stringify(result));
                 assert(result.assets.every(n=>n>1));
-                assert(result.videoPaused&&result.videoHidden);
+                assert(!result.videoHidden&&result.videoSource==='hero-video.mp4');
+                assert(result.ringPixels,'cylinder draws visible pixels');
+                const angleBefore=await page.locator('.hero-mobile-ring').getAttribute('data-angle');
+                await page.waitForTimeout(300);
+                assert.notEqual(await page.locator('.hero-mobile-ring').getAttribute('data-angle'),angleBefore,'cylinder rotates');
+                const video=page.locator('.hero-video');
+                await video.evaluate(v=>{if(v.paused)v.play().catch(()=>{});});
+                if(await video.evaluate(v=>!!v.canPlayType('video/mp4'))){
+                  await page.waitForFunction(()=>document.querySelector('.hero-video').readyState>=2,null,{timeout:15000});
+                  const t=await video.evaluate(v=>v.currentTime);
+                  await page.waitForTimeout(400);
+                  assert.notEqual(await video.evaluate(v=>v.currentTime),t,'video advances');
+                }
                 assert(result.title.bottom<=result.cta.top+1);
                 assert(result.cta.bottom<=result.home.bottom+1);
                 assert(Math.abs(result.portrait.width/result.portrait.height-402/652)<.003,'portrait retains original ratio');
                 assert(Math.abs(result.ring.width/result.ring.height-358/142)<.01,'ring retains original ratio');
-                assert(result.visibleRingTop>7,'ring starts above portrait');
+                assert(result.visibleRingTop>7,'ring starts above video');
                 assert(Math.abs(result.titleSize-width*.0882587)<.5);
                 assert(Math.abs(result.ctaSize-width*.0755721)<.5);
                 assert(result.bodyBackground==='rgb(6, 6, 6)'&&result.rootBackground==='rgb(6, 6, 6)');

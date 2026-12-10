@@ -73,6 +73,7 @@
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('pageshow',schedule);
+  window.addEventListener('vedrushaa:scene-change',schedule);
   compact.addEventListener('change',()=>{reveal(entered);schedule();});
   reduced.addEventListener('change',()=>reveal(entered));
   reveal(false);schedule();

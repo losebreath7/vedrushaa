@@ -1,0 +1,54 @@
+/* Scene deck: the document never travels; only the scene contents animate. */
+html.scene-deck,html.scene-deck body{
+  width:100%;height:100%;height:100dvh;overflow:hidden!important;
+  overscroll-behavior:none;scroll-snap-type:none!important;scrollbar-gutter:auto;
+}
+html.scene-deck{--deck-origin:0px;--deck-tail:0px}
+html.scene-deck body{position:relative;margin:0;overflow:clip!important;height:calc(100dvh + var(--deck-origin) + var(--deck-tail))}
+html.scene-deck .mobile-glass-edges{position:fixed}
+html.scene-deck main,html.scene-deck .journal-hold{display:contents}
+html.scene-deck [data-deck-state]{
+  position:absolute!important;top:var(--deck-origin);bottom:auto;left:0;right:auto;
+  width:100%;height:100dvh!important;min-height:0!important;
+  margin:0!important;scroll-margin:0;box-shadow:none;
+  isolation:isolate;z-index:1;overflow:hidden;
+}
+html.scene-deck [data-deck-state="off"]{
+  left:-200vw!important;visibility:hidden!important;pointer-events:none!important;
+}
+html.scene-deck [data-deck-state="active"]{z-index:2;visibility:visible}
+html.scene-deck [data-deck-state="leaving"]{z-index:3;pointer-events:none}
+html.scene-deck #kate .story-pin{position:relative;top:0;height:100%;box-shadow:none}
+html.scene-deck #check.stage{overflow:visible}
+html.scene-deck #money.mp-ready{
+  top:calc(var(--deck-origin) - var(--mp-top-bleed,0px));
+  height:calc(100dvh + var(--mp-top-bleed,0px))!important;
+}
+/* Safari needs genuine document pixels beyond the visual viewport, not a
+   fixed colored overlay. Keep one stationary rendering offset on iOS.
+   The controller never uses this offset to navigate between scenes. */
+@supports (-webkit-touch-callout: none) {
+  @media(max-width:700px){
+    html.scene-deck{--deck-origin:max(72px,env(safe-area-inset-top,0px));--deck-tail:256px}
+    html.scene-deck .mobile-glass-edges{position:absolute}
+    html.scene-deck :is(#kate,#journal,#feedback,#gallery,#money-talks,#english-dealer,#site-footer)[data-deck-state]{
+      box-shadow:0 calc(-1 * var(--deck-origin)) 0 var(--ios-top-background,#090909);
+    }
+    html.scene-deck #check.stage{clip-path:inset(calc(-1 * var(--deck-origin)) 0 0 0)}
+  }
+}
+/* The payment drawer and lesson content retain their own vertical scrolling. */
+html.scene-deck #money-talks .mt-track{height:100%}
+html.scene-deck #money-talks .mt-scene{height:100%}
+html.scene-deck #money-talks .mt-drawer{
+  position:absolute;inset:0;height:100%;max-height:none;overflow-y:auto;
+  overscroll-behavior:contain;
+}
+html.scene-deck #money-talks:not(.is-open) .mt-drawer{visibility:hidden;pointer-events:none}
+html.scene-deck #money-talks.is-open .mt-scene{visibility:hidden;pointer-events:none}
+html.scene-deck #money-talks.is-open .mt-drawer{visibility:visible;max-height:none}
+html.scene-deck #english-dealer{overflow-y:auto;align-items:safe center;overscroll-behavior:contain}
+html.scene-deck #site-footer .footer-center{inset:auto 0 0;height:200px}
+@media(max-width:700px){html.scene-deck #site-footer .footer-center{height:240px}}
+/* Keep controls scrollable locally, including journal, lesson and folder UI. */
+html.scene-deck :is(.mp-copy,.folder-paper,.ed-log,.mt-drawer,dialog){overscroll-behavior:contain}

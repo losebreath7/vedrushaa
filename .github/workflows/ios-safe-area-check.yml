@@ -2,13 +2,15 @@ name: iOS safe-area layout check
 on:
   pull_request:
     paths:
+      - 'dist/scene-deck.css'
+      - 'dist/story.js'
       - 'dist/ios-safe-area.css'
       - 'dist/mobile-edges.js'
       - 'dist/index.html'
       - 'dist/pricing-mobile.js'
       - '.github/workflows/ios-safe-area-check.yml'
   push:
-    branches: [fix/ios-safe-area-all-screens]
+    branches: [fix/fixed-scene-deck]
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -20,39 +22,59 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium webkit
-      - name: Check section geometry and edge isolation
+      - name: Check fixed scene geometry and iOS edge isolation
         shell: bash
         run: |
           python3 -m http.server 8765 --directory dist >/tmp/safe-area-server.log 2>&1 &
           node --input-type=module <<'JS'
           import { chromium, webkit } from 'playwright';
           import assert from 'node:assert/strict';
-          for (const [engine, type] of [['chromium',chromium],['webkit',webkit]]) {
+          for (const [engine,type] of [['chromium',chromium],['webkit',webkit]]) {
             const browser=await type.launch();
             for(const [width,height] of [[375,667],[402,874],[1440,900]]){
-              const mobile=width<=700;
+              const mobile=width<=700, ios=mobile&&engine==='webkit';
               const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
+              // Exercise the iOS feature-gated code in Linux WebKit. This does
+              // not emulate the native Safari chrome; only page geometry.
+              if(ios){
+                await page.addInitScript(()=>{
+                  const supports=CSS.supports.bind(CSS);
+                  CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:supports(...args);
+                });
+                await page.route(/(?:scene-deck\.css|ios-safe-area\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{
+                  const response=await route.fetch();
+                  await route.fulfill({response,body:(await response.text()).replaceAll('@supports (-webkit-touch-callout: none)','@supports (display: block)')});
+                });
+              }
               await page.goto('http://127.0.0.1:8765/#home',{waitUntil:'domcontentloaded'});
-              await page.waitForSelector('#money.mp-ready',{state:'attached'});
+              await page.waitForFunction(()=>window.sceneDeck&&document.getElementById('money').classList.contains('mp-ready'));
               const result=await page.evaluate(()=>{
                 const q=s=>document.querySelector(s), css=s=>getComputedStyle(q(s));
-                const ios=CSS.supports('-webkit-touch-callout','none')&&innerWidth<=700;
-                const bleed=ios?parseFloat(css('#check').marginTop):0;
-                const stages=['#home','#kate','#check','#journal','#feedback','#gallery','#money','#english-dealer','#site-footer'];
-                return {ios,bleed,sections:stages.map(s=>({id:s,height:q(s).clientHeight,width:q(s).clientWidth,margin:parseFloat(css(s).marginTop)})),starHeight:q('#stars').clientHeight,checkHeight:q('#check').clientHeight,pricingHeight:q('#money').clientHeight,folderHeight:q('.mp-root').clientHeight,rootWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,topOverlay:css('.mobile-glass-edges').display,pricingTop:css('#money').scrollMarginTop};
+                const stages=['home','kate','check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer'];
+                const origin=scrollY;
+                const sections=stages.map(id=>{
+                  if(!sceneDeck.go(id,{animate:false,hash:false}))throw Error('Missing scene '+id);
+                  const el=q('#'+id), b=el.getBoundingClientRect();
+                  return {id,height:el.clientHeight,width:el.clientWidth,top:b.top,bottom:b.bottom,origin:scrollY,active:document.querySelectorAll('[data-deck-state="active"]').length};
+                });
+                sceneDeck.go('money',{animate:false,hash:false});
+                return {origin,sections,starHeight:q('#stars').clientHeight,checkHeight:q('#check').clientHeight,pricingHeight:q('#money').clientHeight,folderHeight:q('.mp-root').clientHeight,videoTop:q('#money .services-video').getBoundingClientRect().top,rootWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,overflow:css('html').overflowY,bodyScroll:scrollY};
               });
               console.log(engine,width,height,JSON.stringify(result));
-              assert(result.sections.every(s=>s.height>0&&s.width>0));
+              assert(result.sections.every(s=>s.height>0&&s.width>0&&s.active===1&&Math.abs(s.origin-result.origin)<=2));
+              assert(result.sections.filter(s=>s.id!=='money').every(s=>Math.abs(s.top)<=2&&Math.abs(s.bottom-height)<=2));
               assert(result.scrollWidth<=result.rootWidth+1);
-              if(result.ios){
-                assert(result.bleed>=72);
-                assert(Math.abs(result.starHeight-result.checkHeight-result.bleed)<=2);
-                assert(Math.abs(result.pricingHeight-result.folderHeight-result.bleed)<=2);
-                assert(Math.abs(parseFloat(result.pricingTop)+result.bleed)<=2);
+              assert(['hidden','clip'].includes(result.overflow));
+              if(ios){
+                assert(result.origin>=72);
+                assert(Math.abs(result.starHeight-result.checkHeight-result.origin)<=2);
+                assert(Math.abs(result.pricingHeight-result.folderHeight-result.origin)<=2);
+                assert(result.videoTop<=-70);
               }else{
-                assert(result.sections.filter(s=>['#kate','#check','#feedback','#gallery'].includes(s.id)).every(s=>s.margin===0));
+                assert(Math.abs(result.origin)<=2);
                 assert(Math.abs(result.starHeight-result.checkHeight)<=2);
               }
+              assert(Math.abs(result.bodyScroll-result.origin)<=2);
               await page.close();
             }
             await browser.close();

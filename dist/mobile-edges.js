@@ -18,7 +18,7 @@
   function edgeColor(x, y) {
     for (const element of document.elementsFromPoint(x, y)) {
       const section = element.closest(sections);
-      if (!section) continue;
+      if (!section || (window.sceneDeck && section.dataset.deckState && section.dataset.deckState!=='active')) continue;
       switch (section.id) {
         case 'home': return matchMedia('(max-width:700px)').matches ? '#060606' : '#090909';
         case 'intro': return '#ffffff';
@@ -53,11 +53,12 @@
     const end = start + visibleHeight;
     const home = document.getElementById('home');
     const homeBounds = home.getBoundingClientRect();
-    const heroAtTop = matchMedia('(max-width:700px)').matches && homeBounds.top <= y+4 && homeBounds.bottom > y+visibleHeight*.65;
+    const overlayOpen = document.querySelector('#intro:not([hidden]),#links:not([hidden])');
+    const heroAtTop = !overlayOpen && (!window.sceneDeck || window.sceneDeck.current==='home') && matchMedia('(max-width:700px)').matches && homeBounds.top <= y+4 && homeBounds.bottom > y+visibleHeight*.65;
     // Keep the decorative layer inside the existing scroll range, including
     // at the footer, so that the layer never creates more scrollable space.
     const documentEnd = scrollY + footer.getBoundingClientRect().bottom;
-    const bottomRoom = Math.max(0, documentEnd - end);
+    const bottomRoom = window.sceneDeck ? (nativeIOS ? Math.max(0,Math.min(256,document.documentElement.scrollHeight-end)) : 0) : Math.max(0, documentEnd - end);
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
     edges.style.setProperty('--paint-below', Math.min(256, bottomRoom) + 'px');
@@ -73,7 +74,7 @@
     // In the pricing experiment, let Safari sample genuine scrolling pixels.
     const bounds = pricing.getBoundingClientRect();
     const video = pricing.querySelector('.services-video')?.getBoundingClientRect();
-    const pricingVisible = nativeIOS && pricing.classList.contains('mp-ready') &&
+    const pricingVisible = !overlayOpen && (!window.sceneDeck || window.sceneDeck.current==='money') && nativeIOS && pricing.classList.contains('mp-ready') &&
       bounds.top <= y + 6 && video && video.bottom > y + 6;
     if (pricingVisible) {
       // Keep the upper video pixels exposed. Paint only below the viewport,

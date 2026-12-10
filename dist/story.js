@@ -129,31 +129,9 @@
     storyControl.setAttribute('aria-label',last?'Вернуться к первой сцене истории':'Пропустить историю');
   }
   storyControl.addEventListener('click',()=>{
-    if(skipping || active<1 || finishMotion) return;
-    if(active===pages.length-1){
-      document.documentElement.classList.add('story-overlap');
-      window.scrollTo({top:scrollY+section.getBoundingClientRect().top+height,behavior:'instant'});
-      show(1,true);
-      document.documentElement.classList.remove('story-overlap');
-      return;
-    }
-    // Jump directly to the next section, keeping the currently visible artwork
-    // until its exit animation finishes. Never play intermediate story pages.
-    skipping=true;
-    updateStoryControl();
-    document.documentElement.classList.add('story-overlap');
-    goToStop(check);
-    if(reduced.matches){
-      skipping=false;
-      document.documentElement.classList.remove('story-overlap');
-      readScroll(false);
-      return;
-    }
-    crossBoundary(check,false,()=>{
-      skipping=false;
-      readScroll(false);
-      updateStoryControl();
-    });
+    if(active<1)return;
+    if(active===pages.length-1) deckGo('kate',1);
+    else deckGo('check');
   });
   let active = -1;
   let busyUntil = 0;
@@ -162,19 +140,19 @@
   let boundaryTarget = null;
   const home = document.getElementById('home');
   const check = document.getElementById('check');
-  // Match menu navigation on iPhone, including the pricing video's negative
-  // scroll-margin. Keep the existing desktop and internal story coordinates.
-  const iosStops = () => CSS.supports('-webkit-touch-callout','none') && matchMedia('(max-width:700px)').matches;
-  const stopOffset = el => iosStops() ? (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) : 0;
-  const stopDelta = el => el.getBoundingClientRect().top - stopOffset(el);
-  function goToStop(el) {
-    if(iosStops()) el.scrollIntoView({block:'start',behavior:'instant'});
-    else window.scrollTo({top:scrollY+el.getBoundingClientRect().top,behavior:'instant'});
-  }
   function edgeSettled() {
-    if(iosStops()) window.dispatchEvent(new Event('vedrushaa:edge-settled'));
+    window.dispatchEvent(new Event('vedrushaa:edge-settled'));
   }
   function layers(page) {
+    if (page.id === 'home') {
+      const selector=matchMedia('(max-width:700px)').matches
+        ? '.hero-mobile-ring,.hero-mobile-portrait,.fig-title,.hero-cta'
+        : '.hero-note,.type-ring,.fig-title,.hero-cta';
+      return Array.from(page.querySelectorAll(selector)).filter(el=>el.getClientRects().length);
+    }
+    if (page.id === 'money') return Array.from(page.querySelectorAll('.mp-folder,.file')).filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+    if (page.id === 'english-dealer') return Array.from(page.querySelectorAll('.ed-machine,.ed-chat:not([hidden])')).filter(el=>el.getClientRects().length);
+    if (page.id === 'site-footer') return Array.from(page.querySelectorAll('.footer-art,.footer-center')).filter(el=>el.getClientRects().length);
     if (page.id === 'gallery') return Array.from(page.querySelectorAll('.team-person,.team-copy,.team-figure,.team-controls,.team-phone')).filter(el=>el.getClientRects().length);
     if (page.id === 'money-talks') return Array.from(page.querySelectorAll('.mt-scene > *, .mt-drawer:not([inert]) > *')).filter(el=>!el.closest('[inert]') && el.getClientRects().length);
     if (page === panel || page.matches('#home,#check,#journal,#feedback,#money'))
@@ -253,32 +231,6 @@
       page.classList.remove('story-entering');
     });
   }
-  function crossBoundary(external, entering, after) {
-    if(reduced.matches)return;
-    // Scroll is already at its destination. Align the two live sections for
-    // the overlap, keeping their original layout and interactive controls.
-    document.documentElement.classList.add('story-overlap');
-    external.style.translate='0 '+(-external.getBoundingClientRect().top)+'px';
-    pin.style.translate='0 '+(-pin.getBoundingClientRect().top)+'px';
-    external.classList.add('story-boundary');
-    boundaryTarget=scrollY;
-    const story=pages[active];
-    animateChange(entering?external:story,entering?story:external,external,()=>{
-      external.classList.remove('story-boundary');
-    document.documentElement.classList.add('story-overlap');
-      external.style.translate='';
-      pin.style.translate='';
-      boundaryTarget=null;
-      document.documentElement.classList.remove('story-overlap');
-      if(after)queueMicrotask(after);
-    });
-  }
-  function readScroll(animate=true) {
-    if(finishMotion)return;
-    if(skipping)return;
-    const position = -section.getBoundingClientRect().top / height;
-    show(Math.max(0, Math.min(pages.length-1, Math.round(position))), animate);
-  }
   function resize() {
     const nextHeight=pin.clientHeight;
     if(!nextHeight)return;
@@ -288,144 +240,164 @@
     height=nextHeight;
     layoutWidth=nextWidth;
     layoutMobile=mobile.matches;
-    section.style.height = (height*pages.length)+'px';
+    // Story pages occupy one viewport; their index is independent of scroll.
     const w = mobile.matches ? 400 : 1920, h = mobile.matches ? 700 : 900;
     pin.style.setProperty('--board-width',w+'px');
     pin.style.setProperty('--board-height',h+'px');
     pin.style.setProperty('--board-scale',1);
     pin.querySelectorAll('.story-board').forEach(layoutBoard);
-    readScroll(false);
   }
   mobile.addEventListener('change',() => {
     pages.slice(1).forEach(p=>p.replaceChildren());
     if(active>=1) populate(pages[active],scenes[active-1]);
     resize();
   });
-  resize();
-  new ResizeObserver(resize).observe(pin);
-  window.addEventListener('vedrushaa:before-jump',()=>{if(finishMotion)finishMotion();});
-  window.addEventListener('vedrushaa:after-jump',event=>{
-    readScroll(false);
-    const target=event.detail?.target;
-    if(!target || reduced.matches)return;
-    const page=target===section ? pages[active] : target;
-    if(!page || !layers(page).length)return;
-    if(finishMotion)finishMotion();
-    document.documentElement.classList.add('story-overlap');
-    boundaryTarget=scrollY;
-    // The same layer selection, edge offsets, stagger and easing as scroll.
-    // No outgoing or intermediate section is animated on a direct jump.
-    animateChange(null,page,null,()=>{
-      boundaryTarget=null;
-      document.documentElement.classList.remove('story-overlap');
-    });
-  });
-  window.addEventListener('scroll',()=>readScroll(),{passive:true});
-  // Wheel, keys and touch share the same stops, including the first and last.
-  const blocked = () => document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');
-  // Adjacent full-screen blocks use the same layer motion as the story boundaries.
-  const outerPages = () => Array.from(document.querySelectorAll('#check,#journal,#feedback,#gallery,#money,#money-talks')).filter(el=>!el.hidden && el.getClientRects().length);
-  function outerPair(dir) {
-    const list = outerPages();
-    const tolerance=Math.max(3,Math.min(16,innerHeight*.02));
-    const current = list.findIndex(el=>Math.abs(stopDelta(el))<=tolerance);
-    const old = list[current], next = list[current+dir];
-    if(current<0 || !next || !old || Math.abs(old.clientHeight+Math.min(0,stopOffset(old))-innerHeight)>Math.max(40,innerHeight*.15))return null;
-    return [old,next];
+  // One controller for every input. Only active and departing scenes are on screen.
+  const sceneIds=['home','kate','check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer'];
+  const sceneElements=sceneIds.map(id=>document.getElementById(id)).filter(Boolean);
+  const sceneList=()=>sceneElements.filter(el=>!el.hidden);
+  let current=sceneElements[0], departing=null;
+  const root=document.documentElement;
+  function setState(el,state){
+    el.dataset.deckState=state;
+    el.inert=state!=='active';
+    el.setAttribute('aria-hidden',String(state!=='active'));
   }
-  function outerTransition(dir) {
-    const pair = outerPair(dir);
-    if(!pair || reduced.matches)return false;
-    const [old,next]=pair;
-    if(finishMotion)finishMotion();
-    const saved = [old,next].map(el=>[el,el.style.translate,el.style.zIndex,el.style.pointerEvents]);
-    document.documentElement.classList.add('story-overlap');
-    goToStop(next);
-    old.style.translate='0 '+(-old.getBoundingClientRect().top)+'px';
-    old.style.zIndex='3';
-    old.style.pointerEvents='none';
-    next.style.pointerEvents='none';
-    boundaryTarget=scrollY;
-    animateChange(old,next,old,()=>{
-      saved.forEach(([el,translate,zIndex,pointerEvents])=>{el.style.translate=translate;el.style.zIndex=zIndex;el.style.pointerEvents=pointerEvents;});
-      boundaryTarget=null;
-      document.documentElement.classList.remove('story-overlap');
-    });
-    return true;
+  function sync(){
+    sceneElements.forEach(el=>setState(el,el===current?'active':el===departing?'leaving':'off'));
+    if(!document.getElementById('intro').hidden) current.inert=true;
   }
-  function advance(dir, travel) {
-    if (blocked()) return false;
-    if(finishMotion)return true;
-    if(outerTransition(dir))return true;
-    const bounds = section.getBoundingClientRect();
-    const offset = -bounds.top;
-    const last = (pages.length-1)*height;
-    let next, external=null, entering=false;
-    if (offset < -2) {
-      if(dir<0 || -offset>Math.max(travel,height+2)) return false;
-      external=home; entering=true; next=0;
-    } else if(offset>last+2) {
-      if(dir>0 || offset-last>Math.max(travel,height+2)) return false;
-      external=check; entering=true; next=pages.length-1;
-    } else {
-      next=Math.round(offset/height)+dir;
-      if(next<0)external=home;
-      if(next>=pages.length)external=check;
+  function alignOrigin(){
+    const origin=parseFloat(getComputedStyle(sceneElements[0]).top)||0;
+    if(Math.abs(scrollY-origin)>1||scrollX)window.scrollTo({top:origin,left:0,behavior:'instant'});
+  }
+  function publish(){
+    alignOrigin();
+    root.dataset.activeScene=current.id;
+    root.dataset.storyStep=String(active);
+    window.dispatchEvent(new CustomEvent('vedrushaa:scene-change',{detail:{target:current,storyStep:active}}));
+    window.dispatchEvent(new CustomEvent('vedrushaa:after-jump',{detail:{target:current}}));
+    edgeSettled();
+  }
+  function updateHash(){
+    const hash='#'+current.id;
+    if(location.hash!==hash)history.replaceState(history.state,'',hash);
+  }
+  function deckGo(id,storyStep=0,options={}){
+    const target=sceneList().find(el=>el.id===id);
+    if(!target)return false;
+    // An independent gesture interrupts motion and advances from the logical
+    // destination, not from an old animation's temporary coordinates.
+    if(finishMotion)finishMotion();
+    const old=current;
+    const animate=options.animate!==false&&!reduced.matches;
+    const index=Math.max(0,Math.min(pages.length-1,storyStep));
+    if(target===old){
+      if(target===section)show(index,animate);
+      if(options.hash!==false)updateHash();
+      publish();
+      return true;
     }
-    if(finishMotion)finishMotion();
-    if(external && !entering) goToStop(external);
-    else window.scrollTo({top:scrollY+bounds.top+next*height,behavior:'instant'});
-    readScroll(!external);
-    if(external && !reduced.matches)crossBoundary(external,entering);
+    const oldPage=old===section?pages[active]:old;
+    if(target===section)show(index,false);
+    const newPage=target===section?pages[active]:target;
+    current=target;
+    departing=animate?old:null;
+    sync();
+    if(options.hash!==false)updateHash();
+    publish();
+    if(animate&&oldPage&&newPage){
+      animateChange(oldPage,newPage,old,()=>{
+        departing=null;
+        sync();
+        edgeSettled();
+      });
+    }
     return true;
   }
-  let wheelTime = -Infinity, wheelDirection = 0, caughtWheel = false;
+  function step(dir){
+    if(finishMotion)finishMotion();
+    if(current===section){
+      const next=active+dir;
+      if(next>=0&&next<pages.length)return deckGo('kate',next);
+    }
+    const list=sceneList(),target=list[list.indexOf(current)+dir];
+    if(!target)return false;
+    return deckGo(target.id,target===section&&dir<0?pages.length-1:0);
+  }
+  window.sceneDeck={go:(id,options={})=>deckGo(id,0,options),step,sync,
+    get current(){return current.id},get storyStep(){return active}};
+  sceneElements.forEach(el=>setState(el,el===current?'active':'off'));
+  root.classList.add('scene-deck');
+  resize();
+  show(0,false);
+  new ResizeObserver(resize).observe(pin);
+  sync();
+  publish();
+  const route=()=>{
+    const id=location.hash.slice(1)||'home';
+    deckGo(id,0,{animate:false,hash:false});
+    alignOrigin();
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',route,{once:true});
+  else route();
+  window.addEventListener('popstate',route);
+  window.addEventListener('hashchange',route);
+  window.addEventListener('resize',alignOrigin,{passive:true});
+  window.addEventListener('load',alignOrigin,{once:true});
+  window.addEventListener('scroll',()=>{
+    // Focused form fields may require Safari's own keyboard adjustment.
+    if(document.activeElement?.matches('input,textarea,[contenteditable=true]'))return;
+    alignOrigin();
+  },{passive:true});
+
+  const blocked=()=>document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');
+  const local=(target,dir)=>{
+    if(!(target instanceof Element))return false;
+    if(target.closest('.folder-paper,.mp-sheet,.ed-log,#reader,dialog,input,textarea,select,[contenteditable=true],video'))return true;
+    for(let el=target;el&&el!==document.body;el=el.parentElement){
+      if(!['auto','scroll'].includes(getComputedStyle(el).overflowY))continue;
+      if(el.scrollHeight-el.clientHeight<=2)continue;
+      if(dir>0&&el.scrollTop+el.clientHeight<el.scrollHeight-2 || dir<0&&el.scrollTop>2)return true;
+    }
+    return false;
+  };
+  let wheelTime=-Infinity,wheelUsed=false,wheelSum=0;
   window.addEventListener('wheel',e=>{
-    if(e.target instanceof Element && e.target.closest('.folder-paper, .mp-sheet, #reader, #links')) return;
-    if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY) || blocked()) return;
-    const now=performance.now(), dir=Math.sign(e.deltaY);
-    // Inertial events belong to the same gesture, including small sign changes.
-    if(now-wheelTime>300) caughtWheel=false;
-    wheelTime=now; wheelDirection=dir;
-    const factor=e.deltaMode===1 ? 18 : e.deltaMode===2 ? height : 1;
-    if(!e.cancelable)return;
-    if(caughtWheel){e.preventDefault();return;}
-    if(advance(dir,Math.abs(e.deltaY)*factor)){caughtWheel=true;e.preventDefault();}
+    if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||blocked())return;
+    const now=performance.now(),dir=Math.sign(e.deltaY);
+    if(now-wheelTime>240){wheelUsed=false;wheelSum=0;}
+    wheelTime=now;
+    if(local(e.target,dir)){wheelUsed=true;return;}
+    if(e.cancelable)e.preventDefault();
+    if(wheelUsed)return;
+    const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1);
+    wheelSum+=delta;
+    if(Math.abs(wheelSum)<12)return;
+    wheelUsed=true;
+    step(Math.sign(wheelSum));
   },{passive:false});
-  let start=null, consumed=false, nativeTeamScroll=false;
+  let gesture=null;
   window.addEventListener('touchstart',e=>{
-    consumed=false;
-    nativeTeamScroll=false;
-    start=e.touches.length===1 ? [e.touches[0].clientX,e.touches[0].clientY] : null;
+    gesture=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,target:e.target,used:false,local:false}:null;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
-    if(e.target instanceof Element && e.target.closest('.folder-paper, .mp-sheet, #reader, #links')) return;
-    if(!start || e.touches.length!==1 || blocked() || !e.cancelable) return;
-    if(consumed){e.preventDefault();return;}
-    const dy=start[1]-e.touches[0].clientY;
-    if(Math.abs(dy)<8 || Math.abs(dy)<Math.abs(start[0]-e.touches[0].clientX)) return;
-    if(!consumed && !nativeTeamScroll){
-      const team=document.getElementById('gallery').getBoundingClientRect();
-      const prices=document.getElementById('money').getBoundingClientRect();
-      const priceStop=prices.top-stopOffset(document.getElementById('money'));
-      nativeTeamScroll=(team.top<=3 && priceStop>3 && dy>0) ||
-        (team.top < -3 && priceStop>=-3 && dy<0);
-    }
-    if(nativeTeamScroll)return;
-    const b=section.getBoundingClientRect();
-    const within = b.top<=2 && b.bottom>=height-2;
-    const entering = dy>0 ? b.top>2 && b.top<=height+2 : b.bottom<height-2 && b.bottom>=-2;
-    if((within || entering || outerPair(Math.sign(dy))) && Math.abs(dy)>=12) {
-      consumed=advance(Math.sign(dy),Math.abs(dy));
-      if(consumed)e.preventDefault();
-    }
+    if(!gesture||e.touches.length!==1||blocked())return;
+    if(gesture.local)return;
+    if(gesture.used){if(e.cancelable)e.preventDefault();return;}
+    const dy=gesture.y-e.touches[0].clientY,dx=gesture.x-e.touches[0].clientX;
+    if(Math.abs(dy)<20||Math.abs(dy)<Math.abs(dx)*1.25)return;
+    if(local(gesture.target,Math.sign(dy))){gesture.local=true;return;}
+    gesture.used=true;
+    if(e.cancelable)e.preventDefault();
+    step(Math.sign(dy));
   },{passive:false});
-  for(const type of ['touchend','touchcancel'])window.addEventListener(type,()=>{start=null;consumed=false;nativeTeamScroll=false;},{passive:true});
-  window.addEventListener('vedrushaa:before-jump',()=>{caughtWheel=false;wheelTime=-Infinity;start=null;consumed=false;});
+  for(const type of ['touchend','touchcancel'])window.addEventListener(type,()=>{gesture=null;},{passive:true});
   window.addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,button,a,[contenteditable=true]'))return;
-    const dir = ['PageDown','ArrowDown'].includes(e.key) ? 1 : ['PageUp','ArrowUp'].includes(e.key) ? -1 : e.key===' ' ? (e.shiftKey?-1:1) : 0;
-    if(dir && e.repeat){e.preventDefault();return;}
-    if(dir && advance(dir,height)) e.preventDefault();
+    if(blocked()||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,textarea,select,button,a,[contenteditable=true]'))return;
+    const dir=['PageDown','ArrowDown'].includes(e.key)?1:['PageUp','ArrowUp'].includes(e.key)?-1:e.key===' '?(e.shiftKey?-1:1):0;
+    if(!dir||local(e.target,dir))return;
+    e.preventDefault();
+    if(!e.repeat)step(dir);
   });
 })();

@@ -53,7 +53,7 @@
     }else{
       phone.style.transform='';
     }
-    if(r.bottom<=0 || r.top>=h){
+    if((window.sceneDeck && window.sceneDeck.current!=='gallery') || r.bottom<=0 || r.top>=h){
       if(!profile.hidden)video.pause();
       stopTimer();entered=false;
       if(profile.hidden)reveal(false);
@@ -71,6 +71,7 @@
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(check);}
   window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('vedrushaa:scene-change',schedule);
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('pageshow',schedule);
   compact.addEventListener('change',()=>{reveal(entered);schedule();});

@@ -40,8 +40,11 @@ function jumpToSection(hash) {
   const navigate=()=>{
     window.dispatchEvent(new Event('vedrushaa:before-jump'));
     if(location.hash!==hash)history.pushState(null,'',hash);
-    target.scrollIntoView({block:'start',behavior:'instant'});
-    window.dispatchEvent(new CustomEvent('vedrushaa:after-jump',{detail:{target}}));
+    if(window.sceneDeck)window.sceneDeck.go(target.id);
+    else {
+      target.scrollIntoView({block:'start',behavior:'instant'});
+      window.dispatchEvent(new CustomEvent('vedrushaa:after-jump',{detail:{target}}));
+    }
     if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
     target.focus({preventScroll:true});
   };
@@ -226,6 +229,7 @@ function finish(){
   intro.classList.remove('tearing');
   document.documentElement.style.overflow='';
   document.querySelectorAll('#site-nav,header,main,footer').forEach(n=>n.inert=false);
+  window.sceneDeck?.sync();
   if (restoreFocus) el('menu').focus({preventScroll:true});
 }
 function playIntro(){

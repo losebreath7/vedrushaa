@@ -1,0 +1,93 @@
+name: iOS swipe safe-area check
+on:
+  pull_request:
+    paths:
+      - 'dist/story.js'
+      - 'dist/mobile-edges.js'
+      - 'dist/ios-safe-area.css'
+      - 'dist/index.html'
+      - '.github/workflows/ios-swipe-check.yml'
+  push:
+    branches: [fix/ios-safe-area-scroll-stops]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps webkit
+      - name: Compare gesture stops with direct navigation
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --directory dist >/tmp/swipe-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {webkit} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await webkit.launch();
+          const page=await browser.newPage({viewport:{width:402,height:874},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+          // Linux WebKit does not expose the iOS-only touch-callout feature.
+          // Enable that feature gate in this test only; never change production detection.
+          await page.addInitScript(()=>{
+            const supports=CSS.supports.bind(CSS);
+            CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:supports(...args);
+          });
+          await page.route(/(?:ios-safe-area\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{
+            const response=await route.fetch();
+            const body=(await response.text()).replaceAll('@supports (-webkit-touch-callout: none)','@supports (display: block)');
+            await route.fulfill({response,body});
+          });
+          await page.goto('http://127.0.0.1:8765/#journal',{waitUntil:'domcontentloaded'});
+          await page.waitForSelector('#money.mp-ready',{state:'attached'});
+          assert(await page.evaluate(()=>CSS.supports('-webkit-touch-callout','none')));
+          const atStop=async id=>page.waitForFunction(id=>{
+            const el=document.getElementById(id);
+            const margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
+            return !document.documentElement.classList.contains('story-overlap')&&Math.abs(el.getBoundingClientRect().top-margin)<4;
+          },id,{timeout:10000});
+          const jump=async id=>{
+            await page.evaluate(id=>document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'}),id);
+            await atStop(id);
+          };
+          const touch=async dir=>{
+            const consumed=await page.evaluate(dir=>{
+              const send=(type,y)=>{
+                const e=new Event(type,{bubbles:true,cancelable:true});
+                Object.defineProperty(e,'touches',{value:type==='touchend'?[]:[{clientX:200,clientY:y}]});
+                document.body.dispatchEvent(e);
+                return e.defaultPrevented;
+              };
+              send('touchstart',500);
+              const consumed=send('touchmove',500-dir*90);
+              send('touchend',410);
+              return consumed;
+            },dir);
+            assert(consumed,'Custom touch transition did not handle gesture');
+          };
+          await jump('journal');
+          await touch(1);
+          await atStop('feedback');
+          await touch(1);
+          await atStop('gallery');
+          // Wheel uses the same custom transition; team-to-pricing touch is
+          // deliberately native in the existing design.
+          await page.mouse.move(200,350);
+          await page.mouse.wheel(0,200);
+          await atStop('money');
+          const pricing=await page.evaluate(()=>{
+            const el=document.getElementById('money'), video=el.querySelector('.services-video');
+            return {top:el.getBoundingClientRect().top,margin:parseFloat(getComputedStyle(el).scrollMarginTop),videoTop:video.getBoundingClientRect().top,lower:document.querySelector('.mobile-glass-edges').style.getPropertyValue('--mobile-edge-bottom')};
+          });
+          console.log(JSON.stringify(pricing));
+          assert(pricing.margin<=-72);
+          assert(Math.abs(pricing.top-pricing.margin)<4);
+          assert(pricing.videoTop<=-70);
+          await jump('journal');
+          await touch(-1);
+          await atStop('check');
+          assert(await page.evaluate(()=>document.getElementById('stars').clientHeight>=document.getElementById('check').clientHeight+72));
+          await browser.close();
+          JS

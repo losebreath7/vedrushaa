@@ -30,7 +30,8 @@
       overflow:visible;
       clip-path:inset(calc(-1 * var(--ios-section-bleed)) 0 0 0);
     }
-    html:not(.story-overlap) #check #stars {
+    /* Keep canvas geometry constant during gesture transitions. */
+    #check #stars {
       top:calc(-1 * var(--ios-section-bleed));
       bottom:auto;
       height:calc(100% + var(--ios-section-bleed));

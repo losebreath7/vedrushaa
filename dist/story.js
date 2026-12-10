@@ -354,7 +354,7 @@
   const blocked=()=>document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');
   const local=(target,dir)=>{
     if(!(target instanceof Element))return false;
-    if(target.closest('.folder-paper,.mp-sheet,.ed-log,.mt-drawer,#reader,dialog,input,textarea,select,[contenteditable=true],video'))return true;
+    if(target.closest('.folder-paper,.mp-sheet,.ed-log,#reader,dialog,input,textarea,select,[contenteditable=true],video'))return true;
     for(let el=target;el&&el!==document.body;el=el.parentElement){
       if(!['auto','scroll'].includes(getComputedStyle(el).overflowY))continue;
       if(el.scrollHeight-el.clientHeight<=2)continue;

@@ -63,12 +63,35 @@
       if(t&&b)top=(H-height)/2;
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
       if(node.classList.contains('story-edge-layer')) {
-        // Use existing overscan pixels first. When an export ends exactly at
-        // the artboard edge, reflect its edge strip outside the original view.
+        // Preserve the actual artwork and extend only its cut edge pixels.
         node.toggleAttribute('data-bleed-top', t && top <= 2);
         node.toggleAttribute('data-bleed-bottom', b && top+height >= H-2);
       }
     }
+  }
+  function prepareEdgePixels(node, image, box) {
+    // The exported cutouts have no pixels outside the artboard. Clamp the
+    // missing area to the actual edge row, not another strip of the picture.
+    // Keep alpha, so overlapping scenery and actors retain their silhouettes.
+    const [x,y,w,h]=box;
+    const top=y<=2, bottom=y+h>=698;
+    if(!top&&!bottom)return;
+    const draw=()=>{
+      if(!image.naturalWidth||!image.naturalHeight)return;
+      const canvas=document.createElement('canvas');
+      canvas.width=image.naturalWidth;
+      canvas.height=1;
+      const ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      for(const [enabled,name,sourceY] of [[top,'top',0],[bottom,'bottom',image.naturalHeight-1]]){
+        if(!enabled)continue;
+        ctx.clearRect(0,0,canvas.width,1);
+        ctx.drawImage(image,0,sourceY,image.naturalWidth,1,0,0,canvas.width,1);
+        node.style.setProperty('--story-edge-'+name+'-image','url("'+canvas.toDataURL('image/png')+'")');
+      }
+    };
+    if(image.complete&&image.naturalWidth)draw();
+    else image.addEventListener('load',draw,{once:true});
   }
   function populate(article, scene) {
     if (article.firstChild) return;
@@ -88,8 +111,8 @@
       if(iosIllustration()) {
         node = document.createElement('div');
         node.className = 'story-edge-layer';
-        node.style.setProperty('--story-layer-image', 'url("'+image.src+'")');
         node.append(image);
+        prepareEdgePixels(node,image,layer.box);
       }
       node.dataset.from = layer.from || (y+h < height*.4 ? 'top' :
         x+w/2 < width*.48 ? 'left' : x+w/2 > width*.52 ? 'right' : 'bottom');

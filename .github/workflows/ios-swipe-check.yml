@@ -29,6 +29,17 @@ jobs:
           import assert from 'node:assert/strict';
           const browser=await webkit.launch();
           const page=await browser.newPage({viewport:{width:402,height:874},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+          // Linux WebKit does not expose the iOS-only touch-callout feature.
+          // Enable that feature gate in this test only; never change production detection.
+          await page.addInitScript(()=>{
+            const supports=CSS.supports.bind(CSS);
+            CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:supports(...args);
+          });
+          await page.route(/(?:ios-safe-area\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{
+            const response=await route.fetch();
+            const body=(await response.text()).replaceAll('@supports (-webkit-touch-callout: none)','@supports (display: block)');
+            await route.fulfill({response,body});
+          });
           await page.goto('http://127.0.0.1:8765/#journal',{waitUntil:'domcontentloaded'});
           await page.waitForSelector('#money.mp-ready',{state:'attached'});
           assert(await page.evaluate(()=>CSS.supports('-webkit-touch-callout','none')));

@@ -82,7 +82,7 @@ if(heroVideo){
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let heroVisible=true;
   const syncVideo=()=>{
-    if(heroMobile.matches||motion.matches||!heroVisible||document.hidden){heroVideo.autoplay=false;heroVideo.pause();}
+    if(motion.matches||!heroVisible||document.hidden){heroVideo.autoplay=false;heroVideo.pause();}
     else{heroVideo.autoplay=true;heroVideo.play().catch(()=>{});}
   };
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{

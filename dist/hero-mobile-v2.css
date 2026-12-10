@@ -11,23 +11,28 @@
     --hero-art-top:max(0px,min(14.53089svh,31.59204vw));
     height:100svh;min-height:0;background:#060606;color:#f4f1e9;
   }
-  #home .hero-photo,#home .hero-note,#home .type-ring,#home .fig-title>img,#home .hero-cta>svg{display:none}
-  #home .hero-mobile-art{display:block;position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  #home .hero-mobile-art picture{display:block;position:absolute;left:50%;transform:translateX(-50%)}
-  #home .hero-mobile-ring-picture{
-    z-index:0;width:calc(var(--hero-art-width) * .8905473);
+  #home .hero-note,#home .type-ring,#home .fig-title>img,#home .hero-cta>svg{display:none}
+  #home .hero-photo{
+    position:absolute;inset:auto;left:50%;top:var(--hero-art-top);
+    transform:translateX(-50%);width:var(--hero-art-width);aspect-ratio:402 / 652;
+    z-index:0;background:#060606;overflow:hidden;
+  }
+  #home .hero-video{
+    display:block;position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:50% 50%;
+  }
+  #home .hero-photo::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to bottom,#060606 0%,transparent 7%,transparent 80%,#060606 100%);
+  }
+  #home .hero-mobile-art{
+    display:block;position:absolute;left:50%;
     top:calc(var(--hero-art-top) - var(--hero-art-width) * .03482587);
-    aspect-ratio:358 / 142;
+    transform:translateX(-50%);
+    width:calc(var(--hero-art-width) * .8905473);aspect-ratio:358 / 142;
+    pointer-events:none;z-index:1;overflow:visible;
   }
-  #home .hero-mobile-portrait-picture{
-    z-index:1;width:var(--hero-art-width);top:var(--hero-art-top);
-    aspect-ratio:402 / 652;
-  }
-  #home .hero-mobile-ring,#home .hero-mobile-portrait{
-    display:block;width:100%;height:auto;object-fit:contain;object-position:center top;
-  }
-  #home .hero-mobile-ring{aspect-ratio:358 / 142}
-  #home .hero-mobile-portrait{aspect-ratio:402 / 652}
+  #home .hero-mobile-ring{display:block;width:100%;height:100%}
   #home .fig-title{
     z-index:1;left:var(--hero-inset);right:var(--hero-inset);width:auto;top:auto;
     bottom:calc(var(--hero-cta-bottom) + var(--hero-arrow) + 1vw);

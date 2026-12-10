@@ -51,6 +51,19 @@ main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!importan
 #money .mp-team-description{max-width:285px;margin:0!important}
 #money .mp-schedule{display:block}
 }
+/* iOS Safari: provide actual scrolling video pixels above the snap line.
+   Keep the original folder layout in a separate, unchanged-height region. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width:700px) {
+    main #money.stage.mp-ready {
+      --mp-top-bleed: max(72px, env(safe-area-inset-top, 0px));
+      height:calc(100dvh + var(--mp-top-bleed));
+      scroll-margin-top:calc(0px - var(--mp-top-bleed));
+    }
+    #money.mp-ready .mp-root {top:var(--mp-top-bleed)}
+    #money.mp-ready .services-video {height:calc(var(--mp-video-height) + var(--mp-top-bleed))}
+  }
+}
 @media(prefers-reduced-motion:reduce){#money .mp-slot,#money .mp-sheet{transition:none}}
 `;
   const style = document.createElement('style'); style.textContent=css; document.head.append(style);
@@ -86,7 +99,7 @@ main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!importan
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&active>=0){const previous=active;select(-1);items[previous].button.focus({preventScroll:true});}});
   function measure(){
     if(!mq.matches)return;
-    const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+    const w=stage.clientWidth,h=root.clientHeight;if(!w||!h)return;
     const u=w/402;
     const verticalUnit=Math.min(u,h/874);
     const folderTop=s=>h-(874-s.y)*verticalUnit;

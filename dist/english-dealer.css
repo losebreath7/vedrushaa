@@ -57,3 +57,48 @@
 #english-dealer .ed-keys span{background:#e8cfaa;border:2px solid #39292a;color:#39292a;box-shadow:0 2px #39292a;border-radius:5px}
 #english-dealer .ed-tray{height:clamp(54px,8svh,80px);min-height:54px;background:#241d20;border:4px solid #39292a;box-shadow:inset 0 5px 0 #130f11;color:#bfa58b;font-size:22px}
 @media(max-width:600px){#english-dealer{padding:max(42px,env(safe-area-inset-top)) 8px 16px}#english-dealer .ed-machine{padding:8px;gap:7px;border-width:3px}#english-dealer .ed-body{gap:5px}#english-dealer .ed-window{padding:3px;gap:3px 2px;border-width:3px}#english-dealer .ed-slot{height:clamp(43px,8svh,70px);padding:0 1px 1px;grid-template-rows:minmax(0,1fr) 10px;font-size:8px}#english-dealer .ed-keys{border-width:2px}#english-dealer .ed-keys span{border-width:1px}}
+
+/* Continuous shelf faces sit directly below the illustrated stock. */
+#english-dealer .ed-window {
+  --rail: clamp(13px, 1.8svh, 18px);
+  gap: 2px 0;
+  background: #251d20;
+}
+#english-dealer .ed-slot {
+  grid-template-rows: minmax(0, 1fr) var(--rail);
+  padding: 3px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#2c2327, #453638 74%, #524041);
+}
+#english-dealer .ed-slot > span:last-child {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #f3e7d4;
+  font: 600 clamp(9px, 1.2svh, 12px)/1 monospace;
+  letter-spacing: .08em;
+  background: linear-gradient(#c0a08a 0 1px, #80675b 1px 3px, #55433e 3px, #493834);
+  box-shadow: inset 0 -2px #302425;
+}
+#english-dealer .ed-slot[aria-current="step"] {
+  outline: 0;
+  background: radial-gradient(ellipse at 50% 0, #756050, transparent 80%), linear-gradient(#35292c, #574245);
+}
+#english-dealer .ed-slot[aria-current="step"] > span:last-child::before {
+  content: '';
+  position: absolute;
+  right: calc(50% + 1.5em);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffdfa0;
+  box-shadow: 0 0 4px #ffcf80;
+}
+#english-dealer .ed-slot:focus-visible {
+  z-index: 1;
+  outline: 2px solid #ffe6b4;
+  outline-offset: -2px;
+}

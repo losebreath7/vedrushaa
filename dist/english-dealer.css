@@ -21,7 +21,7 @@
 #english-dealer .ed-display{background:#141c17;border:4px solid #491015;border-radius:5px;padding:10px 4px;color:#b8e99e;text-align:center;font:700 clamp(10px,1.4vw,15px)/1.4 monospace}
 #english-dealer .ed-display strong{display:block;font-size:clamp(18px,3vw,30px)}
 #english-dealer .ed-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#d8d1c5;padding:6px;border-radius:4px}
-#english-dealer .ed-keys span{display:grid;place-items:center;aspect-ratio:1;background:#292629;color:white;font:700 12px Arial;border-radius:3px;box-shadow:0 2px #111}
+#english-dealer .ed-keys button{display:grid;place-items:center;aspect-ratio:1;background:#292629;color:white;font:700 12px Arial;border-radius:3px;box-shadow:0 2px #111}
 #english-dealer .ed-note{font:900 clamp(9px,1.1vw,12px)/1.3 Arial;text-align:center;margin:0}
 #english-dealer .ed-tray{position:relative;display:grid;place-items:center;min-height:65px;height:clamp(65px,10svh,100px);background:#121112;border:7px solid #73131a;border-radius:10px;overflow:hidden;color:#ddd;font:700 12px Arial;text-align:center}
 #english-dealer .ed-tray .ed-drop{position:absolute;height:74%;width:96px;animation:ed-fall .52s cubic-bezier(.3,.1,.7,1) both}
@@ -33,7 +33,7 @@
 #ed-lesson textarea{display:block;width:100%;min-height:100px;margin:12px 0;padding:10px;resize:vertical;font:inherit;color:#211b18;background:white;border:1px solid #888}
 #ed-lesson button{background:#a91620;color:#fff;border:0;border-radius:5px;padding:10px 14px;font:700 14px Arial;cursor:pointer}
 #ed-lesson .ed-close{float:right}
-@media(max-width:600px){#english-dealer{padding: max(42px,env(safe-area-inset-top)) 8px max(16px,env(safe-area-inset-bottom))}#english-dealer .ed-machine{gap:7px;padding:8px}#english-dealer .ed-body{grid-template-columns:minmax(0,1fr) 64px;gap:5px}#english-dealer .ed-window{border-width:3px;padding:4px;gap:4px 3px}#english-dealer .ed-slot{height:clamp(48px,7.5svh,70px);border-bottom-width:3px;padding:2px 0}#english-dealer .ed-pack{font-size:7px;width:96%;padding:1px}#english-dealer .ed-pack b{font-size:13px}#english-dealer .ed-panel{gap:8px}#english-dealer .ed-display{padding:6px 0;border-width:2px;font-size:9px}#english-dealer .ed-keys{padding:3px;gap:2px}#english-dealer .ed-keys span{font-size:9px}}
+@media(max-width:600px){#english-dealer{padding: max(42px,env(safe-area-inset-top)) 8px max(16px,env(safe-area-inset-bottom))}#english-dealer .ed-machine{gap:7px;padding:8px}#english-dealer .ed-body{grid-template-columns:minmax(0,1fr) 64px;gap:5px}#english-dealer .ed-window{border-width:3px;padding:4px;gap:4px 3px}#english-dealer .ed-slot{height:clamp(48px,7.5svh,70px);border-bottom-width:3px;padding:2px 0}#english-dealer .ed-pack{font-size:7px;width:96%;padding:1px}#english-dealer .ed-pack b{font-size:13px}#english-dealer .ed-panel{gap:8px}#english-dealer .ed-display{padding:6px 0;border-width:2px;font-size:9px}#english-dealer .ed-keys{padding:3px;gap:2px}#english-dealer .ed-keys button{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#english-dealer .ed-tray .ed-drop{animation:none}}
 
 /* Clean hand-drawn cabinet; all visual changes are local to the dealer. */
@@ -54,9 +54,9 @@
 #english-dealer .ed-slot[aria-current="step"] .ed-pack svg{filter:drop-shadow(0 0 4px #f4d7a455)}
 #english-dealer .ed-display{background:#292c25;border:3px solid #39292a;border-radius:8px;color:#c1df9c;box-shadow:inset 0 3px 0 #171b16}
 #english-dealer .ed-keys{background:#703037;border:3px solid #39292a;border-radius:8px}
-#english-dealer .ed-keys span{background:#e8cfaa;border:2px solid #39292a;color:#39292a;box-shadow:0 2px #39292a;border-radius:5px}
+#english-dealer .ed-keys button{background:#e8cfaa;border:2px solid #39292a;color:#39292a;box-shadow:0 2px #39292a;border-radius:5px}
 #english-dealer .ed-tray{height:clamp(54px,8svh,80px);min-height:54px;background:#241d20;border:4px solid #39292a;box-shadow:inset 0 5px 0 #130f11;color:#bfa58b;font-size:22px}
-@media(max-width:600px){#english-dealer{padding:max(42px,env(safe-area-inset-top)) 8px 16px}#english-dealer .ed-machine{padding:8px;gap:7px;border-width:3px}#english-dealer .ed-body{gap:5px}#english-dealer .ed-window{padding:3px;gap:3px 2px;border-width:3px}#english-dealer .ed-slot{height:clamp(43px,8svh,70px);padding:0 1px 1px;grid-template-rows:minmax(0,1fr) 10px;font-size:8px}#english-dealer .ed-keys{border-width:2px}#english-dealer .ed-keys span{border-width:1px}}
+@media(max-width:600px){#english-dealer{padding:max(42px,env(safe-area-inset-top)) 8px 16px}#english-dealer .ed-machine{padding:8px;gap:7px;border-width:3px}#english-dealer .ed-body{gap:5px}#english-dealer .ed-window{padding:3px;gap:3px 2px;border-width:3px}#english-dealer .ed-slot{height:clamp(43px,8svh,70px);padding:0 1px 1px;grid-template-rows:minmax(0,1fr) 10px;font-size:8px}#english-dealer .ed-keys{border-width:2px}#english-dealer .ed-keys button{border-width:1px}}
 
 /* Continuous shelf faces sit directly below the illustrated stock. */
 #english-dealer .ed-window {
@@ -87,18 +87,39 @@
   outline: 0;
   background: radial-gradient(ellipse at 50% 0, #756050, transparent 80%), linear-gradient(#35292c, #574245);
 }
-#english-dealer .ed-slot[aria-current="step"] > span:last-child::before {
-  content: '';
-  position: absolute;
-  right: calc(50% + 1.5em);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ffdfa0;
-  box-shadow: 0 0 4px #ffcf80;
+#english-dealer .ed-slot[aria-current="step"] > span:last-child {
+  color: #302322;
+  background: #e8c793;
+  font: bold clamp(10px, 1.4svh, 13px)/1 Arial, sans-serif;
+  letter-spacing: 0;
 }
 #english-dealer .ed-slot:focus-visible {
   z-index: 1;
   outline: 2px solid #ffe6b4;
   outline-offset: -2px;
+}
+
+#english-dealer .ed-keys button {
+  padding: 0;
+  min-width: 0;
+  cursor: pointer;
+}
+#english-dealer .ed-keys [value="0"] { grid-column: span 2; aspect-ratio: auto; }
+#english-dealer .ed-keys [value="vend"] {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  min-height: 34px;
+  background: #ffe0aa;
+  font-weight: bold;
+}
+#english-dealer .ed-keys button:disabled { opacity: .65; cursor: default; }
+#english-dealer .ed-keys button:active:enabled { transform: translateY(2px); box-shadow: none; }
+#english-dealer .ed-tray {
+  background: linear-gradient(#171215, #35292c 74%, #57413e 75%, #342628);
+}
+@media (max-width: 600px) {
+  #english-dealer .ed-body { grid-template-columns: minmax(0,1fr) 92px; }
+  #english-dealer .ed-window { --rail: 24px; }
+  #english-dealer .ed-slot[aria-current="step"] > span:last-child { padding: 0 2px; }
+  #english-dealer .ed-keys button { min-height: 24px; font-size: 11px; }
 }

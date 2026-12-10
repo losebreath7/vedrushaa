@@ -17,10 +17,52 @@ function pack(i,cl){
  return p;
 }
 const slots=names.map((name,i)=>{const b=document.createElement('button');b.type='button';b.className='ed-slot';b.append(pack(i,'ed-pack'));const tag=document.createElement('span');tag.textContent=num(i);b.append(tag);b.addEventListener('click',()=>select(i));grid.append(b);return b});
-function render(){progress.textContent=done+'/30';status.textContent=done===30?'COMPLETE':'NEXT '+num(done);slots.forEach((b,i)=>{b.disabled=busy||i>done||i<done;b.classList.toggle('is-empty',i<done||i===selected);if(i===done)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.setAttribute('aria-label','Урок '+num(i)+': '+names[i]+(i<done?' — пройден':i>done?' — закрыт':' — доступен'))})}
-function select(i){if(busy||i!==done)return;busy=true;selected=i;render();tray.replaceChildren(pack(i,'ed-drop'));timer=setTimeout(()=>{title.textContent='DAY '+num(i)+' / '+names[i];answer.value='';dialog.showModal()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600)}
+const keypad = root.querySelector('.ed-keys');
+const vend = keypad.querySelector('[value="vend"]');
+let code = '';
+
+function renderKeypad() {
+ const locked = busy || done === slots.length;
+ const next = num(done);
+ const valid = code !== '' && Number(code) === done + 1;
+ status.textContent = locked ? (busy ? 'ВЫДАЧА' : 'ГОТОВО') : 'ДОСТУПЕН ' + next;
+ if (code && !locked) {
+   status.textContent = 'КОД ' + code;
+   if (!valid && code.length === 2) status.textContent += ' · ДОСТУПЕН ' + next;
+ }
+ for (const key of keypad.querySelectorAll('button')) key.disabled = locked;
+ vend.disabled = locked || !valid;
+ keypad.querySelector('[value="erase"]').disabled = locked || !code;
+}
+
+keypad.addEventListener('click', event => {
+ const key = event.target.closest('button');
+ if (!key || key.disabled) return;
+ if (key === vend) {
+   select(Number(code) - 1);
+   return;
+ }
+ if (key.value === 'erase') code = code.slice(0, -1);
+ else code = (code.length === 2 ? '' : code) + key.value;
+ renderKeypad();
+});
+
+function render() {
+ progress.textContent = done + '/' + slots.length;
+ renderKeypad();
+ slots.forEach((slot, i) => {
+   const available = !busy && i === done;
+   slot.disabled = !available;
+   slot.classList.toggle('is-empty', i < done || i === selected);
+   if (available) slot.setAttribute('aria-current', 'step');
+   else slot.removeAttribute('aria-current');
+   slot.lastElementChild.textContent = num(i) + (available ? ' Забрать' : '');
+   slot.setAttribute('aria-label', (available ? 'Забрать урок ' : 'Урок ') + num(i) + ' — ' + names[i]);
+ });
+}
+function select(i){if(busy||i!==done)return;busy=true;code='';selected=i;render();tray.replaceChildren(pack(i,'ed-drop'));timer=setTimeout(()=>{title.textContent='DAY '+num(i)+' / '+names[i];answer.value='';dialog.showModal()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600)}
 dialog.querySelector('.ed-close').addEventListener('click',()=>dialog.close());
 dialog.querySelector('.ed-pass').addEventListener('click',()=>{if(selected===done){done++;dialog.close()}});
-dialog.addEventListener('close',()=>{clearTimeout(timer);selected=-1;busy=false;tray.textContent='↓';render();slots[Math.min(done,29)].focus({preventScroll:true})});
+dialog.addEventListener('close',()=>{clearTimeout(timer);selected=-1;busy=false;tray.replaceChildren();render();slots[Math.min(done,29)].focus({preventScroll:true})});
 render();
 })();

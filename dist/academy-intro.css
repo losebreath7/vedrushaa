@@ -48,13 +48,3 @@
 #intro .academy-pencil{display:none}
 }
 @media(max-width:700px) and (max-height:620px){#intro .academy-copy{top:13%}#intro .academy-teacher{height:37%;width:55%}#intro .academy-bubble{top:62%;width:25%}#intro .academy-abc{top:77%;width:14%}#intro .academy-books{display:none}}
-
-/* Figma reference: large cutout with a complete forearm. */
-#intro .sheet.left{clip-path:none;transform-origin:50% 0}
-#intro .sheet.right{display:none!important}
-#intro .intro-pull-hand{position:absolute;z-index:4;top:0;left:50%;width:min(60.6vw,104.1vh);aspect-ratio:3/4;pointer-events:none;visibility:hidden;will-change:transform}
-#intro .intro-pull-hand canvas{position:absolute;top:0;left:0;width:100%;height:auto;opacity:0;max-width:none;max-height:none}
-#intro .intro-pull-hand canvas:last-child{transform:scale(.868);transform-origin:50% 0}
-#intro.paper-pulling .intro-pull-hand{visibility:visible}
-#intro.paper-pulling .sheet.left{will-change:transform}
-@media(max-width:700px){#intro .intro-pull-hand{width:min(140vw,100vh);}}

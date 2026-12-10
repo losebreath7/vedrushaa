@@ -8,7 +8,7 @@ on:
       - 'dist/index.html'
       - '.github/workflows/story-safe-area-check.yml'
   push:
-    branches: [fix/story-safe-area-artwork]
+    branches: [fix/story-safe-area-artwork, fix/story-safe-area-no-mirror]
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -56,14 +56,15 @@ jobs:
               await page.evaluate(step=>window.vedrushaaScenes.go('kate:'+step,{animate:false}),step);
               await page.waitForFunction(step=>document.querySelector('.story-pin').dataset.step===String(step),step);
               await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+              await page.evaluate(async()=>{await Promise.all([...window.vedrushaaStory.page.querySelectorAll('img')].map(img=>img.decode()));});
               const result=await page.evaluate(()=>{
                 const q=s=>document.querySelector(s), section=q('#kate'),pin=q('.story-pin'),board=window.vedrushaaStory.page.querySelector('.story-board'),copy=board.querySelector('.story-copy'),rect=pin.getBoundingClientRect();
                 const layers=[...board.children].filter(el=>el!==copy);
                 const box=el=>{const r=el.getBoundingClientRect();return [r.left-rect.left,r.top-rect.top,r.width,r.height]};
                 const css=getComputedStyle(section);
-                return {step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,copy:box(copy),layers:layers.map(el=>{
+                return {step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,theme:q('meta[name="theme-color"]').content,bodyBackground:getComputedStyle(document.body).backgroundColor,bottomRoom:document.body.getBoundingClientRect().bottom-rect.bottom,copy:box(copy),layers:layers.map(el=>{
                   const image=el.matches('img')?el:el.querySelector('img');
-                  return {box:box(el),image:box(image),top:el.hasAttribute('data-bleed-top'),bottom:el.hasAttribute('data-bleed-bottom'),before:getComputedStyle(el,'::before').content,after:getComputedStyle(el,'::after').content};
+                  return {box:box(el),image:box(image),top:el.hasAttribute('data-bleed-top'),bottom:el.hasAttribute('data-bleed-bottom'),before:getComputedStyle(el,'::before').content,after:getComputedStyle(el,'::after').content,topTransform:getComputedStyle(el,'::before').transform,bottomTransform:getComputedStyle(el,'::after').transform,topImage:getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/png;base64,'),bottomImage:getComputedStyle(el,'::after').backgroundImage.startsWith('url("data:image/png;base64,')};
                 }),source:window.kateScenes[Number(pin.dataset.step)-1][matchMedia('(max-width:700px), (orientation:portrait)').matches?'mobile':'desktop'].layers};
               });
               console.log(engine,JSON.stringify(result));
@@ -86,14 +87,17 @@ jobs:
                 if(ios){
                   assert.equal(actual.top,t&&top<=2);
                   assert.equal(actual.bottom,b&&top+H>=result.H-2);
-                  if(actual.top)assert.notEqual(actual.before,'none');
-                  if(actual.bottom)assert.notEqual(actual.after,'none');
+                  if(actual.top){assert.notEqual(actual.before,'none');assert.equal(actual.topTransform,'none');assert(actual.topImage);}
+                  if(actual.bottom){assert.notEqual(actual.after,'none');assert.equal(actual.bottomTransform,'none');assert(actual.bottomImage);}
                 }else{assert(!actual.top&&!actual.bottom);}
               }
               if(ios){
                 assert.equal(result.overflow,'visible');
                 assert(result.clip.includes('inset('));
                 assert.equal(result.overlay,'none');
+                assert.equal(result.theme,'#f4f1e9');
+                assert.equal(result.bodyBackground,'rgb(244, 241, 233)');
+                assert(result.bottomRoom>=127,'lower illustrated overscan covers 128 CSS pixels');
                 if([9,11,12].includes(step)){
                   assert(result.layers.some(l=>l.top)&&result.layers.some(l=>l.bottom),'reported scene extends both edges');
                   await page.evaluate(async()=>{await Promise.all([...window.vedrushaaStory.page.querySelectorAll('img')].map(img=>img.decode()));});

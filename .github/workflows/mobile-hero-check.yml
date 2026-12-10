@@ -1,7 +1,7 @@
 name: Mobile Hero browser check
 on:
   push:
-    branches: [fix/mobile-hero-v2]
+    branches: [fix/mobile-hero-safari]
   pull_request:
     paths:
       - 'dist/hero-mobile*'
@@ -31,7 +31,7 @@ jobs:
           fs.mkdirSync('hero-check',{recursive:true});
           for(const [engine,browserType] of [['chromium',chromium],['webkit',webkit]]){
             const browser=await browserType.launch();
-            for(const [width,height] of [[320,568],[375,667],[402,874],[430,932],[1440,900]]){
+            for(const [width,height] of [[320,568],[375,667],[402,715],[402,760],[402,874],[430,790],[430,932],[1440,900]]){
               const mobile=width<=700;
               const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
               await page.goto('http://127.0.0.1:8765',{waitUntil:'domcontentloaded'});
@@ -44,18 +44,28 @@ jobs:
                   const q=s=>document.querySelector(s), b=s=>q(s).getBoundingClientRect();
                   const imgs=['.hero-mobile-ring','.hero-mobile-portrait','.hero-mobile-arrow'].map(q);
                   await Promise.all(imgs.map(img=>img.decode()));
-                  const home=b('#home'),title=b('.fig-title'),cta=b('.hero-cta'),portrait=b('.hero-mobile-portrait'),menu=b('#menu');
-                  return {home:home.toJSON(),title:title.toJSON(),cta:cta.toJSON(),portrait:portrait.toJSON(),menu:menu.toJSON(),assets:imgs.map(i=>i.naturalWidth),scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,videoPaused:q('.hero-video').paused,videoHidden:getComputedStyle(q('.hero-photo')).display==='none'};
+                  const home=b('#home'),title=b('.fig-title'),cta=b('.hero-cta'),portrait=b('.hero-mobile-portrait'),menu=b('#menu'),ring=b('.hero-mobile-ring');
+                  const visibleRingTop=Math.min(portrait.top,ring.bottom)-ring.top;
+                  const titleSize=parseFloat(getComputedStyle(q('.fig-title')).fontSize),ctaSize=parseFloat(getComputedStyle(q('.hero-cta')).fontSize);
+                  const bodyBackground=getComputedStyle(document.body).backgroundColor,rootBackground=getComputedStyle(document.documentElement).backgroundColor;
+                  const range=document.createRange();range.setStart(q('.hero-cta').firstChild,0);range.setEnd(q('.hero-cta').firstChild,q('.hero-cta').firstChild.length);const textBounds=range.getBoundingClientRect(),arrow=b('.hero-mobile-arrow-picture');
+                  return {home:home.toJSON(),title:title.toJSON(),cta:cta.toJSON(),portrait:portrait.toJSON(),menu:menu.toJSON(),ring:ring.toJSON(),visibleRingTop,titleSize,ctaSize,bodyBackground,rootBackground,textRight:textBounds.right,arrowLeft:arrow.left,assets:imgs.map(i=>i.naturalWidth),scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,videoPaused:q('.hero-video').paused,videoHidden:getComputedStyle(q('.hero-photo')).display==='none'};
                 });
                 console.log(engine,width,height,JSON.stringify(result));
                 assert(result.assets.every(n=>n>1));
                 assert(result.videoPaused&&result.videoHidden);
                 assert(result.title.bottom<=result.cta.top+1);
                 assert(result.cta.bottom<=result.home.bottom+1);
-                assert(result.portrait.width>=result.home.width-1);
+                assert(Math.abs(result.portrait.width/result.portrait.height-402/652)<.003,'portrait retains original ratio');
+                assert(Math.abs(result.ring.width/result.ring.height-358/142)<.01,'ring retains original ratio');
+                assert(result.visibleRingTop>7,'ring starts above portrait');
+                assert(Math.abs(result.titleSize-width*.0882587)<.5);
+                assert(Math.abs(result.ctaSize-width*.0755721)<.5);
+                assert(result.bodyBackground==='rgb(6, 6, 6)'&&result.rootBackground==='rgb(6, 6, 6)');
+                assert(result.textRight<=result.arrowLeft+1,'CTA text does not overlap arrow');
                 assert(result.scrollWidth<=result.clientWidth+1);
                 assert(result.menu.top>=0&&result.menu.bottom<=result.portrait.top+1);
-                await page.screenshot({path:'hero-check/'+engine+'-'+width+'.png'});
+                await page.screenshot({path:'hero-check/'+engine+'-'+width+'x'+height+'.png'});
                 await page.locator('#menu').click();
                 await page.waitForFunction(()=>document.querySelector('#links').classList.contains('is-open'));
                 await page.locator('#menu').click();

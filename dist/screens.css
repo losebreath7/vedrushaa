@@ -98,7 +98,9 @@ main #check.stage{display:block!important;box-sizing:border-box;padding:0;gap:0;
 
 @media (pointer:coarse), (max-width:700px) {
   html {background-color:var(--mobile-edge-top,#090909)}
-  body {background-color:var(--mobile-edge-bottom,#090909)}
+  /* WebKit can use the body canvas for the upper browser chrome.
+     Keep it aligned with the top edge; the lower edge has its own layer. */
+  body {background-color:var(--mobile-edge-top,#090909)}
   main #check.stage {height:100dvh}
 }
 

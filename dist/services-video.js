@@ -7,93 +7,63 @@
   section.prepend(layer);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 700px)');
-  const desired = () => mobile.matches ? 720 : 1080;
-  let frame = null, player = null, near = false, loading = false, fallback = false;
-  let applied = null, running = null, queue = Promise.resolve();
-  const url = api => 'https://kinescope.io/embed/tNrNfKsCagVMDsbkt6A9TG?background=1&playsinline=1&quality=' + desired() + (api ? '&enableIframeApi=1' : '');
+  let frame, player, near = false, running, selected, queue = Promise.resolve();
   function wanted() { return near && !document.hidden && !motion.matches; }
-  function mount(useApi) {
-    const node = document.createElement('iframe');
-    node.id = 'services-kinescope-player';
-    node.title = '';
-    node.tabIndex = -1;
-    node.allow = 'autoplay; encrypted-media';
-    node.src = url(useApi);
-    layer.append(node);
-    frame = node;
-  }
-  function remove() {
-    if (frame) frame.remove();
-    frame = null;
-  }
   function sync() {
-    if (!player) {
-      if (fallback) {
-        if (wanted() && !frame) mount(false);
-        else if (!wanted()) remove();
-      } else if (wanted() && !loading) start();
-      return;
-    }
+    if (!frame && wanted()) mount();
+    if (!player) return;
     queue = queue.then(async () => {
       const active = wanted();
-      if (active && applied !== desired()) {
-        const requested = desired();
+      if (running !== active) {
         try {
-          const list = await player.getVideoQualityList();
-          const levels = list.filter(q => typeof q === 'number' && q <= requested);
-          const chosen = levels.length ? Math.max(...levels) : 'auto';
-          await player.setVideoQuality(chosen);
-          applied = requested;
-          layer.dataset.quality = String(await player.getVideoQuality());
-        } catch (_) { /* URL already requests HD; playback should still continue. */ }
+          if (active) await player.play(); else await player.pause();
+          running = active;
+        } catch (_) {}
       }
-      const next = wanted();
-      if (running !== next) {
-        try {
-          if (next) await player.play(); else await player.pause();
-          running = next;
-        } catch (_) { /* autoplay can be restricted by the browser */ }
-      }
+      if (!active || selected === mobile.matches) return;
+      try {
+        const list = await player.getVideoQualityList();
+        const levels = list.filter(q => typeof q === 'number' && (!mobile.matches || q <= 720));
+        const quality = levels.length ? Math.max(...levels) : 'auto';
+        const current = await player.getVideoQuality();
+        if (current !== quality) await player.setVideoQuality(quality);
+        layer.dataset.availableQualities = list.join(',');
+        layer.dataset.quality = String(await player.getVideoQuality());
+        selected = mobile.matches;
+      } catch (_) { layer.dataset.qualityStatus = 'unverified'; }
     }).catch(() => {});
   }
-  function start() {
-    loading = true;
-    mount(true);
-    let timer;
-    function fail() {
-      if (player || fallback) return;
-      clearTimeout(timer);
-      fallback = true;
-      remove();
-      sync();
-    }
+  function mount() {
+    if (frame) return;
     window.onKinescopeIframeAPIReady = factory => {
-      if (fallback) return;
       try {
         factory.on(factory.Events.Created, ({data: instance}) => {
-          if (fallback || player) return;
-          clearTimeout(timer);
+          if (player) return;
           player = instance;
+          layer.dataset.apiStatus = 'connected';
+          if (player.Events && player.Events.Loaded) player.on(player.Events.Loaded, sync);
           sync();
         });
-      } catch (_) { fail(); }
+      } catch (_) { layer.dataset.apiStatus = 'unavailable'; }
     };
+    frame = document.createElement('iframe');
+    frame.id = 'services-kinescope-player';
+    frame.title = '';
+    frame.tabIndex = -1;
+    frame.allow = 'autoplay; encrypted-media';
+    frame.src = 'https://kinescope.io/embed/tNrNfKsCagVMDsbkt6A9TG?background=1&playsinline=1&quality=' + (mobile.matches ? '720' : '1080') + '&enableIframeApi';
+    layer.append(frame);
     const script = document.createElement('script');
     script.src = 'https://player.kinescope.io/latest/iframe.player.js?auto';
     script.async = true;
-    script.onerror = fail;
-    timer = setTimeout(fail, 15000);
+    script.onerror = () => { layer.dataset.apiStatus = 'unavailable'; };
     document.head.append(script);
+    // Never replace an already-playing iframe, even if API connection fails.
   }
-  function observe() {
-    if (!('IntersectionObserver' in window)) { near = true; sync(); return; }
-    new IntersectionObserver(([entry]) => {
-      near = entry.isIntersecting;
-      sync();
-    }, {rootMargin:'100% 0px'}).observe(section);
-  }
-  observe();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { near = entry.isIntersecting; sync(); }, {rootMargin:'100% 0px'}).observe(section);
+  } else { near = true; sync(); }
   document.addEventListener('visibilitychange', sync);
-  if (motion.addEventListener) motion.addEventListener('change', sync);
-  if (mobile.addEventListener) mobile.addEventListener('change', sync);
+  motion.addEventListener('change', sync);
+  mobile.addEventListener('change', sync);
 })();

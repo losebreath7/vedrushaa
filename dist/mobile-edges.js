@@ -56,7 +56,7 @@
     const heroAtTop = matchMedia('(max-width:700px)').matches && homeBounds.top <= y+4 && homeBounds.bottom > y+visibleHeight*.65;
     // Keep the decorative layer inside the existing scroll range, including
     // at the footer, so that the layer never creates more scrollable space.
-    const documentEnd = scrollY + footer.getBoundingClientRect().bottom;
+    const documentEnd = scrollY + (root.classList.contains('scene-mode') ? document.body : footer).getBoundingClientRect().bottom;
     const bottomRoom = Math.max(0, documentEnd - end);
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
@@ -110,7 +110,7 @@
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
-  for (const event of ['scroll', 'scrollend', 'resize', 'pageshow', 'vedrushaa:after-jump', 'vedrushaa:edge-settled']) {
+  for (const event of ['scroll', 'scrollend', 'resize', 'pageshow', 'vedrushaa:after-jump', 'vedrushaa:scene-change', 'vedrushaa:edge-settled']) {
     window.addEventListener(event, schedule, {passive:true});
   }
   window.visualViewport?.addEventListener('resize', schedule);

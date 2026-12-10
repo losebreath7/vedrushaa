@@ -11,13 +11,11 @@
   let index=-1, frame=0, pinned=false;
   const motion=matchMedia('(prefers-reduced-motion:reduce)');
   const active=()=>scenes[index];
-  function origin(){
-    // Read the resolved overscan from the live stage, not a CSS max() string.
-    const scene=active()?.el;
-    if(scene && scene.id!=='money')return parseFloat(getComputedStyle(scene).top)||0;
-    const px=getComputedStyle(document.body).height;
-    return Math.max(0,Math.round(((parseFloat(px)||innerHeight)-document.documentElement.clientHeight)/2));
-  }
+  const marker=document.createElement('span');
+  marker.setAttribute('aria-hidden','true');
+  marker.style.cssText='position:absolute;top:var(--scene-overscan);left:0;width:0;height:0;pointer-events:none;visibility:hidden';
+  document.body.append(marker);
+  function origin(){return parseFloat(getComputedStyle(marker).top)||0;}
   function pinViewport(){
     frame=0;
     const target=Math.max(0,origin());

@@ -20,10 +20,11 @@
     const rect=panel.getBoundingClientRect();
     const vv=window.visualViewport;
     const y=vv?.offsetTop||0,h=vv?.height||innerHeight;
-    root.classList.toggle('bio-mobile-active',mobile.matches&&!panel.hidden&&rect.top<=y+4&&rect.bottom>y+h*.65);
+    const active=root.classList.contains('scene-mode')?root.dataset.activeScene==='kate':rect.top<=y+4&&rect.bottom>y+h*.65;
+    root.classList.toggle('bio-mobile-active',mobile.matches&&!panel.hidden&&active);
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
-  for(const e of ['scroll','resize','pageshow','vedrushaa:after-jump'])window.addEventListener(e,schedule,{passive:true});
+  for(const e of ['scroll','resize','pageshow','vedrushaa:after-jump','vedrushaa:scene-change','vedrushaa:edge-settled'])window.addEventListener(e,schedule,{passive:true});
   mobile.addEventListener('change',schedule);
   window.visualViewport?.addEventListener('resize',schedule);
   window.visualViewport?.addEventListener('scroll',schedule);

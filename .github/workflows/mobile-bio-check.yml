@@ -35,7 +35,7 @@ jobs:
               const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
               await page.goto('http://127.0.0.1:8765/#kate',{waitUntil:'domcontentloaded'});
               await page.waitForSelector('#kate.story-ready');
-              await page.evaluate(()=>document.getElementById('kate').scrollIntoView({block:'start',behavior:'instant'}));
+              await page.waitForFunction(()=>window.vedrushaaScenes?.id==='kate');
               await page.waitForFunction(()=>!document.querySelector('#kate .bio-panel').hidden);
               if(mobile)await page.waitForFunction(()=>document.documentElement.classList.contains('bio-mobile-active'));
               await page.evaluate(()=>document.fonts.ready);
@@ -75,6 +75,13 @@ jobs:
               await page.screenshot({path:'bio-check/'+engine+'-'+width+'x'+height+'.png'});
               await page.locator('#speech-trigger').click();
               assert(await page.locator('#speech').isVisible());
+              const origin=await page.evaluate(()=>scrollY);
+              await page.evaluate(()=>window.vedrushaaScenes.go('kate:1',{animate:false}));
+              await page.waitForFunction(()=>!document.documentElement.classList.contains('bio-mobile-active'));
+              assert(await page.evaluate(()=>window.vedrushaaStory.page.matches('article')));
+              await page.evaluate(()=>window.vedrushaaScenes.go('kate',{animate:false}));
+              if(mobile)await page.waitForFunction(()=>document.documentElement.classList.contains('bio-mobile-active'));
+              assert(Math.abs(await page.evaluate(()=>scrollY)-origin)<=2);
               await page.close();
             }
             await browser.close();

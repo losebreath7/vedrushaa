@@ -56,7 +56,7 @@
     const heroAtTop = matchMedia('(max-width:700px)').matches && homeBounds.top <= y+4 && homeBounds.bottom > y+visibleHeight*.65;
     // Keep the decorative layer inside the existing scroll range, including
     // at the footer, so that the layer never creates more scrollable space.
-    const documentEnd = scrollY + footer.getBoundingClientRect().bottom;
+    const documentEnd = scrollY + (root.classList.contains('scene-mode') ? document.body : footer).getBoundingClientRect().bottom;
     const bottomRoom = Math.max(0, documentEnd - end);
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
@@ -90,6 +90,20 @@
       if (theme.content !== initialTheme) theme.content = initialTheme;
       return;
     }
+    // Illustrated story scenes already paint both overscan bands. Do not
+    // cover the lower artwork with the generic solid-colour fallback.
+    const storyArt = nativeIOS && root.classList.contains('scene-mode') &&
+      matchMedia('(max-width:700px)').matches &&
+      document.querySelector('#kate.story-illustrated[data-scene-state="active"]') &&
+      !document.querySelector('#links:not([hidden]),#intro:not([hidden])');
+    if(storyArt) {
+      edges.style.display='none';
+      edges.style.removeProperty('--mobile-edge-bottom');
+      root.style.removeProperty('--mobile-edge-top');
+      root.style.removeProperty('--mobile-edge-bottom');
+      if(theme.content!==initialTheme) theme.content=initialTheme;
+      return;
+    }
     edges.style.removeProperty('display');
     edges.style.removeProperty('--mobile-edge-bottom');
     const top = edgeColor(x, y + 1);
@@ -110,7 +124,7 @@
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
-  for (const event of ['scroll', 'scrollend', 'resize', 'pageshow', 'vedrushaa:after-jump', 'vedrushaa:edge-settled']) {
+  for (const event of ['scroll', 'scrollend', 'resize', 'pageshow', 'vedrushaa:after-jump', 'vedrushaa:scene-change', 'vedrushaa:edge-settled']) {
     window.addEventListener(event, schedule, {passive:true});
   }
   window.visualViewport?.addEventListener('resize', schedule);

@@ -56,7 +56,8 @@
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
     edges.style.setProperty('--paint-below', Math.min(256, bottomRoom) + 'px');
-    const top = edgeColor(x, y + 1);
+    // Sample a few pixels inside the visible section, not the snap boundary.
+    const top = edgeColor(x, y + Math.min(5, visibleHeight / 2));
     const bottom = edgeColor(x, y + (viewport?.height || innerHeight) - 1);
     root.style.setProperty('--mobile-edge-top', top);
     root.style.setProperty('--mobile-edge-bottom', bottom);

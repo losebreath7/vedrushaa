@@ -5,13 +5,15 @@
   const css = `
 #money .mp-root{display:none}
 @media(max-width:700px){
-main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!important;height:100svh;min-height:0;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!important;height:100svh;height:100dvh;min-height:0;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+#money.mp-ready .services-video{bottom:auto;height:var(--mp-video-height)}
+#money.mp-ready .services-video iframe{top:50%}
 #money.mp-ready > .file{display:none!important}
 #money .mp-root{display:block;position:absolute;inset:0;overflow:hidden;isolation:isolate;color:#242424;font:400 12px/1.25 Inter,Arial,sans-serif}
 #money .mp-folder{position:absolute;left:0;right:0;width:100%;height:var(--mp-h);top:var(--mp-y);overflow:visible;pointer-events:none}
 #money .mp-toggle{all:unset;box-sizing:border-box;position:absolute;inset:0;display:block;width:100%;height:100%;z-index:2;cursor:pointer;pointer-events:auto;color:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
 #money .mp-toggle:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
-#money .mp-art{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;margin:0;display:block;pointer-events:none}
+#money .mp-art{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;margin:0;display:block;pointer-events:none;transform-origin:top;transform:scaleY(var(--mp-art-scale,1))}
 #money .mp-number,#money .mp-label{position:absolute;left:var(--mp-x);margin:0;pointer-events:none}
 #money .mp-number{top:var(--mp-number-y);font:500 clamp(8px,2vw,10px)/1.2 Inter,Arial,sans-serif}
 #money .mp-label{top:var(--mp-label-y);font:700 clamp(12px,3.98vw,20px)/1.2 Inter,Arial,sans-serif;letter-spacing:0;white-space:pre;right:2%}
@@ -86,12 +88,18 @@ main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!importan
     if(!mq.matches)return;
     const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
     const u=w/402;
-    items.forEach(({folder,s},i)=>{
-      const y=h-(875-s.y)*u,fh=s.height*u;
+    const verticalUnit=Math.min(u,h/874);
+    const folderTop=s=>h-(874-s.y)*verticalUnit;
+    // The blue SVG shoulder is 17.3752 units below its raised tab.
+    const shoulder=folderTop(spec[0])+17.3752*verticalUnit;
+    stage.style.setProperty('--mp-video-height',shoulder+'px');
+    stage.style.setProperty('--mp-art-scale',verticalUnit/u);
+    items.forEach(({folder,s})=>{
+      const y=folderTop(s),fh=s.height*verticalUnit;
       const desired=s.sheet*h/874;
       const top=Math.max(68,Math.min(desired,y-225));
       const visible=Math.max(0,y-top),compact=Math.min(1,visible/s.ref);
-      const props={'--mp-y':y,'--mp-h':fh,'--mp-x':s.x*u,'--mp-number-y':s.ny*u,'--mp-label-y':s.ly*u,'--mp-offset':top-y,'--mp-inset':20*u,'--mp-pad-top':Math.max(8,17*compact),'--mp-pad-bottom':Math.max(8,s.footer*compact*compact),'--mp-meta-gap':Math.max(8,30*compact),'--mp-title-gap':Math.max(4,s.gap*compact)};
+      const props={'--mp-y':y,'--mp-h':fh,'--mp-x':s.x*u,'--mp-number-y':s.ny*verticalUnit,'--mp-label-y':s.ly*verticalUnit,'--mp-offset':top-y,'--mp-inset':20*u,'--mp-pad-top':Math.max(8,17*compact),'--mp-pad-bottom':Math.max(8,s.footer*compact*compact),'--mp-meta-gap':Math.max(8,30*compact),'--mp-title-gap':Math.max(4,s.gap*compact)};
       for(const [key,value] of Object.entries(props))folder.style.setProperty(key,value+'px');
     });
   }

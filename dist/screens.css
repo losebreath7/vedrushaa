@@ -133,3 +133,23 @@ main #money.stage{background:#202020;isolation:isolate}
  #money .folder-hit{gap:1.2vh;padding-top:1.2vh}
  #money .folder-hit b{font-size:clamp(13.6px,min(1.513vw,3.23vh),35.7px)}
 }
+
+/* Subtle monochrome film grain, isolated inside the services video layer. */
+#money .services-video:has(iframe)::before{
+ content:"";position:absolute;inset:-8px;z-index:2;pointer-events:none;
+ background-image:url("services-grain.svg");background-repeat:repeat;background-size:160px 160px;
+ opacity:.15;mix-blend-mode:soft-light;
+}
+#money.services-grain-visible .services-video:has(iframe)::before{
+ animation:services-grain-shift .55s steps(1,end) infinite;
+}
+@keyframes services-grain-shift{
+ 0%,100%{transform:translate(0,0)}
+ 20%{transform:translate(-3px,4px)}
+ 40%{transform:translate(4px,-2px)}
+ 60%{transform:translate(-4px,-4px)}
+ 80%{transform:translate(2px,3px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #money.services-grain-visible .services-video:has(iframe)::before{animation:none}
+}

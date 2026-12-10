@@ -4,15 +4,15 @@
   if(!panel)return;
   const mobile=matchMedia('(max-width:700px)');
   const root=document.documentElement;
-  const note=panel.querySelector('.bio-note'),intro=panel.querySelector('.bio-intro');
+  const note=panel.querySelector('.bio-note'),intro=panel.querySelector('.bio-intro'),heading=panel.querySelector('h2');
   let frame=0;
   function fitArt(){
-    if(!mobile.matches){panel.style.removeProperty('--bio-art-fit');return;}
-    if(panel.hidden||!panel.clientHeight||!note||!intro)return;
-    const textBottom=Math.max(note.offsetTop+note.offsetHeight,intro.offsetTop+intro.offsetHeight);
-    const maxWidth=Math.max(0,(panel.clientHeight-textBottom-8)*402/480);
-    const value=maxWidth.toFixed(3)+'px';
-    if(panel.style.getPropertyValue('--bio-art-fit')!==value)panel.style.setProperty('--bio-art-fit',value);
+    if(!mobile.matches||panel.hidden||!panel.clientHeight)return;
+    for(const [name,node] of [['heading',heading],['intro',intro],['note',note]]){
+      const value=(node.offsetTop+node.offsetHeight)+'px';
+      const key='--bio-'+name+'-bottom';
+      if(panel.style.getPropertyValue(key)!==value)panel.style.setProperty(key,value);
+    }
   }
   function update(){
     frame=0;
@@ -29,7 +29,7 @@
   window.visualViewport?.addEventListener('resize',schedule);
   window.visualViewport?.addEventListener('scroll',schedule);
   new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['hidden','class']});
-  if('ResizeObserver' in window){const ro=new ResizeObserver(schedule);ro.observe(panel);if(note)ro.observe(note);if(intro)ro.observe(intro);}
+  if('ResizeObserver' in window){const ro=new ResizeObserver(schedule);ro.observe(panel);if(note)ro.observe(note);if(intro)ro.observe(intro);if(heading)ro.observe(heading);}
   document.fonts?.ready.then(schedule);
   update();
 })();

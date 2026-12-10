@@ -142,7 +142,7 @@
     skipping=true;
     updateStoryControl();
     document.documentElement.classList.add('story-overlap');
-    window.scrollTo({top:scrollY+check.getBoundingClientRect().top,behavior:'instant'});
+    goToStop(check);
     if(reduced.matches){
       skipping=false;
       document.documentElement.classList.remove('story-overlap');
@@ -162,6 +162,18 @@
   let boundaryTarget = null;
   const home = document.getElementById('home');
   const check = document.getElementById('check');
+  // Match menu navigation on iPhone, including the pricing video's negative
+  // scroll-margin. Keep the existing desktop and internal story coordinates.
+  const iosStops = () => CSS.supports('-webkit-touch-callout','none') && matchMedia('(max-width:700px)').matches;
+  const stopOffset = el => iosStops() ? (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) : 0;
+  const stopDelta = el => el.getBoundingClientRect().top - stopOffset(el);
+  function goToStop(el) {
+    if(iosStops()) el.scrollIntoView({block:'start',behavior:'instant'});
+    else window.scrollTo({top:scrollY+el.getBoundingClientRect().top,behavior:'instant'});
+  }
+  function edgeSettled() {
+    if(iosStops()) window.dispatchEvent(new Event('vedrushaa:edge-settled'));
+  }
   function layers(page) {
     if (page.id === 'gallery') return Array.from(page.querySelectorAll('.team-person,.team-copy,.team-figure,.team-controls,.team-phone')).filter(el=>el.getClientRects().length);
     if (page.id === 'money-talks') return Array.from(page.querySelectorAll('.mt-scene > *, .mt-drawer:not([inert]) > *')).filter(el=>!el.closest('[inert]') && el.getClientRects().length);
@@ -213,6 +225,7 @@
       cleanup();
       finishMotion=null;
       busyUntil=0;
+      edgeSettled();
     }
     finishMotion=finish;
     Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(finishMotion===finish)finish();});
@@ -315,9 +328,9 @@
   function outerPair(dir) {
     const list = outerPages();
     const tolerance=Math.max(3,Math.min(16,innerHeight*.02));
-    const current = list.findIndex(el=>Math.abs(el.getBoundingClientRect().top)<=tolerance);
+    const current = list.findIndex(el=>Math.abs(stopDelta(el))<=tolerance);
     const old = list[current], next = list[current+dir];
-    if(current<0 || !next || !old || Math.abs(old.clientHeight-innerHeight)>Math.max(40,innerHeight*.15))return null;
+    if(current<0 || !next || !old || Math.abs(old.clientHeight+Math.min(0,stopOffset(old))-innerHeight)>Math.max(40,innerHeight*.15))return null;
     return [old,next];
   }
   function outerTransition(dir) {
@@ -327,7 +340,7 @@
     if(finishMotion)finishMotion();
     const saved = [old,next].map(el=>[el,el.style.translate,el.style.zIndex,el.style.pointerEvents]);
     document.documentElement.classList.add('story-overlap');
-    window.scrollTo({top:scrollY+next.getBoundingClientRect().top,behavior:'instant'});
+    goToStop(next);
     old.style.translate='0 '+(-old.getBoundingClientRect().top)+'px';
     old.style.zIndex='3';
     old.style.pointerEvents='none';
@@ -360,8 +373,8 @@
       if(next>=pages.length)external=check;
     }
     if(finishMotion)finishMotion();
-    const target=external && !entering ? external.getBoundingClientRect().top : bounds.top+next*height;
-    window.scrollTo({top:scrollY+target,behavior:'instant'});
+    if(external && !entering) goToStop(external);
+    else window.scrollTo({top:scrollY+bounds.top+next*height,behavior:'instant'});
     readScroll(!external);
     if(external && !reduced.matches)crossBoundary(external,entering);
     return true;
@@ -394,8 +407,9 @@
     if(!consumed && !nativeTeamScroll){
       const team=document.getElementById('gallery').getBoundingClientRect();
       const prices=document.getElementById('money').getBoundingClientRect();
-      nativeTeamScroll=(team.top<=3 && prices.top>3 && dy>0) ||
-        (team.top < -3 && prices.top>=-3 && dy<0);
+      const priceStop=prices.top-stopOffset(document.getElementById('money'));
+      nativeTeamScroll=(team.top<=3 && priceStop>3 && dy>0) ||
+        (team.top < -3 && priceStop>=-3 && dy<0);
     }
     if(nativeTeamScroll)return;
     const b=section.getBoundingClientRect();

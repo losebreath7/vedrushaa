@@ -51,6 +51,9 @@
     const visibleHeight = viewport?.height || innerHeight;
     const start = scrollY + y;
     const end = start + visibleHeight;
+    const home = document.getElementById('home');
+    const homeBounds = home.getBoundingClientRect();
+    const heroAtTop = matchMedia('(max-width:700px)').matches && homeBounds.top <= y+4 && homeBounds.bottom > y+visibleHeight*.65;
     // Keep the decorative layer inside the existing scroll range, including
     // at the footer, so that the layer never creates more scrollable space.
     const documentEnd = scrollY + footer.getBoundingClientRect().bottom;
@@ -58,6 +61,15 @@
     edges.style.top = start + 'px';
     edges.style.height = visibleHeight + 'px';
     edges.style.setProperty('--paint-below', Math.min(256, bottomRoom) + 'px');
+    // Keep both Safari chrome surfaces dark while the first screen occupies the viewport.
+    if (heroAtTop) {
+      edges.style.removeProperty('display');
+      edges.style.setProperty('--mobile-edge-bottom','#060606');
+      root.style.setProperty('--mobile-edge-top','#060606');
+      root.style.setProperty('--mobile-edge-bottom','#060606');
+      if (theme.content !== '#060606') theme.content = '#060606';
+      return;
+    }
     // In the pricing experiment, let Safari sample genuine scrolling pixels.
     const bounds = pricing.getBoundingClientRect();
     const video = pricing.querySelector('.services-video')?.getBoundingClientRect();

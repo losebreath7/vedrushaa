@@ -64,11 +64,17 @@ const heroMobile=matchMedia('(max-width: 700px)');
 const heroHome=document.getElementById('home');
 function syncMobileHeroMenu(){
   const rect=heroHome.getBoundingClientRect();
-  document.documentElement.classList.toggle('hero-mobile-active',heroMobile.matches&&rect.top<=0&&rect.bottom>innerHeight/2);
+  const vv=window.visualViewport;
+  const y=vv?.offsetTop||0;
+  const height=vv?.height||innerHeight;
+  document.documentElement.classList.toggle('hero-mobile-active',heroMobile.matches&&rect.top<=y+4&&rect.bottom>y+height*.65);
 }
 window.addEventListener('scroll',syncMobileHeroMenu,{passive:true});
 window.addEventListener('resize',syncMobileHeroMenu,{passive:true});
 window.addEventListener('vedrushaa:after-jump',syncMobileHeroMenu);
+window.addEventListener('pageshow',syncMobileHeroMenu);
+window.visualViewport?.addEventListener('resize',syncMobileHeroMenu);
+window.visualViewport?.addEventListener('scroll',syncMobileHeroMenu);
 heroMobile.addEventListener('change',syncMobileHeroMenu);
 syncMobileHeroMenu();
 const heroVideo=document.querySelector('#home .hero-video');

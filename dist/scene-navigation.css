@@ -64,5 +64,3 @@ html.scene-mode #site-footer {background:#000}
 html.scene-mode #site-footer .footer-art {bottom:0}
 html.scene-mode #check {box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #040406}
 html.scene-mode #check #stars {pointer-events:none}
-html.scene-mode #menu,html.scene-mode #links {z-index:6}
-html.scene-mode #intro {z-index:8}

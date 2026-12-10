@@ -20,7 +20,7 @@
       const section = element.closest(sections);
       if (!section) continue;
       switch (section.id) {
-        case 'home': return '#090909';
+        case 'home': return matchMedia('(max-width:700px)').matches ? '#060606' : '#090909';
         case 'intro': return '#ffffff';
         case 'links': return '#060606';
         case 'feedback': {

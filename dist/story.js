@@ -267,7 +267,12 @@
     sceneElements.forEach(el=>setState(el,el===current?'active':el===departing?'leaving':'off'));
     if(!document.getElementById('intro').hidden) current.inert=true;
   }
+  function alignOrigin(){
+    const origin=parseFloat(getComputedStyle(sceneElements[0]).top)||0;
+    if(Math.abs(scrollY-origin)>1||scrollX)window.scrollTo({top:origin,left:0,behavior:'instant'});
+  }
   function publish(){
+    alignOrigin();
     root.dataset.activeScene=current.id;
     root.dataset.storyStep=String(active);
     window.dispatchEvent(new CustomEvent('vedrushaa:scene-change',{detail:{target:current,storyStep:active}}));
@@ -332,12 +337,19 @@
   const route=()=>{
     const id=location.hash.slice(1)||'home';
     deckGo(id,0,{animate:false,hash:false});
-    if(scrollY||scrollX)window.scrollTo(0,0);
+    alignOrigin();
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',route,{once:true});
   else route();
   window.addEventListener('popstate',route);
   window.addEventListener('hashchange',route);
+  window.addEventListener('resize',alignOrigin,{passive:true});
+  window.addEventListener('load',alignOrigin,{once:true});
+  window.addEventListener('scroll',()=>{
+    // Focused form fields may require Safari's own keyboard adjustment.
+    if(document.activeElement?.matches('input,textarea,[contenteditable=true]'))return;
+    alignOrigin();
+  },{passive:true});
 
   const blocked=()=>document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');
   const local=(target,dir)=>{

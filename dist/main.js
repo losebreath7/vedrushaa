@@ -40,7 +40,7 @@ function jumpToSection(hash) {
   const navigate=()=>{
     window.dispatchEvent(new Event('vedrushaa:before-jump'));
     if(location.hash!==hash)history.pushState(null,'',hash);
-    target.scrollIntoView({block:'start',behavior:'instant'});
+    if(!window.vedrushaaScenes?.go(target.id))target.scrollIntoView({block:'start',behavior:'instant'});
     window.dispatchEvent(new CustomEvent('vedrushaa:after-jump',{detail:{target}}));
     if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
     target.focus({preventScroll:true});
@@ -72,6 +72,7 @@ function syncMobileHeroMenu(){
 window.addEventListener('scroll',syncMobileHeroMenu,{passive:true});
 window.addEventListener('resize',syncMobileHeroMenu,{passive:true});
 window.addEventListener('vedrushaa:after-jump',syncMobileHeroMenu);
+window.addEventListener('vedrushaa:scene-change',syncMobileHeroMenu);
 window.addEventListener('pageshow',syncMobileHeroMenu);
 window.visualViewport?.addEventListener('resize',syncMobileHeroMenu);
 window.visualViewport?.addEventListener('scroll',syncMobileHeroMenu);

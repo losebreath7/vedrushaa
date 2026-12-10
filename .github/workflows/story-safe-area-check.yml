@@ -1,0 +1,114 @@
+name: Story illustration safe-area check
+on:
+  pull_request:
+    paths:
+      - 'dist/story*'
+      - 'dist/mobile-edges.js'
+      - 'dist/scene-navigation*'
+      - 'dist/index.html'
+      - '.github/workflows/story-safe-area-check.yml'
+  push:
+    branches: [fix/story-safe-area-artwork]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Check all story scenes and original layout
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --directory dist >/tmp/story-safe-area-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium,webkit} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          fs.mkdirSync('story-check',{recursive:true});
+          for(const [engine,browserType,ios,width,height] of [
+            ['webkit',webkit,true,402,874],['webkit-short',webkit,true,375,667],
+            ['chromium-mobile',chromium,false,402,874],['desktop',chromium,false,1440,900]
+          ]){
+            const browser=await browserType.launch();
+            const page=await browser.newPage({viewport:{width,height},isMobile:width<=700,hasTouch:width<=700,deviceScaleFactor:1,reducedMotion:'reduce'});
+            if(ios){
+              await page.addInitScript(()=>{
+                const supports=CSS.supports.bind(CSS);
+                CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:supports(...args);
+              });
+              await page.route(/(?:scene-navigation\.css|ios-safe-area\.css|story\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{
+                const response=await route.fetch();
+                const body=(await response.text()).replace(/@supports\s*\(\s*-webkit-touch-callout\s*:\s*none\s*\)/g,'@supports (display: block)');
+                await route.fulfill({response,body});
+              });
+            }
+            await page.goto('http://127.0.0.1:8765/#kate',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>window.vedrushaaScenes?.id==='kate');
+            const origin=await page.evaluate(()=>scrollY);
+            const count=await page.evaluate(()=>window.vedrushaaStory.count);
+            const bio=await page.evaluate(()=>({illustrated:document.querySelector('#kate').classList.contains('story-illustrated'),overlay:document.querySelector('.mobile-glass-edges').style.display}));
+            assert(!bio.illustrated);
+            for(let step=1;step<count;step++){
+              await page.evaluate(step=>window.vedrushaaScenes.go('kate:'+step,{animate:false}),step);
+              await page.waitForFunction(step=>document.querySelector('.story-pin').dataset.step===String(step),step);
+              await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+              const result=await page.evaluate(()=>{
+                const q=s=>document.querySelector(s), section=q('#kate'),pin=q('.story-pin'),board=window.vedrushaaStory.page.querySelector('.story-board'),copy=board.querySelector('.story-copy'),rect=pin.getBoundingClientRect();
+                const layers=[...board.children].filter(el=>el!==copy);
+                const box=el=>{const r=el.getBoundingClientRect();return [r.left-rect.left,r.top-rect.top,r.width,r.height]};
+                const css=getComputedStyle(section);
+                return {step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,copy:box(copy),layers:layers.map(el=>{
+                  const image=el.matches('img')?el:el.querySelector('img');
+                  return {box:box(el),image:box(image),top:el.hasAttribute('data-bleed-top'),bottom:el.hasAttribute('data-bleed-bottom'),before:getComputedStyle(el,'::before').content,after:getComputedStyle(el,'::after').content};
+                }),source:window.kateScenes[Number(pin.dataset.step)-1][matchMedia('(max-width:700px), (orientation:portrait)').matches?'mobile':'desktop'].layers};
+              });
+              console.log(engine,JSON.stringify(result));
+              assert(Math.abs(result.y-origin)<=2);
+              const dw=width<=700?400:1920,dh=width<=700?700:900;
+              const sx=result.W/dw,sy=result.H/dh,contain=Math.min(sx,sy);
+              assert.equal(result.layers.length,result.source.length);
+              for(let i=0;i<result.layers.length;i++){
+                const actual=result.layers[i],src=result.source[i], [x,y,w,h]=src.box;
+                const l=x<=2,r=x+w>=dw-2,t=y<=2,b=y+h>=dh-2;
+                const scale=!src.from&&((l&&r)||(t&&b))?Math.max(sx,sy):contain;
+                const W=w*scale,H=h*scale;
+                let left=(x+w/2)*sx-W/2,top=(y+h)*sy-H;
+                if(l&&!r)left=0;if(r&&!l)left=result.W-W;
+                if(t&&!b)top=0;if(b&&!t)top=result.H-H;
+                if(l&&r)left=(result.W-W)/2;if(t&&b)top=(result.H-H)/2;
+                const expected=[left,top,W,H];
+                assert(actual.box.every((v,j)=>Math.abs(v-expected[j])<2),'original layer geometry unchanged');
+                assert(actual.image.every((v,j)=>Math.abs(v-actual.box[j])<2),'original image fills layer exactly');
+                if(ios){
+                  assert.equal(actual.top,t&&top<=2);
+                  assert.equal(actual.bottom,b&&top+H>=result.H-2);
+                  if(actual.top)assert.notEqual(actual.before,'none');
+                  if(actual.bottom)assert.notEqual(actual.after,'none');
+                }else{assert(!actual.top&&!actual.bottom);}
+              }
+              if(ios){
+                assert.equal(result.overflow,'visible');
+                assert(result.clip.includes('inset('));
+                assert.equal(result.overlay,'none');
+                if([9,11,12].includes(step)){
+                  assert(result.layers.some(l=>l.top)&&result.layers.some(l=>l.bottom),'reported scene extends both edges');
+                  await page.evaluate(async()=>{await Promise.all([...window.vedrushaaStory.page.querySelectorAll('img')].map(img=>img.decode()));});
+                  await page.screenshot({path:'story-check/'+engine+'-scene-'+step+'.png'});
+                }
+              }
+            }
+            await page.evaluate(()=>window.vedrushaaScenes.go('money',{animate:false}));
+            await page.waitForFunction(()=>document.querySelector('.mobile-glass-edges').style.display!=='none');
+            assert(Math.abs(await page.evaluate(()=>scrollY)-origin)<=2);
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: story-safe-area-screenshots
+          path: story-check/

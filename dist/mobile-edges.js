@@ -90,6 +90,20 @@
       if (theme.content !== initialTheme) theme.content = initialTheme;
       return;
     }
+    // Illustrated story scenes already paint both overscan bands. Do not
+    // cover the lower artwork with the generic solid-colour fallback.
+    const storyArt = nativeIOS && root.classList.contains('scene-mode') &&
+      matchMedia('(max-width:700px)').matches &&
+      document.querySelector('#kate.story-illustrated[data-scene-state="active"]') &&
+      !document.querySelector('#links:not([hidden]),#intro:not([hidden])');
+    if(storyArt) {
+      edges.style.display='none';
+      edges.style.removeProperty('--mobile-edge-bottom');
+      root.style.removeProperty('--mobile-edge-top');
+      root.style.removeProperty('--mobile-edge-bottom');
+      if(theme.content!==initialTheme) theme.content=initialTheme;
+      return;
+    }
     edges.style.removeProperty('display');
     edges.style.removeProperty('--mobile-edge-bottom');
     const top = edgeColor(x, y + 1);

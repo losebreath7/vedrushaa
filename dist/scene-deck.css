@@ -3,7 +3,8 @@ html.scene-deck,html.scene-deck body{
   width:100%;height:100%;height:100dvh;overflow:hidden!important;
   overscroll-behavior:none;scroll-snap-type:none!important;scrollbar-gutter:auto;
 }
-html.scene-deck body{position:relative;margin:0}
+html.scene-deck body{position:relative;margin:0;overflow:clip!important}
+html.scene-deck .mobile-glass-edges{position:fixed}
 html.scene-deck main,html.scene-deck .journal-hold{display:contents}
 html.scene-deck [data-deck-state]{
   position:absolute!important;top:0;bottom:auto;left:0;right:auto;

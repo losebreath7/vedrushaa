@@ -97,11 +97,14 @@
       document.querySelector('#kate.story-illustrated[data-scene-state="active"]') &&
       !document.querySelector('#links:not([hidden]),#intro:not([hidden])');
     if(storyArt) {
+      const paper='#f4f1e9';
       edges.style.display='none';
       edges.style.removeProperty('--mobile-edge-bottom');
-      root.style.removeProperty('--mobile-edge-top');
-      root.style.removeProperty('--mobile-edge-bottom');
-      if(theme.content!==initialTheme) theme.content=initialTheme;
+      // Keep genuine artwork unobstructed; use paper only for any
+      // native Safari chrome beyond the illustrated document area.
+      root.style.setProperty('--mobile-edge-top',paper);
+      root.style.setProperty('--mobile-edge-bottom',paper);
+      if(theme.content!==paper) theme.content=paper;
       return;
     }
     edges.style.removeProperty('display');

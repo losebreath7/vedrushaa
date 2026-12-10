@@ -64,13 +64,22 @@
     const pricingVisible = nativeIOS && pricing.classList.contains('mp-ready') &&
       bounds.top <= y + 6 && video && video.bottom > y + 6;
     if (pricingVisible) {
-      edges.style.display = 'none';
+      // Keep the upper video pixels exposed. Paint only below the viewport,
+      // using an element-local variable so the beige folder cannot tint body.
+      edges.style.removeProperty('display');
+      const lowerY = y + visibleHeight - 1;
+      const folder = pricing.querySelector('.mp-folder[data-index="3"]');
+      const folderBounds = folder?.getBoundingClientRect();
+      const bottom = folderBounds && lowerY >= folderBounds.top && lowerY <= bounds.bottom + 2
+        ? '#e2d1b5' : edgeColor(x, lowerY);
+      edges.style.setProperty('--mobile-edge-bottom', bottom);
       root.style.removeProperty('--mobile-edge-top');
       root.style.removeProperty('--mobile-edge-bottom');
       if (theme.content !== initialTheme) theme.content = initialTheme;
       return;
     }
     edges.style.removeProperty('display');
+    edges.style.removeProperty('--mobile-edge-bottom');
     const top = edgeColor(x, y + 1);
     const bottom = edgeColor(x, y + (viewport?.height || innerHeight) - 1);
     root.style.setProperty('--mobile-edge-top', top);

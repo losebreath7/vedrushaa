@@ -16,11 +16,16 @@
   #journal .journal-book { inset: 32% 10% 12%; }
 }
 
-/* Figma 173:109 — mobile only. Preserve the interactive page renderer. */
-@media (max-width:700px) {
-  #journal h2 {top:12.81465%;left:4.97512%;right:4.97512%;bottom:auto;font:900 7.9602vw/.9375 "Story Inter",Inter,Arial,sans-serif;letter-spacing:normal;color:#3b3b3b;z-index:3;pointer-events:none;}
-  #journal h2 br {display:initial;}
-  #journal strong {top:23.11213%;right:4.97512%;left:auto;bottom:auto;font:900 7.9602vw/1.2 "Story Inter",Inter,Arial,sans-serif;letter-spacing:normal;color:#d01616;z-index:3;pointer-events:none;}
-  #journal .journal-book {top:30%;bottom:3%;left:0;right:0;}
-  html.scene-mode[data-active-scene="journal"] #site-nav {--nav-x:max(4.97512vw,env(safe-area-inset-left));--nav-y:max(calc(env(safe-area-inset-top) - 14px),calc(min(7.09382svh,15.42289vw) - 14px));}
+/* Figma 173:109: width-based type rhythm; fit the book in remaining space. */
+@media(max-width:700px){
+  #journal{--j-head-top:min(12.81465%,27.8607vw);--j-red-top:calc(var(--j-head-top) + 22.38806vw);--j-book-top:max(33.18078%,calc(var(--j-red-top) + 12.5vw));--j-book-width:min(91.04478vw,calc((100% - var(--j-book-top) - 5%) / 1.377));}
+  #journal h2{top:var(--j-head-top);left:4.97512%;right:4.97512%;bottom:auto;font:900 7.9602vw/.9375 "Story Inter",Inter,Arial,sans-serif;letter-spacing:normal;color:#3b3b3b;z-index:3;pointer-events:none;}
+  #journal h2 br{display:initial;}
+  #journal strong{top:var(--j-red-top);right:4.97512%;left:auto;bottom:auto;font:900 7.9602vw/1.2 "Story Inter",Inter,Arial,sans-serif;letter-spacing:normal;color:#d01616;z-index:3;pointer-events:none;}
+  #journal .journal-book{inset:auto;top:var(--j-book-top);left:50%;width:var(--j-book-width);height:auto;aspect-ratio:1000/1377;transform:translateX(-50%);}
+  #journal .journal-loading{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+  #journal-mount[data-journal-ready] .journal-loading{display:none;}
+  html.scene-mode[data-active-scene="journal"] #site-nav{--nav-x:max(4.97512vw,env(safe-area-inset-left));--nav-y:max(calc(env(safe-area-inset-top) - 14px),calc(min(7.09382svh,15.42289vw) - 14px));}
 }
+.journal-loading{display:none}
+@media(max-width:700px){#journal-mount:not([data-journal-ready]) .journal-loading{display:block}}

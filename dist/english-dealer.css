@@ -60,7 +60,7 @@
   .ed-review .ed-glass { overflow: hidden; }
 }
 /* ENGLISH DEALER — Figma 361:125, design coordinate space 1648 × 928.
-   Physical artwork is local WebP; all controls and progress are live DOM. */
+   All materials, shelving and products are generated with CSS and inline SVG. */
 #english-dealer {
   display:grid;place-items:center;min-height:100svh;padding:0;
   background:#1b1918;color:#191716;
@@ -73,7 +73,11 @@
 .ed-machine {
   position:relative;container-type:inline-size;isolation:isolate;
   aspect-ratio:1648/928;width:min(100%,177.5862svh);flex:none;
-  background:#201c1a url(dealer-art/machinecasingmetalshadow.webp) center/100% 100% no-repeat;
+  background:
+  radial-gradient(ellipse at 38% 30%,#e0d9ce 0%,transparent 65%),
+  linear-gradient(100deg,#625a53 0%,#b4aaa0 3%,#d1c8bd 8%,#b5aaa0 75%,#93867c 96%,#544a44 100%);
+  border-radius:2.5cqw;
+  box-shadow:inset 0 0 0 .45cqw #423b36,inset 0 0 0 .65cqw #e4d9ce,inset 0 1.4cqw 2.4cqw #fff4,inset 0 -2cqw 2.8cqw #33241f88,0 1.4cqw 3cqw #0009;
   font-family:"Story Inter",Inter,Arial,sans-serif;
 }
 .ed-sign {position:absolute;inset:0;pointer-events:none;color:#171514;font-family:"Roboto Mono",ui-monospace,monospace}
@@ -83,7 +87,7 @@
 .ed-sign small {left:83.1311%;font-size:.9709cqw}
 .ed-sign strong {font:700 1.0922cqw/1.2 "Story Inter",Inter,Arial,sans-serif}
 .ed-glass,.ed-panel,.ed-tray,.ed-vend,.ed-controls {position:absolute;background-size:100% 100%;background-repeat:no-repeat}
-.ed-glass {left:6.068%;top:13.578%;width:64.32%;height:64.55%;background-image:url(dealer-art/glassphysicalframeandemptyshelving.webp)}
+.ed-glass {left:6.068%;top:13.578%;width:64.32%;height:64.55%;border-radius:1.55cqw;background:linear-gradient(110deg,#161412,#080909 52%,#28221d);box-shadow:0 0 0 .35cqw #342c28,0 0 0 .6cqw #91847a,inset 0 0 0 .65cqw #090909,inset 0 0 0 .85cqw #655a51,inset 0 1.9cqw 2.4cqw #000,inset 0 -1cqw 2cqw #000}
 /* All ten original column widths and all three original shelf heights are
    preserved by a single grid. The empty tracks are physical shelf spacing. */
 .ed-window {
@@ -105,12 +109,12 @@
 .ed-slot:nth-child(n+11):nth-child(-n+20) {--ed-label-gap:.0607cqw}
 .ed-slot:nth-child(n+21) {--ed-label-gap:.0607cqw}
 #english-dealer .ed-slot:disabled {opacity:1;cursor:default}
-.ed-slot.is-empty img {visibility:hidden}
-.ed-slot:enabled:hover img {filter:brightness(1.12)}
+.ed-slot.is-empty .ed-pack {visibility:hidden}
+.ed-slot:enabled:hover .ed-pack {filter:brightness(1.12)}
 .ed-slot:focus-visible,.ed-vend:focus-visible {outline:2px solid #fff4be;outline-offset:2px}
 .ed-glass video {position:absolute;inset:4%;width:92%;height:92%;background:#151312;border-radius:1cqw}
 .ed-playing .ed-window {visibility:hidden}
-.ed-panel {left:72.3301%;top:15.8405%;width:21.8447%;height:50.431%;background-image:url(dealer-art/controlpanelmetalsurface.webp)}
+.ed-panel {left:72.3301%;top:15.8405%;width:21.8447%;height:50.431%;border-radius:1.2cqw;background:linear-gradient(120deg,#aba097,#d6ccc2 28%,#b9ada3 72%,#95887d);box-shadow:0 0 0 .22cqw #71665e,0 .5cqw 1cqw #392c2855,inset 0 0 0 .22cqw #e7ddd0,inset 0 1cqw 2cqw #f9f0e855,inset 0 -1cqw 1.5cqw #6a5a4d44}
 .ed-display {position:absolute;inset:0;text-align:center;color:#191716}
 .ed-display>* {position:absolute;left:0;width:100%;margin:0}
 .ed-display small {top:26.9231%;font:400 1.0316cqw/1.2 "Story Inter",Inter,Arial,sans-serif;color:#292423}
@@ -127,11 +131,11 @@
 .ed-display p {top:79.4872%;font:400 1.0316cqw/1.2 "Story Inter",Inter,Arial,sans-serif;color:#554d49}
 .ed-vend,.ed-controls {left:72.5121%;top:68.9655%;width:21.4806%;height:10.2371%}
 #english-dealer .ed-vend,.ed-controls button {border:0;cursor:pointer;color:#fff0e8;font:500 1.517cqw/1.2 "Story Inter",Inter,Arial,sans-serif}
-#english-dealer .ed-vend {display:flex;align-items:center;justify-content:space-between;padding:0 2.6092%;margin:0;box-shadow:none;border-radius:0;background-color:transparent;background-image:url(dealer-art/dispensebuttonmaterial.webp)}
+#english-dealer .ed-vend {display:flex;align-items:center;justify-content:space-between;padding:0 2.6092%;margin:0;box-shadow:none;border-radius:0;background:linear-gradient(180deg,#c64b40 0%,#a82a24 14%,#8d1d1b 65%,#691615 100%);border-radius:.7cqw;box-shadow:0 0 0 .23cqw #472824,0 .45cqw .65cqw #39211e99,inset 0 .22cqw .24cqw #ffb09b88,inset 0 -.38cqw .5cqw #39090799}
 .ed-vend span {font-size:2.0631cqw;font-weight:400}
 .ed-controls {display:flex;align-items:stretch;gap:3px}
 .ed-controls button {flex:1;background:#5b1715;border-radius:8px;font-size:1.16cqw}
-.ed-tray {left:20.9951%;top:79.9569%;width:46.2379%;height:11.9612%;background-image:url(dealer-art/pickupbayphysicalrender.webp);display:grid;place-items:center}
+.ed-tray {left:20.9951%;top:79.9569%;width:46.2379%;height:11.9612%;border-radius:1.1cqw;background:linear-gradient(180deg,#39322d 0%,#100e0d 22%,#080909 65%,#3b342e 100%);box-shadow:0 0 0 .35cqw #655a51,0 0 0 .55cqw #d1c4b8,inset 0 .8cqw 1.2cqw #000,inset 0 -.45cqw .5cqw #a5998b66;display:grid;place-items:center}
 .ed-drop {height:80%;max-height:5cqw;animation:dealer-fall .4s ease-out}
 @keyframes dealer-fall {from{opacity:0;transform:translateY(-25%)}}
 @media(prefers-reduced-motion:reduce){.ed-drop{animation:none}}
@@ -144,4 +148,67 @@
   #english-dealer {padding:max(48px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom))}
   #english-dealer .ed-review .ed-machine {display:none}
   #english-dealer .ed-review {padding:0 8px}
+}
+
+/* Brushed metal is procedural: no bitmap or exported design layer. */
+.ed-machine::before,.ed-panel::before {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#fff1 0px,#fff1 1px,#19110c0b 1px,#19110c0b 2px,transparent 2px,transparent 4px);
+  opacity:.45;mix-blend-mode:soft-light;
+}
+.ed-machine::before {z-index:-1}
+.ed-panel::before {z-index:0}
+.ed-glass {isolation:isolate;overflow:hidden}
+.ed-glass::before {
+  content:"";position:absolute;inset:1.4%;z-index:-1;border-radius:1cqw;
+  background:
+    linear-gradient(90deg,#ffecd48c 0%,#ffecd422 .5%,transparent 2%,transparent 98%,#ffecd433 99%,#ffecd499 100%),
+    linear-gradient(180deg,#c8af9077 0%,transparent 8%),
+    linear-gradient(180deg,transparent 0 37%,#080808 37.2%,#9c8970 37.7%,#302820 38.3%,#0b0908 40%,transparent 40.3% 65.3%,#080808 65.5%,#9c8970 66%,#302820 66.6%,#0b0908 68%,transparent 68.3% 92.4%,#0b0908 92.5%,#a08c75 93%,#3c3229 94%,#0b0908 96%),
+    repeating-linear-gradient(90deg,#28221c 0%,#171411 9.5%,#0b0a09 10%);
+  box-shadow:inset 0 0 2cqw #000a;
+}
+.ed-glass::after {
+  content:"";position:absolute;inset:1.5%;z-index:2;pointer-events:none;border-radius:1cqw;
+  background:linear-gradient(122deg,transparent 12%,#fff0 20%,#fff0 25%,#fff1 26%,#fff0 34%,transparent 65%,#f6ead707 66%,transparent 85%),
+    linear-gradient(180deg,#e6d9c31a,transparent 19%,transparent 85%,#0003);
+  box-shadow:inset 0 0 .8cqw #f4e3c51a;
+}
+.ed-glass video {z-index:3}
+#english-dealer .ed-pack {position:relative;z-index:1;overflow:visible;filter:drop-shadow(.15cqw .3cqw .2cqw #0009)}
+#english-dealer .ed-slot:enabled:hover .ed-pack {filter:brightness(1.15) drop-shadow(.15cqw .3cqw .2cqw #0009)}
+.ed-slot::before {
+ content:"";position:absolute;inset:16% 6% 3%;z-index:0;pointer-events:none;
+ background:repeating-linear-gradient(118deg,transparent 0 16%,#c3b9a255 17%,#675b4b99 19%,#0b0908 21%,transparent 23% 32%);
+ border-radius:40%;
+}
+.ed-slot span {z-index:3;text-shadow:0 1px 2px #000}
+.ed-tray .ed-drop {width:auto;aspect-ratio:104/129}
+#english-dealer .ed-vend {box-shadow:0 0 0 .22cqw #472824,0 .45cqw .65cqw #39211e99,inset 0 .22cqw .24cqw #ffb09b88,inset 0 -.38cqw .5cqw #39090799}
+#english-dealer .ed-vend:enabled:hover {filter:brightness(1.1)}
+#english-dealer .ed-vend:enabled:active {transform:translateY(.12cqw);filter:brightness(.92)}
+@media(max-width:760px) and (orientation:portrait) {
+ #english-dealer {padding-inline:8px}
+ .ed-machine {width:100%;aspect-ratio:390/610;border-radius:4cqw}
+ .ed-sign b {font-size:7cqw;left:5%;top:3%}
+ .ed-sign>span {left:16%;top:4.7%;font-size:2.5cqw;gap:1cqw}
+ .ed-sign strong {font-size:2.6cqw}
+ .ed-sign small {left:auto;right:5%;top:8%;font-size:2.3cqw}
+ .ed-glass {left:5%;top:13%;width:90%;height:62%;border-radius:2cqw}
+ .ed-window {left:4%;top:5%;width:92%;height:89%;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));row-gap:2.8cqw}
+ .ed-window .ed-slot:nth-child(n) {grid-row:auto}
+ .ed-slot span {font-size:2.1cqw;top:98%}
+ .ed-glass::before {background:linear-gradient(90deg,#ffecd455,transparent 3% 97%,#ffecd455),repeating-linear-gradient(180deg,#211c17 0%,#0d0c0b 17%,#8f7e67 18%,#28221c 19%,#0a0908 20%)}
+ .ed-panel {left:5%;top:78%;width:48%;height:18%;border-radius:2cqw}
+ .ed-display small {top:13%;font-size:2.7cqw}
+ .ed-progress {top:28%;font-size:5.7cqw}
+ .ed-meter {top:62%;height:11%;gap:.3cqw}
+ .ed-display::after,.ed-display p {display:none}
+ .ed-next {top:78%;left:0;width:100%;text-align:center;font-size:2.5cqw}
+ .ed-next .ed-next-arrow {font-size:3cqw}
+ .ed-vend,.ed-controls {left:57%;top:78%;width:38%;height:8%}
+ #english-dealer .ed-vend,.ed-controls button {font-size:3cqw}
+ .ed-vend span {font-size:4cqw}
+ .ed-tray {left:57%;top:89%;width:38%;height:7%}
+ .ed-tray .ed-drop {max-height:8cqw}
 }

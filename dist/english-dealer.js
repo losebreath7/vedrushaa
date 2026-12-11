@@ -251,6 +251,7 @@ function leaveLesson() {
  input.value = '';
  tray.replaceChildren();
  render();
+ fitChatToViewport();
  slots[Math.min(done, slots.length - 1)].focus({preventScroll:true});
 }
 
@@ -266,6 +267,8 @@ start.onclick = () => {
  video.src = 'bunny-lesson-demo.mp4';
  status.textContent='УРОК '+num(selected);
  video.play().catch(() => {});
+ fitChatToViewport();
+ if(mobileDealer.matches&&!reducedMotion.matches)machine.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
  homework.focus({preventScroll:true});
 };
 controls.querySelector('.ed-return').onclick = () => returnFromPractice(true);
@@ -295,11 +298,25 @@ function message(text, user = false) {
  scrollChatToEnd();requestAnimationFrame(scrollChatToEnd);
 }
 
+const mobileDealer=matchMedia('(max-width:760px) and (orientation:portrait)');
+const mobileBack=root.querySelector('.ed-mobile-back');
+function updateMobileNavigation(){
+ const practice=workspace.classList.contains('ed-review');
+ mobileBack.hidden=!mobileDealer.matches||!playing;
+ mobileBack.querySelector('span').textContent=practice?(done>selected?'К ВИТРИНЕ':'К ВИДЕО'):'НАЗАД';
+}
+mobileBack.onclick=()=>{if(practiceMotion)return;if(!chat.hidden)returnFromPractice(done>selected);else leaveLesson();};
 function fitChatToViewport() {
- if (!chat.hidden && window.visualViewport) {
+ if (window.visualViewport && (mobileDealer.matches||!chat.hidden)) {
    root.style.setProperty('--ed-visible-height', window.visualViewport.height + 'px');
  }
+ if(mobileDealer.matches)root.classList.toggle('ed-keyboard',document.activeElement===input&&window.visualViewport&&window.innerHeight-window.visualViewport.height>90);
+ else root.classList.remove('ed-keyboard');
+ updateMobileNavigation();
 }
+mobileDealer.addEventListener('change',fitChatToViewport);
+input.addEventListener('focus',fitChatToViewport);
+input.addEventListener('blur',fitChatToViewport);
 window.visualViewport?.addEventListener('resize', fitChatToViewport);
 log.addEventListener('wheel',e=>e.stopPropagation());
 log.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
@@ -327,7 +344,9 @@ function transitionPractice(open,complete){
  if(practiceMotion)return;
  const motion= !reducedMotion.matches && innerWidth>760 && typeof machine.animate==='function';
  if(!motion){
-  workspace.classList.toggle('ed-review',open);chat.hidden=!open;complete();return;
+  workspace.classList.toggle('ed-review',open);chat.hidden=!open;updateMobileNavigation();
+  if(mobileDealer.matches&&!reducedMotion.matches){const target=open?chat:machine;target.animate([{opacity:0,transform:'translateX('+(open?24:-24)+'px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});}
+  complete();return;
  }
  const from=machine.getBoundingClientRect();
  const chatFrom=chat.getBoundingClientRect();
@@ -408,7 +427,9 @@ form.onsubmit = event => {
  form.hidden = true;
  homework.disabled = true;
  back.textContent = 'К витрине';back.hidden=false;back.classList.remove('ed-back-practice');
- back.focus({preventScroll:true});
+ updateMobileNavigation();
+ if(mobileDealer.matches)mobileBack.focus({preventScroll:true});else back.focus({preventScroll:true});
 };
 render();
+fitChatToViewport();
 })();

@@ -118,3 +118,13 @@ html.story-overlap {scroll-snap-type: none !important; overflow-anchor: none}
     }
   }
 }
+
+/* Clip each moving story page to its own viewport plus intentional vertical
+   overscan. Never allow moving art to escape horizontally into adjacent pages. */
+@supports (-webkit-touch-callout:none) {
+  @media(max-width:700px) {
+    html.scene-mode #kate.story-illustrated .story-page:not(.bio-panel) {
+      clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--story-bottom-overscan)) 0);
+    }
+  }
+}

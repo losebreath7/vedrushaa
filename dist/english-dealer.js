@@ -1,6 +1,8 @@
 (()=>{'use strict';
 const root=document.getElementById('english-dealer'), dialog=document.getElementById('ed-lesson');if(!root||!dialog)return;
 const names=['SPEAK UP','NO FILTER','GRAMMAR','HOT TALK','NO PANIC','SMALL TALK','BAD HABITS','EXCUSES','SAY IT','FLIRT','REAL TALK','GET LOST','NO SHAME','GOSSIP','BIG MOOD','STORY TIME','WILD WORDS','AFTER DARK','NO DRAMA','CHILL OUT','GO OFF','MY TYPE','OH SHIT','BE BOLD','LEVEL UP','GOOD LUCK','NO LIMITS','FEEL IT','LAST CALL','FLUENT'];
+const testMode=new URLSearchParams(location.search).get('dealer-test')==='1';
+const tested=new Set();
 const grid=root.querySelector('.ed-window'),tray=root.querySelector('.ed-tray'),progress=root.querySelector('.ed-progress'),status=root.querySelector('.ed-next'),title=dialog.querySelector('h2');let done=0,busy=false,selected=-1,timer;
 const num=i=>String(i+1).padStart(2,'0');
 // Product sequence follows the approved palette and silhouettes, not exported artwork.
@@ -48,7 +50,7 @@ const meter = root.querySelector('.ed-meter');
 const segments = Array.from({length: 30}, () => document.createElement('span'));
 meter.replaceChildren(...segments);
 const vend = root.querySelector('.ed-vend');
-vend.onclick = () => { if(pickupReady) openPickup(); else select(done); };
+vend.onclick = () => { if(pickupReady) openPickup(); else select(testMode?(tested.size===slots.length?0:slots.findIndex((_,i)=>!tested.has(i))):done); };
 
 function updateProgress() {
  progress.textContent = String(done).padStart(2,'0') + ' / ' + slots.length;
@@ -68,9 +70,9 @@ function render() {
    status.append(arrow);
  }
  slots.forEach((slot, i) => {
-   const available = !busy && i === done;
+   const available = (!busy || (testMode && pickupReady)) && (testMode || i === done);
    slot.disabled = !available;
-   slot.classList.toggle('is-empty', i < done || i === selected);
+   slot.classList.toggle('is-empty', (!testMode && i < done) || i === selected);
    if (available) slot.setAttribute('aria-current', 'step');
    else slot.removeAttribute('aria-current');
 
@@ -102,6 +104,9 @@ const back = chat.querySelector('.ed-back');
 const start = dialog.querySelector('.ed-start');
 let playing = false;
 let dispenseRun=0, fallbackAnimations=[], pickupReady=false;
+const testStatus=document.createElement('div');testStatus.className='ed-test-status';testStatus.hidden=!testMode;testStatus.setAttribute('role','status');machine.append(testStatus);
+function testMessage(message=''){if(testMode)testStatus.textContent='TEST / '+tested.size+' OF 30'+(message?' · '+message:' · CLICK ANY PRODUCT');}
+testMessage();
 const pickup=document.createElement('button');pickup.type='button';pickup.className='ed-pickup';pickup.hidden=true;pickup.setAttribute('aria-label','Забрать упаковку и открыть урок');pickup.textContent='';machine.append(pickup);
 const vendLabel=vend.innerHTML;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -148,17 +153,20 @@ function cancelDispense(){
 }
 function openPickup(){
  if(!pickupReady||selected<0||dialog.open)return;
+ if(testMode){leaveLesson();testMessage();return;}
  title.textContent=num(selected)+' / '+names[selected];
  dialog.querySelector('.ed-description').textContent=lessons[selected]?.description||'Материалы урока готовятся.';
  start.hidden=!lessons[selected];dialog.showModal();
 }
 pickup.onclick=openPickup;
 async function select(i) {
- if (busy || i !== done) return;
+ if(testMode && pickupReady) leaveLesson();
+ if (busy || i<0 || i>=slots.length || (!testMode && i !== done)) return;
  busy = true;
  selected = i;
  const run=++dispenseRun;
  root.classList.add('ed-dispensing');
+ testMessage('DISPENSING '+num(i));
  render();
  const animation=root.edDispense?.(i);
  let landed=await (animation||fallbackDispense(i,run));
@@ -168,6 +176,7 @@ async function select(i) {
  pickupReady=true;pickup.hidden=false;root.classList.add('ed-pickup-ready');
  vend.innerHTML='ЗАБРАТЬ УРОК <span aria-hidden="true">→</span>';vend.disabled=false;
  status.textContent='ЗАБЕРИ УПАКОВКУ';
+ if(testMode){tested.add(i);testMessage(num(i)+' READY · '+(root.dataset.edDispensePhase==='landed'?'3D':'SVG')+' · CLICK TRAY OR NEXT PRODUCT');render();vend.innerHTML='ЗАБРАТЬ УРОК <span aria-hidden="true">→</span>';status.textContent='ЗАБЕРИ УПАКОВКУ';}
 
 }
 

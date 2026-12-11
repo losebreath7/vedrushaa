@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-drop-shaft]
+    branches: [fix/dealer-all-products-preview]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -89,6 +89,29 @@ jobs:
                 await page.locator('.ed-pickup').click();
                 await page.locator('#ed-lesson').waitFor({state:'visible'});
                 await page.locator('#ed-lesson .ed-close').click();
+              }
+              if(width===1648||width===390){
+                await page.goto('http://127.0.0.1:8765/?dealer-test=1#english-dealer',{waitUntil:'domcontentloaded'});
+                if(await page.locator('#skip').isVisible())await page.locator('#skip').click();
+                await page.waitForFunction(()=>window.vedrushaaScenes && document.querySelectorAll('.ed-slot').length===30);
+                await page.evaluate(()=>window.vedrushaaScenes.go('english-dealer',{animate:false}));
+                await page.emulateMedia({reducedMotion:'reduce'});
+                await page.waitForTimeout(1200);
+                assert.equal(await page.locator('.ed-slot:enabled').count(),30);
+                const results=[];
+                for(let i=0;i<30;i++){
+                  await page.locator('.ed-slot').nth(i).click();
+                  await page.locator('.ed-pickup').waitFor({state:'visible',timeout:8000});
+                  assert(await page.locator('#ed-lesson').isHidden());
+                  const phase=await page.locator('#english-dealer').getAttribute('data-ed-dispense-phase');
+                  results.push({product:i+1,phase:phase||'svg'});
+                  if(await page.locator('.ed-window').evaluate(e=>e.classList.contains('ed-webgl-ready')))assert.equal(phase,'landed','product '+(i+1)+' must land with 3D physics');
+                  await page.locator('.ed-pickup').click();
+                  await page.locator('.ed-pickup').waitFor({state:'hidden'});
+                }
+                assert((await page.locator('.ed-test-status').textContent()).includes('30 OF 30'));
+                assert.equal(await page.locator('.ed-progress').textContent(),'00 / 30');
+                fs.writeFileSync('dealer-check/'+engine+'-'+width+'-all-products.json',JSON.stringify(results,null,2));
               }
               await page.close();
             }

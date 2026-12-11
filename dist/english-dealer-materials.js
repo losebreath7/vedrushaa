@@ -131,6 +131,8 @@ if(grid) {
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=64;shadowCanvas.height=64;
  const sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(32,32,1,32,32,31);sg.addColorStop(0,'rgba(0,0,0,.65)');sg.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=sg;sc.fillRect(0,0,64,64);
  const shadowMap=new THREE.CanvasTexture(shadowCanvas);
+ const landingShadow=mesh(new THREE.PlaneGeometry(1.95,.32),new THREE.MeshBasicMaterial({map:shadowMap,transparent:true,opacity:.85,depthWrite:false}),0,-.55,-.7);
+ const bounceLight=new THREE.DirectionalLight(0xff3524,0);bounceLight.position.set(0,-2,3);scene.add(bounceLight);
  const shadow=mesh(new THREE.PlaneGeometry(1.48,.24),new THREE.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false}),0,-.89,-.55);
  // The moving product is the same mesh that occupies its shelf. The
  // front glass and pickup opening are separate scissor masks; the metal
@@ -206,7 +208,7 @@ if(grid) {
   return new Promise(resolve=>{
    const style=styles[i];
    flight={i,resolve,start:performance.now(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    push:340,isCan:style==='silver'||style==='redcan',isFoil:style==='foil',physics:null,settled:false};
+    push:560,isCan:style==='silver'||style==='redcan',isFoil:style==='foil',physics:null,settled:false};
    schedule();
   });
  }
@@ -238,7 +240,7 @@ if(grid) {
    const box=local(slots[i].getBoundingClientRect());if(box.w<1||box.h<1)continue;
    const occupied=!slots[i].classList.contains('is-empty')&&flight?.i!==i;
    key.intensity=2.3-Math.floor(i/10)*.34;
-   spirals[i].rotation.z=active&&flight.i===i?Math.PI*2*ease(clamp(elapsed/flight.push)):0;
+   spirals[i].rotation.z=active&&flight.i===i?Math.PI*2*clamp(elapsed/(flight.push*1.15)):0;
    scene.add(spirals[i],shadow);
    if(occupied)scene.add(products[i]);
    drawAt(null,box,glassMask);
@@ -250,7 +252,7 @@ if(grid) {
    try{
     if(!f.physics)f.physics=createPhysics(f,box,trayMask,glassMask);
     const ph=f.physics,release=f.push/1000,arrival=release+ph.dropTime+ph.transfer,total=arrival+ph.landTime;
-    const t=f.settled||f.reduced?total:Math.min(elapsed/1000,total);
+    const t=f.settled||f.reduced?total:Math.min(elapsed/1150,total);
     let cx=box.x+box.w/2,cy=box.y+box.h/2,clip=glassMask,visible=true;
     const originalQ=new THREE.Quaternion().setFromEuler(originalRot);
     let rot=originalQ.clone(),stage='release';
@@ -263,17 +265,20 @@ if(grid) {
      visible=false;stage='concealed';
     }else{
      const s=samplePath(ph.land,t-arrival);cx=s.x*ph.unit;cy=-s.y*ph.unit;rot=s.q.multiply(originalQ);
-     clip={x:trayMask.x+trayMask.w*.015,y:trayMask.y+trayMask.h*.035,w:trayMask.w*.97,h:trayMask.h*.83};
+     clip={x:trayMask.x+trayMask.w*.025,y:trayMask.y+trayMask.h*.065,w:trayMask.w*.95,h:trayMask.h*.76};
      stage=t>=total?'landed':'landing';
     }
     root.dataset.edDispensePhase=stage;
     if(visible){
      const viewH=box.h*1.72,viewW=Math.max(box.w*1.8,viewH);
      p.quaternion.copy(rot);p.scale.copy(originalScale).multiplyScalar(box.h/viewH);
-     key.intensity=stage==='shaft'?1.65:2.2;
+     key.intensity=stage==='shaft'?1.65:stage==='landing'||stage==='landed'?1.15:2.2;
+     const inBay=stage==='landing'||stage==='landed';
+     bounceLight.intensity=inBay?.7:0;
+     if(inBay){landingShadow.scale.setScalar(box.h/viewH);landingShadow.position.y=-.52*box.h/viewH;scene.add(landingShadow);}
      scene.add(p);
      drawAt(p,{x:cx-viewW/2,y:cy-viewH/2,w:viewW,h:viewH},clip);
-     scene.remove(p);p.rotation.copy(originalRot);p.position.copy(originalPos);p.scale.copy(originalScale);
+     scene.remove(p,landingShadow);bounceLight.intensity=0;p.rotation.copy(originalRot);p.position.copy(originalPos);p.scale.copy(originalScale);
     }
     if(t>=total&&!f.settled){f.settled=true;f.resolve?.(true);f.resolve=null;}
    }catch(error){scene.remove(p);p.rotation.copy(originalRot);p.position.copy(originalPos);p.scale.copy(originalScale);flight=null;root.dataset.edDispensePhase='fallback';f.resolve?.(false);}

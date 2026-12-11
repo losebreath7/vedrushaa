@@ -18,7 +18,7 @@
 
 /* Figma 173:109: width-based type rhythm; fit the book in remaining space. */
 @media(max-width:700px){
-  #journal{--j-head-top:min(12.81465%,27.8607vw);--j-red-top:calc(var(--j-head-top) + 22.38806vw);--j-book-top:max(33.18078%,calc(var(--j-red-top) + 12.5vw));--j-book-width:min(91.04478vw,calc((100% - var(--j-book-top) - 5%) / 1.377));}
+  #journal{--j-head-top:min(calc(var(--scene-height,100svh) * .1281465),27.8607vw);--j-red-top:calc(var(--j-head-top) + 22.38806vw);--j-book-top:max(calc(var(--scene-height,100svh) * .3318078),calc(var(--j-red-top) + 12.5vw));--j-book-width:min(91.04478vw,calc((var(--scene-height,100svh) * .95 - var(--j-book-top)) / 1.377));}
   #journal h2{top:var(--j-head-top);left:4.97512%;right:4.97512%;bottom:auto;font:900 7.9602vw/.9375 "Story Inter",Inter,Arial,sans-serif;letter-spacing:normal;color:#3b3b3b;z-index:3;pointer-events:none;}
   #journal h2 br{display:initial;}
   #journal strong{top:var(--j-red-top);right:4.97512%;left:auto;bottom:auto;font:900 7.9602vw/1.2 "Story Inter",Inter,Arial,sans-serif;letter-spacing:normal;color:#d01616;z-index:3;pointer-events:none;}

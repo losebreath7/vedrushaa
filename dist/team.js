@@ -33,6 +33,25 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let active=0, motion=[];
   const compact=matchMedia('(max-width:700px), (orientation:portrait)');
+  const mobile=matchMedia('(max-width:700px)');
+  const mobileVideo=profile.querySelector('.team-mobile-video');
+  const mobileReturn=profile.querySelector('.team-mobile-return');
+  let videoRequest=0;
+  function closeMobileVideo(){videoRequest++;video.pause();profile.classList.remove('mobile-video-open');}
+  async function openMobileVideo(){
+    if(profile.hidden||!mobile.matches||transitioning)return;
+    const request=++videoRequest,index=active;
+    profile.classList.add('mobile-video-open');
+    play.hidden=false;video.hidden=true;status.hidden=true;
+    mobileReturn?.focus({preventScroll:true});
+    try{
+      const [player,nextArt]=await Promise.all([prepareVideo(index),prepareImage(art,phoneImages[index])]);
+      if(request!==videoRequest||profile.hidden||active!==index)return;
+      art.replaceWith(nextArt);art=nextArt;displayVideo(player);
+    }catch(error){if(request===videoRequest){status.textContent='Видео не загрузилось. Вернитесь и попробуйте ещё раз.';status.hidden=false;play.hidden=true;}}
+  }
+  mobileVideo?.addEventListener('click',openMobileVideo);
+  mobile.addEventListener('change',()=>{if(mobile.matches)closeMobileVideo();else if(!profile.hidden){prepareVideo(active).then(player=>{if(!mobile.matches&&!profile.hidden)displayVideo(player);}).catch(()=>{});}});
   let revealTimer=0, frame=0, entered=false;
   function reveal(open){
     people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
@@ -170,7 +189,7 @@
     try{
       // Keep the current card visible until both incoming images are decoded.
       const [player,nextArt,nextFigure]=await Promise.all([
-        prepareVideo(target),prepareImage(art,phoneImages[target]),prepareImage(figure,figureSrc)
+        mobile.matches?Promise.resolve(null):prepareVideo(target),mobile.matches?Promise.resolve(null):prepareImage(art,phoneImages[target]),prepareImage(figure,figureSrc)
       ]);
       if(request!==profileRequest)return;
       const first=profile.hidden;
@@ -183,8 +202,8 @@
       active=target;
       name.textContent=names[active];
       profile.dataset.person=String(active);
-      art.replaceWith(nextArt);
-      art=nextArt;
+      closeMobileVideo();
+      if(nextArt){art.replaceWith(nextArt);art=nextArt;}
       figure.replaceWith(nextFigure);
       figure=nextFigure;
       neo.hidden=active!==1;
@@ -192,7 +211,7 @@
       people.hidden=true;profile.hidden=false;
       cancel();
       const incoming=slideCard(true);
-      displayVideo(player);
+      if(player)displayVideo(player);
       await incoming;
       if(request!==profileRequest)return;
       cancel();
@@ -210,19 +229,19 @@
     profileRequest++;
     transitioning=false;
     requestedIndex=active;
-    cancel();video.pause();
+    cancel();closeMobileVideo();
     profile.hidden=true;people.hidden=false;stopTimer();entered=true;reveal(true);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i).then(()=>{if(!profile.hidden)(compact.matches?profile.querySelector('.team-mobile-return'):overview)?.focus({preventScroll:true});});}));
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i).then(()=>{if(!profile.hidden)(mobile.matches?mobileVideo:overview)?.focus({preventScroll:true});});}));
   prev.addEventListener('click',()=>show(requestedIndex-1));
   next.addEventListener('click',()=>show(requestedIndex+1));
   overview.addEventListener('click',back);
-  profile.querySelector('.team-mobile-return')?.addEventListener('click',back);
+  mobileReturn?.addEventListener('click',()=>{closeMobileVideo();mobileVideo?.focus({preventScroll:true});});
   section.addEventListener('keydown',e=>{
     if(profile.hidden||e.target===video)return;
-    if(e.key==='Escape'){e.preventDefault();back();}
+    if(e.key==='Escape'){e.preventDefault();if(profile.classList.contains('mobile-video-open'))closeMobileVideo();else back();}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(requestedIndex+(e.key==='ArrowLeft'?-1:1));}
   });
 })();

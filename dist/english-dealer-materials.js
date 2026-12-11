@@ -5,8 +5,11 @@ import * as THREE from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 const root=document.querySelector('#english-dealer');
 const grid=root?.querySelector('.ed-window');
+const machine=root?.querySelector('.ed-machine');
+const glass=root?.querySelector('.ed-glass');
+const tray=root?.querySelector('.ed-tray');
 if(grid) {
- let renderer,environment,observer,frame=0,key;
+ let renderer,environment,observer,frame=0,key,flight=null;
  const scene=new THREE.Scene();
  const products=[];
  const styles=['star','redstar','blob','silver','oval','foil','star','silver','redcan','plain','plain','foil','star','redcan','blob','plain','silver','oval','foil','redstar','blob','silver','plain','redstar','oval','foil','star','redcan','blob','plain'];
@@ -118,8 +121,8 @@ if(grid) {
  }
  // Four-turn chrome wire, running from the shelf front into its depth.
  function makeSpiral(){
-  const points=[];for(let i=0;i<=120;i++){const t=i/120,a=Math.PI*2*3.25*t;points.push(new THREE.Vector3(.40*Math.cos(a),-.77+.37*Math.sin(a),.40-.78*t))}
-  const g=new THREE.Group();
+  const points=[];for(let i=0;i<=120;i++){const t=i/120,a=Math.PI*2*3.25*t;points.push(new THREE.Vector3(.40*Math.cos(a), .37*Math.sin(a),.40-.78*t))}
+  const g=new THREE.Group();g.position.y=-.77;
   g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.042,10,false),matte(0x93837a,.83,.33)));
   return g;
  }
@@ -128,28 +131,98 @@ if(grid) {
  const sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(32,32,1,32,32,31);sg.addColorStop(0,'rgba(0,0,0,.65)');sg.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=sg;sc.fillRect(0,0,64,64);
  const shadowMap=new THREE.CanvasTexture(shadowCanvas);
  const shadow=mesh(new THREE.PlaneGeometry(1.48,.24),new THREE.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false}),0,-.89,-.55);
+ // The moving product is the same mesh that occupies its shelf. The
+ // front glass and pickup opening are separate scissor masks; the metal
+ // between them physically occludes the product during transit.
+ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const ease=t=>t*t*(3-2*t);
  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
- function draw(){
+ function cancelFlight(){
+  if(flight){const old=flight;flight=null;old.resolve?.(false);}
+  spirals.forEach(s=>s.rotation.z=0);schedule();
+ }
+ function beginFlight(i){
+  if(!renderer||!grid.classList.contains('ed-webgl-ready')||!products[i])return null;
+  cancelFlight();
+  return new Promise(resolve=>{
+   const style=styles[i],isCan=style==='silver'||style==='redcan',isFoil=style==='foil';
+   flight={i,resolve,start:performance.now(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+    push:440,fall:isFoil?690:570,settle:isCan?390:isFoil?230:300,angle:isCan?1.38:isFoil?.74:1.04,restitution:isCan?.20:isFoil?.07:.12};
+   schedule();
+  });
+ }
+ function draw(now=performance.now()){
   frame=0;if(!renderer)return;
-  const slots=[...grid.querySelectorAll('.ed-slot')],rect=grid.getBoundingClientRect();
+  const slots=[...grid.querySelectorAll('.ed-slot')],rect=machine.getBoundingClientRect();
   if(rect.width<2||rect.height<2||root.classList.contains('ed-playing'))return;
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  renderer.setPixelRatio(dpr);renderer.setSize(rect.width,rect.height,false);
+  if(renderer.getPixelRatio()!==dpr)renderer.setPixelRatio(dpr);
+  const size=renderer.getSize(new THREE.Vector2());
+  if(Math.abs(size.x-rect.width)>.5||Math.abs(size.y-rect.height)>.5)renderer.setSize(rect.width,rect.height,false);
   renderer.setScissorTest(false);renderer.setClearColor(0,0);renderer.clear();renderer.setScissorTest(true);
+  const local=r=>({x:r.left-rect.left,y:r.top-rect.top,w:r.width,h:r.height});
+  const mask=r=>local(r.getBoundingClientRect());
+  function drawAt(obj,box,clip){
+   const x=Math.round(box.x),y=Math.round(rect.height-box.y-box.h),w=Math.max(1,Math.round(box.w)),h=Math.max(1,Math.round(box.h));
+   const cx=Math.max(x,Math.ceil(clip.x)),cy=Math.max(y,Math.ceil(rect.height-clip.y-clip.h));
+   const cr=Math.min(x+w,Math.floor(clip.x+clip.w)),ct=Math.min(y+h,Math.floor(rect.height-clip.y));
+   if(cr<=cx||ct<=cy)return;
+   camera.left=-w/h*1.03;camera.right=w/h*1.03;camera.top=1.03;camera.bottom=-1.03;camera.updateProjectionMatrix();
+   renderer.setViewport(x,y,w,h);renderer.setScissor(cx,cy,cr-cx,ct-cy);
+   renderer.clearDepth();renderer.render(scene,camera);
+  }
+  const glassMask=mask(glass),trayMask=mask(tray);
+  const elapsed=flight?(flight.reduced?Infinity:Math.max(0,now-flight.start)):0;
+  const active=flight&&!flight.settled;
   for(let i=0;i<slots.length;i++){
    if(!products[i])continue;
-   const r=slots[i].getBoundingClientRect(),x=Math.round(r.left-rect.left),y=Math.round(rect.bottom-r.bottom),w=Math.round(r.width),h=Math.round(r.height);
-   if(w<1||h<1)continue;
-   const aspect=w/h;camera.left=-aspect*1.03;camera.right=aspect*1.03;camera.top=1.03;camera.bottom=-1.03;camera.updateProjectionMatrix();
-   renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);
-   const occupied=!slots[i].classList.contains('is-empty');
+   const box=local(slots[i].getBoundingClientRect());if(box.w<1||box.h<1)continue;
+   const occupied=!slots[i].classList.contains('is-empty')&&flight?.i!==i;
    key.intensity=2.3-Math.floor(i/10)*.34;
+   spirals[i].rotation.z=active&&flight.i===i?Math.PI*2*ease(clamp(elapsed/flight.push)):0;
    scene.add(spirals[i],shadow);
    if(occupied)scene.add(products[i]);
-   renderer.clearDepth();renderer.render(scene,camera);
+   drawAt(null,box,glassMask);
    scene.remove(spirals[i],shadow,products[i]);
   }
+  if(flight){
+   const f=flight,box=local(slots[f.i].getBoundingClientRect());
+   const duration=f.push+f.fall+f.settle;
+   const t=f.settled?duration:Math.min(elapsed,duration);
+   const p=products[f.i],originalRot=p.rotation.clone(),originalPos=p.position.clone(),originalScale=p.scale.clone();
+   // During release the helix moves the box forward and tips it over the lip.
+   const u=clamp(t/f.push),fall=clamp((t-f.push)/f.fall),settle=clamp((t-f.push-f.fall)/f.settle);
+   const fromX=box.x+box.w/2,fromY=box.y+box.h/2;
+   const destX=clamp(fromX,trayMask.x+trayMask.w*.18,trayMask.x+trayMask.w*.82);
+   const finalH=Math.min(box.h,trayMask.h*.92),finalW=finalH*(box.w/box.h);
+   const fallEase=fall*fall; // constant vertical acceleration, not linear motion
+   const impact=Math.sin(settle*Math.PI*2.5)*Math.exp(-settle*5)*f.restitution;
+   let cx,cy,w,h,rz,rx;
+   if(t<f.push){
+    cx=fromX;cy=fromY+box.h*.11*ease(u);w=box.w*(1+.07*u);h=box.h*(1+.07*u);rz=-.08*ease(u);rx=.27*ease(u);
+   }else{
+    cx=mix(fromX,destX,ease(fall));cy=mix(fromY+box.h*.11,trayMask.y+trayMask.h*.56,fallEase)-impact*trayMask.h;
+    w=mix(box.w*1.07,finalW,ease(fall));h=mix(box.h*1.07,finalH,ease(fall));rz=-f.angle*ease(fall)+impact*.8;rx=.27*(1-fall);
+   }
+   if(t>=f.push+f.fall){cx=destX+trayMask.w*.025*ease(settle);cy=trayMask.y+trayMask.h*.56-impact*trayMask.h;w=finalW;h=finalH;}
+   // Fit the tilted model inside its viewport; the wider viewport does
+   // not change its projected scale, only avoids cropping its corners.
+   const viewH=h*1.48,viewW=Math.max(w*1.6,viewH*1.03);
+   p.rotation.set(originalRot.x+rx,originalRot.y+fall*.28,originalRot.z+rz);
+   p.scale.copy(originalScale).multiplyScalar(h/viewH);
+   key.intensity=2.2;
+   scene.add(p);
+   const moving={x:cx-viewW/2,y:cy-viewH/2,w:viewW,h:viewH};
+   drawAt(p,moving,glassMask);
+   // A narrow lip at the pickup opening hides the bottom of the product.
+   const lip={x:trayMask.x+trayMask.w*.015,y:trayMask.y+trayMask.h*.035,w:trayMask.w*.97,h:trayMask.h*.83};
+   drawAt(p,moving,lip);
+   scene.remove(p);p.rotation.copy(originalRot);p.position.copy(originalPos);p.scale.copy(originalScale);
+   if(t>=duration&&!f.settled){f.settled=true;f.resolve?.(true);f.resolve=null;}
+  }
   renderer.setScissorTest(false);grid.classList.add('ed-webgl-ready');
+  if(flight&&!flight.settled)schedule();
  }
  try {
   renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
@@ -162,10 +235,11 @@ if(grid) {
   const fill=new THREE.DirectionalLight(0xffeee1,.48);fill.position.set(3,1,2);scene.add(fill);
   scene.add(new THREE.AmbientLight(0xffe6d0,.15));
   for(const style of styles){const p=style==='silver'||style==='redcan'?makeCan(style):style==='foil'?makeFoil():makeCarton(style);products.push(p)}
-  grid.append(renderer.domElement);
-  observer=new ResizeObserver(schedule);observer.observe(grid);
+  machine.append(renderer.domElement);
+  root.edDispense=beginFlight;root.edCancelDispense=cancelFlight;
+  observer=new ResizeObserver(schedule);observer.observe(grid);observer.observe(machine);
   const changes=new MutationObserver(records=>{if(records.some(r=>r.target!==grid||!grid.classList.contains('ed-webgl-ready')))schedule();});changes.observe(grid,{subtree:true,attributes:true,attributeFilter:['class']});
-  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();grid.classList.remove('ed-webgl-ready');renderer.domElement.style.display='none'});
+  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();cancelFlight();grid.classList.remove('ed-webgl-ready');renderer.domElement.style.display='none';root.edDispense=null});
   window.addEventListener('vedrushaa:scene-change',schedule);schedule();
- }catch(error){grid.classList.remove('ed-webgl-ready');renderer?.domElement.remove();renderer?.dispose();observer?.disconnect();}
+ }catch(error){root.edDispense=null;root.edCancelDispense=null;grid.classList.remove('ed-webgl-ready');renderer?.domElement.remove();renderer?.dispose();observer?.disconnect();}
 }

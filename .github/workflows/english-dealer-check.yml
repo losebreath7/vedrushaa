@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-satin-foil]
+    branches: [fix/dealer-physical-dispense]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -68,8 +68,15 @@ jobs:
                 await page.mouse.wheel(0,-1800);
                 await page.waitForTimeout(600);
                 assert.equal(await page.evaluate(()=>window.vedrushaaScenes.id),'english-dealer');
+                await page.emulateMedia({reducedMotion:'no-preference'});
                 await page.locator('.ed-slot').first().click();
+                assert(await page.locator('#english-dealer').evaluate(e=>e.classList.contains('ed-dispensing')));
+                assert(await page.locator('#ed-lesson').isHidden());
+                await page.waitForTimeout(650);
+                await page.locator('.ed-machine').screenshot({path:'dealer-check/'+engine+'-dispense-midflight.png'});
+                assert(await page.locator('#ed-lesson').isHidden());
                 await page.locator('#ed-lesson').waitFor({state:'visible'});
+                assert(await page.locator('#english-dealer').evaluate(e=>!e.classList.contains('ed-dispensing')));
                 await page.locator('#ed-lesson .ed-close').click();
                 await page.locator('#ed-lesson').waitFor({state:'hidden'});
                 await page.waitForFunction(()=>!document.querySelector('.ed-slot').disabled);

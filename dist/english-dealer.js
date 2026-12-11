@@ -124,12 +124,19 @@ function fallbackDispense(i,run){
  };
  const shaft=layer(opening,g),bay=layer(tray,t);
  const sx=slot.left-g.left,sy=slot.top-g.top,ex=tx-w/2-t.left,ey=ty-h/2-t.top;
+ const lower=reduced?0:368,push=reduced?0:460,tip=reduced?0:138;
+ const drop=reduced?0:Math.round(Math.sqrt(2*Math.max(0,g.bottom-slot.top)/(h*19))*1000);
+ const duration=lower+push+tip+drop;
+ const at=ms=>duration?ms/duration:1;
  const shaftFrames=[
   {offset:0,transform:'translate('+sx+'px,'+sy+'px) rotate(0deg)'},
-  {offset:.32,transform:'translate('+sx+'px,'+(sy+h*.035)+'px) rotate(-4deg)'},
-  {offset:.6,transform:'translate('+sx+'px,'+(sy+(g.height+h-sy)*.19)+'px) rotate(-28deg)'},
+  {offset:at(lower),transform:'translate('+sx+'px,'+sy+'px) rotate(0deg)'},
+  {offset:at(lower+push),transform:'translate('+sx+'px,'+sy+'px) rotate(0deg) scale(1.04)'},
+  {offset:at(lower+push+tip),transform:'translate('+sx+'px,'+(sy+h*.035)+'px) rotate(-4deg)'},
+  {offset:at(lower+push+tip+drop*.5),transform:'translate('+sx+'px,'+(sy+(g.height+h-sy)*.25)+'px) rotate(-28deg)'},
   {offset:1,transform:'translate('+sx+'px,'+(g.height+h)+'px) rotate(-86deg)'}
  ];
+ slots[i].classList.add('ed-gate-cycle');
  const bayFrames=[
   {offset:0,transform:'translate('+ex+'px,'+(-h*1.15)+'px) rotate(-82deg)',opacity:0},
   {offset:.03,transform:'translate('+ex+'px,'+(-h*1.15)+'px) rotate(-82deg)',opacity:1},
@@ -137,7 +144,7 @@ function fallbackDispense(i,run){
   {offset:.63,transform:'translate('+ex+'px,'+(ey-h*.065)+'px) rotate(-86deg)',opacity:1},
   {offset:1,transform:'translate('+ex+'px,'+ey+'px) rotate(-90deg)',opacity:1}
  ];
- const duration=reduced?0:Math.round(340+Math.sqrt(2*Math.max(0,g.bottom-slot.top)/(h*19))*1000);
+
  const a=shaft.animate(shaftFrames,{duration,fill:'forwards',easing:'linear'});
  const b=bay.animate(bayFrames,{delay:reduced?0:duration+170,duration:reduced?0:420,fill:'both'});
  fallbackAnimations.push(a,b);
@@ -148,6 +155,7 @@ function cancelDispense(){
  root.edCancelDispense?.();
  fallbackAnimations.forEach(a=>a.cancel());fallbackAnimations=[];
  root.querySelectorAll('.ed-flight-fallback').forEach(el=>el.remove());
+ slots.forEach(s=>s.classList.remove('ed-gate-cycle'));
  root.classList.remove('ed-dispensing','ed-pickup-ready');
  pickupReady=false;pickup.hidden=true;vend.innerHTML=vendLabel;
 }

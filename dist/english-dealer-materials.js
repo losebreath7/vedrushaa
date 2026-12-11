@@ -158,17 +158,21 @@ if(grid) {
  }
  // Four-turn chrome wire, running from the shelf front into its depth.
  // Recessed dark steel helices; the front turn rises from below the shelf.
+ // The foremost half-turn stays ahead of the largest package depth.
+ // The remaining turns recede behind it. The entire helix rotates together.
  function makeSpiral(style){
   const can=style==='silver'||style==='redcan',foil=style==='foil';
-  const rx=can?.425:foil?.465:.46,ry=can?.36:.35;
+  const rx=can?.455:foil?.465:.46,ry=.39;
   const points=[];
-  for(let i=0;i<=144;i++){
-   const t=i/144,a=-Math.PI*.5+Math.PI*2*3.25*t;
-   points.push(new THREE.Vector3(rx*Math.cos(a),ry*Math.sin(a),.47-.98*t));
+  const front=can?.67:foil?.53:.54;
+  for(let i=0;i<=192;i++){
+   const t=i/192,a=Math.PI*2*3.25*t;
+   const z=front-.98*t;
+   points.push(new THREE.Vector3(rx*Math.cos(a),ry*Math.sin(a),z));
   }
-  const g=new THREE.Group();g.position.y=-.91;g.position.z=-.09;
+  const g=new THREE.Group();g.position.y=-.83;
   const material=new THREE.MeshPhysicalMaterial({color:0x3a312c,metalness:.82,roughness:.48,clearcoat:.04,envMapIntensity:.55});
-  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),144,.062,12,false),material));
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),192,.062,12,false),material));
   return g;
  }
  const spirals=styles.map(makeSpiral);

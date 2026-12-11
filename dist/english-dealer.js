@@ -116,7 +116,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function fallbackDispense(i,run){
  const slot=slots[i].getBoundingClientRect(),opening=root.querySelector('.ed-glass'),g=opening.getBoundingClientRect(),t=tray.getBoundingClientRect();
  const reduced=reducedMotion.matches,w=slot.width,h=slot.height;
- const tx=Math.max(t.left+h*.55,Math.min(slot.left+w/2,t.right-h*.55)),ty=t.top+t.height*.86-w*.42;
+ const tx=slot.left+w/2,ty=t.top+t.height*.86-w*.42;
  const layer=(parent,bounds)=>{
   const div=document.createElement('div');div.className='ed-flight-fallback';
   const product=pack(i,'ed-flight-product');div.append(product);parent.append(div);

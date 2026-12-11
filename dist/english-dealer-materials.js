@@ -172,8 +172,8 @@ if(grid) {
   const dropTime=(drop.length-1)*STEP;
   // In the opaque lower cabinet a concealed guide carries the item to the
   // receiving opening. It is not rendered through solid metal.
-  const destX=clamp(x,left+1.12,right-1.12);
-  const transfer=.16+Math.min(.24,Math.abs(destX-x)*.045);
+  const destX=x;
+  const transfer=.12;
   // Receiving bay: a separate contact solver without the old intersecting
   // ramp/wall geometry. Enter on the side so the opening fits the item
   // without changing its projected size.
@@ -182,9 +182,9 @@ if(grid) {
   const pm=new CANNON.Material('pack'),sm=new CANNON.Material('bay');
   world.addContactMaterial(new CANNON.ContactMaterial(pm,sm,{friction:f.isFoil?.55:.39,restitution:f.isCan?.19:f.isFoil?.035:.09,contactEquationStiffness:1e7,contactEquationRelaxation:3}));
   function fixed(half,pos){world.addBody(new CANNON.Body({mass:0,material:sm,shape:new CANNON.Box(new CANNON.Vec3(...half)),position:new CANNON.Vec3(...pos)}));}
-  fixed([(right-left)/2,.12,1.7],[(left+right)/2,floor-.12,0]);
-  fixed([.1,1.4,1.7],[left-.1,floor+1.25,0]);
-  fixed([.1,1.4,1.7],[right+.1,floor+1.25,0]);
+  fixed([(right-left)/2+.55,.12,1.7],[(left+right)/2,floor-.12,0]);
+  fixed([.1,1.4,1.7],[left-.65,floor+1.25,0]);
+  fixed([.1,1.4,1.7],[right+.65,floor+1.25,0]);
   fixed([(right-left)/2,1.4,.1],[(left+right)/2,floor+1.25,-1.6]);
   fixed([(right-left)/2,1.4,.1],[(left+right)/2,floor+1.25,1.6]);
   const body=new CANNON.Body({mass,material:pm,shape:new CANNON.Box(new CANNON.Vec3(hw,hh,hd)),position:new CANNON.Vec3(destX,Math.max(top+.65,floor+1.10),.12),linearDamping:.38,angularDamping:.55,allowSleep:true,sleepSpeedLimit:.22,sleepTimeLimit:.18});

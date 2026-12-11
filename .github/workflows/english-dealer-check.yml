@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-all-products-preview]
+    branches: [fix/dealer-full-width-bay]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -48,6 +48,8 @@ jobs:
               });
               console.log(engine,width,height,JSON.stringify(metrics));
               assert.equal(metrics.slots.length,30);
+              const openings=await page.evaluate(()=>{const g=document.querySelector('.ed-glass').getBoundingClientRect(),t=document.querySelector('.ed-tray').getBoundingClientRect();return [Math.abs(g.left-t.left),Math.abs(g.right-t.right)]});
+              assert(openings.every(v=>v<1),'glass and pickup edges must align');
               assert.equal(metrics.segments,30);
               assert(metrics.materials.every(Boolean));
               if(width>760 || width>height) assert(Math.abs(metrics.machine.width/metrics.machine.height-1648/928)<.01,'native design ratio');

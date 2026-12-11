@@ -135,7 +135,7 @@
 .ed-vend span {font-size:2.0631cqw;font-weight:400}
 .ed-controls {display:flex;align-items:stretch;gap:3px}
 .ed-controls button {flex:1;background:#5b1715;border-radius:8px;font-size:1.16cqw}
-.ed-tray {left:20.9951%;top:79.9569%;width:46.2379%;height:11.9612%;border-radius:1.1cqw;background:linear-gradient(180deg,#39322d 0%,#100e0d 22%,#080909 65%,#3b342e 100%);box-shadow:0 0 0 .35cqw #655a51,0 0 0 .55cqw #d1c4b8,inset 0 .8cqw 1.2cqw #000,inset 0 -.45cqw .5cqw #a5998b66;display:grid;place-items:center}
+.ed-tray {left:6.068%;top:79.9569%;width:64.32%;height:11.9612%;border-radius:1.1cqw;background:linear-gradient(180deg,#39322d 0%,#100e0d 22%,#080909 65%,#3b342e 100%);box-shadow:0 0 0 .35cqw #655a51,0 0 0 .55cqw #d1c4b8,inset 0 .8cqw 1.2cqw #000,inset 0 -.45cqw .5cqw #a5998b66;display:grid;place-items:center}
 .ed-drop {height:80%;max-height:5cqw;animation:dealer-fall .4s ease-out}
 @keyframes dealer-fall {from{opacity:0;transform:translateY(-25%)}}
 @media(prefers-reduced-motion:reduce){.ed-drop{animation:none}}
@@ -403,7 +403,7 @@
 
 /* Click target is a real keyboard-accessible button over the receiving bay.
    The 3D canvas remains pointer-transparent. */
-#english-dealer .ed-pickup {position:absolute;left:20.9951%;top:79.9569%;width:46.2379%;height:11.9612%;z-index:6;border:0;border-radius:1.15cqw;background:transparent;box-shadow:none;padding:0;cursor:pointer}
+#english-dealer .ed-pickup {position:absolute;left:6.068%;top:79.9569%;width:64.32%;height:11.9612%;z-index:6;border:0;border-radius:1.15cqw;background:transparent;box-shadow:none;padding:0;cursor:pointer}
 #english-dealer .ed-pickup:focus-visible {outline:2px solid #fff3da;outline-offset:3px}
 .ed-pickup-ready .ed-tray {box-shadow:0 0 0 .105cqw #211a16,0 .13cqw 0 .18cqw #eadbd0,inset 0 0 0 .18cqw #806e5f,inset 0 .4cqw .6cqw #000,inset 0 -.24cqw .45cqw #b56b4f,0 0 .55cqw #b8272355}
 @media(max-width:760px) and (orientation:portrait){#english-dealer .ed-pickup{left:57%;top:89%;width:38%;height:7%}}
@@ -416,3 +416,14 @@
 .ed-test-status {position:absolute;bottom:1%;left:18%;right:18%;z-index:7;color:#e5cfc0;font:500 clamp(9px,.73cqw,14px)/1.2 monospace;text-align:center;pointer-events:none}
 .ed-dispensing .ed-slot.is-empty::after {animation-duration:.64s}
 @media(max-width:760px) and (orientation:portrait){.ed-test-status{left:1%;right:1%;bottom:0;font-size:9px}}
+
+/* The receiving opening and glass share the same horizontal bounds. */
+.ed-tray {background:linear-gradient(180deg,#f72d2520 0%,transparent 23%,transparent 65%,#be211c35 94%,#f4433266 100%),radial-gradient(ellipse at 50% 100%,#e8402a88,transparent 65%),linear-gradient(180deg,#251916,#100d0c 40%,#1a1310 87%,#5a332b);}
+@media(max-width:760px) and (orientation:portrait){
+ /* Place the full-width pickup immediately below the display; controls
+    remain above it and do not overlap its click target. */
+ .ed-glass {height:58%}
+ .ed-panel {top:74%;height:13%}
+ .ed-vend,.ed-controls {top:74%;height:13%}
+ .ed-tray,#english-dealer .ed-pickup {left:5%;top:89%;width:90%;height:7%}
+}

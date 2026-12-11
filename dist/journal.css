@@ -29,3 +29,16 @@
 }
 .journal-loading{display:none}
 @media(max-width:700px){#journal-mount:not([data-journal-ready]) .journal-loading{display:block}}
+
+@media(max-width:700px){
+ #journal .journal-book{container-type:inline-size;}
+ #journal-mount{position:absolute;left:50%;top:50%;width:156%;height:174.2919%;transform:translate(-50%,-50%);}
+ #journal .journal-loading{inset:auto;left:50%;top:50%;width:64.10256%;height:57.375%;transform:translate(-50%,-50%);}
+ #journal-mount .journal-turn{position:absolute;top:21.3125%;height:57.375%;width:32.05128%;z-index:4;pointer-events:auto;touch-action:pan-y;}
+ #journal-mount .journal-prev{left:17.94872%;}
+ #journal-mount .journal-next{right:17.94872%;}
+ #journal-mount .journal-turn:focus-visible{outline:2px solid #d01616;}
+ #journal-mount:not([data-journal-ready]) .journal-turn{display:none;}
+}
+
+.journal-turn[hidden]{display:none!important}

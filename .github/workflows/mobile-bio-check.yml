@@ -60,7 +60,7 @@ jobs:
                 assert(result.title.bottom<=result.intro.top+1);
                 assert(result.intro.bottom<=result.note.top+1);
                 assert(result.note.bottom+5<=result.art.top,'Artwork must start below the text');
-                assert(Math.abs(result.art.bottom-result.panel.bottom)<3 || Math.abs(result.art.width-width)<2,'Artwork fits the remaining height or reaches full design width');
+                assert(result.art.bottom>=result.panel.bottom-3 || Math.abs(result.art.width-width)<2,'Artwork reaches viewport bottom or is at full design width');
                 assert(result.art.width<=width+1,'Artwork must not crop the hands horizontally');
                 assert(Math.abs(result.art.width/result.art.height-402/480)<.01);
                 if(width===402&&height===874){

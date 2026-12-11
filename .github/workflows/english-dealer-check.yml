@@ -1,10 +1,10 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-procedural-render]
+    branches: [fix/dealer-industrial-materials]
   pull_request:
     paths:
-      - 'dist/english-dealer.*'
+      - 'dist/english-dealer*'
       - 'dist/index.html'
       - '.github/workflows/english-dealer-check.yml'
 jobs:

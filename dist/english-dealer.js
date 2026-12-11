@@ -3,50 +3,34 @@ const root=document.getElementById('english-dealer'), dialog=document.getElement
 const names=['SPEAK UP','NO FILTER','GRAMMAR','HOT TALK','NO PANIC','SMALL TALK','BAD HABITS','EXCUSES','SAY IT','FLIRT','REAL TALK','GET LOST','NO SHAME','GOSSIP','BIG MOOD','STORY TIME','WILD WORDS','AFTER DARK','NO DRAMA','CHILL OUT','GO OFF','MY TYPE','OH SHIT','BE BOLD','LEVEL UP','GOOD LUCK','NO LIMITS','FEEL IT','LAST CALL','FLUENT'];
 const grid=root.querySelector('.ed-window'),tray=root.querySelector('.ed-tray'),progress=root.querySelector('.ed-progress'),status=root.querySelector('.ed-next'),title=dialog.querySelector('h2');let done=0,busy=false,selected=-1,timer;
 const num=i=>String(i+1).padStart(2,'0');
-// Original vector packaging, constructed from geometry rather than imported art.
-const palettes=[
- ['#d7c6a2','#9d382d','#352b25'],['#ba372e','#e9d8b7','#442322'],['#59746a','#e9dec6','#182f2c'],
- ['#d6a64f','#a3392d','#4b2b1d'],['#7f9091','#e9d8bd','#29383c'],['#d9b8a5','#732f39','#48252d'],
- ['#a8a47a','#dcd2ae','#383d27'],['#aa4238','#edcda0','#58221e'],['#d3c4a7','#535e71','#313a48'],['#a77b54','#e6d5aa','#4a3324']
-];
+// Product sequence follows the approved palette and silhouettes, not exported artwork.
+const productStyles=['star','redstar','blob','silver','oval','foil','star','silver','redcan','plain','plain','foil','star','redcan','blob','plain','silver','oval','foil','redstar','blob','silver','plain','redstar','oval','foil','star','redcan','blob','plain'];
 let packSerial=0;
 function pack(i,className) {
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
- svg.setAttribute('viewBox','0 0 104 129');
- svg.setAttribute('class',className);
- svg.setAttribute('aria-hidden','true');
- svg.setAttribute('focusable','false');
- const id='edp'+(++packSerial),[main,accent,dark]=palettes[(i+Math.floor(i/10)*3)%palettes.length];
- const kind=(i*7+Math.floor(i/10))%5;
- const x=kind===2?10:kind===3?18:22,w=104-2*x;
- const y=kind===2?28:kind===3?6:9,h=119-y;
- const label=names[i].split(' ');
- const outline=kind===1?'M22 30 L30 19 L30 10 Q52 5 74 10 L74 19 L82 30 L85 113 Q52 124 19 113 Z':kind===3?'M24 24 L40 16 L40 5 H64 V16 L80 24 L84 111 Q52 123 20 111 Z':kind===2?'M10 28 L94 28 L92 119 L12 119 Z':kind===4?'M24 14 L80 14 L88 25 L84 118 L20 118 L16 25 Z':'M22 13 Q52 5 82 13 L82 112 Q52 124 22 112 Z';
- const shape=kind===0?'can':kind===1?'bottle':kind===2?'box':kind===3?'carton':'pouch';
- svg.dataset.packShape=shape;
+ svg.setAttribute('viewBox','0 0 104 129');svg.setAttribute('class',className);
+ svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+ const id='edp'+(++packSerial),style=productStyles[i],can=style==='silver'||style==='redcan',foil=style==='foil',red=style==='redstar'||style==='redcan';
+ svg.dataset.packShape=style;
+ const light=red?'#c33023':'#ddc9b8',mid=red?'#9b251a':'#b9a493',dark=red?'#4b100b':'#786458';
+ const star='<path d="M52 56v46 M29 79h46 M36 63l32 32 M68 63L36 95" stroke="'+(red?'#e1cfc1':'#29231f')+'" stroke-width="3.1" fill="none"/>';
+ const mark=style==='star'||style==='redstar'?star:style==='oval'?'<ellipse cx="52" cy="79" rx="26" ry="12" transform="rotate(-38 52 79)" fill="none" stroke="#9e2c22" stroke-width="4"/>':style==='blob'?'<path d="M69 31Q102 27 91 56Q81 72 62 57Q42 40 69 31ZM9 67Q29 51 39 70Q50 84 32 102L10 110Z" fill="#24201d"/>':'';
+ const outline=can?'M24 13 Q24 7 52 7 Q80 7 80 13 L86 24 V119 Q52 129 18 119 V24 Z':foil?'M15 5 L89 5 L84 22 L90 121 Q52 127 14 121 L20 22 Z':'M18 5 Q16 5 16 8 L16 18 L10 30 L10 120 Q52 127 94 120 L94 30 L88 18 L88 8 Q88 5 86 5 Z';
  svg.innerHTML=`
  <defs>
- <linearGradient id="${id}body" x1="0" x2="1"><stop stop-color="${dark}"/><stop offset=".13" stop-color="${main}"/><stop offset=".32" stop-color="${main}"/><stop offset=".55" stop-color="${main}"/><stop offset=".83" stop-color="${dark}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
- <linearGradient id="${id}shine"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".27" stop-color="#fff" stop-opacity=".29"/><stop offset=".39" stop-color="#fff" stop-opacity=".06"/><stop offset=".8" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
- <linearGradient id="${id}metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8d1be"/><stop offset=".35" stop-color="#746f65"/><stop offset=".55" stop-color="#f0e7ce"/><stop offset="1" stop-color="#48433b"/></linearGradient>
+ <linearGradient id="${id}paper" x1="0" x2="1"><stop stop-color="${dark}"/><stop offset=".07" stop-color="${mid}"/><stop offset=".18" stop-color="${light}"/><stop offset=".68" stop-color="${mid}"/><stop offset=".93" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+ <linearGradient id="${id}metal" x1="0" x2="1"><stop stop-color="${red?'#400b09':'#332a25'}"/><stop offset=".09" stop-color="${red?'#922018':'#76675d'}"/><stop offset=".19" stop-color="${red?'#e84d36':'#efe0d3'}"/><stop offset=".31" stop-color="${red?'#a8271b':'#958377'}"/><stop offset=".48" stop-color="${red?'#781910':'#63544d'}"/><stop offset=".68" stop-color="${red?'#9c2018':'#8c796d'}"/><stop offset=".84" stop-color="${red?'#f24a36':'#e6d4c3'}"/><stop offset=".94" stop-color="${red?'#a1261a':'#76655c'}"/><stop offset="1" stop-color="${red?'#390a07':'#302822'}"/></linearGradient>
+ <linearGradient id="${id}fold" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="${red?'#ee5642':'#eee0d5'}"/><stop offset=".35" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+ <linearGradient id="${id}foil" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#54443d"/><stop offset=".13" stop-color="#e6d4c6"/><stop offset=".28" stop-color="#8e7a70"/><stop offset=".43" stop-color="#c5b5aa"/><stop offset=".59" stop-color="#564840"/><stop offset=".76" stop-color="#b9a79a"/><stop offset=".9" stop-color="#f2e2d5"/><stop offset="1" stop-color="#54443d"/></linearGradient>
+ <linearGradient id="${id}shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff5df" stop-opacity=".13"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity=".03"/><stop offset="1" stop-color="#20130b" stop-opacity=".39"/></linearGradient>
  <clipPath id="${id}clip"><path d="${outline}"/></clipPath>
  </defs>
- <ellipse cx="52" cy="122" rx="39" ry="5" fill="#000" opacity=".62"/>
- <path d="${outline}" fill="url(#${id}body)" stroke="${dark}" stroke-width="1.1"/>
+ <ellipse cx="52" cy="125" rx="39" ry="3" fill="#000" opacity=".8"/>
+ <path d="${outline}" fill="url(#${id}${can?'metal':foil?'foil':'paper'})" stroke="#382a23" stroke-width=".7"/>
  <g clip-path="url(#${id}clip)">
- <path d="M0 39 L104 24 V51 L0 66 Z" fill="${accent}" opacity=".94"/>
- <path d="M0 93 L104 76 V102 L0 119 Z" fill="${accent}" opacity=".82"/>
- <path d="M0 43 L104 28 M0 96 L104 79" stroke="#fff4dd" stroke-width=".8" opacity=".6"/>
- <path d="M${x+4} 50 H${104-x-4} V91 H${x+4} Z" fill="${main}" opacity=".88"/>
- <text x="52" y="58" text-anchor="middle" fill="${dark}" font-family="Arial,sans-serif" font-size="5.6" font-weight="700" letter-spacing="1.1">VEDRUSHAA</text>
- <text x="52" y="71" text-anchor="middle" fill="${dark}" font-family="Arial,sans-serif" font-size="${label[0].length>7?10:12}" font-weight="900">${label[0]}</text>
- <text x="52" y="83" text-anchor="middle" fill="${dark}" font-family="Arial,sans-serif" font-size="10" font-weight="900">${label[1]||'ENGLISH'}</text>
- <text x="52" y="106" text-anchor="middle" fill="${dark}" font-family="monospace" font-size="6">LESSON / ${num(i)}</text>
- <rect x="0" y="0" width="104" height="129" fill="url(#${id}shine)"/>
- <path d="M${x+5} ${y+8} V${h+y-8}" stroke="#fff" stroke-opacity=".24" stroke-width="1.4"/>
- </g>
- ${kind===0?`<ellipse cx="52" cy="13" rx="30" ry="6" fill="url(#${id}metal)" stroke="#403b35"/><ellipse cx="52" cy="13" rx="19" ry="3.3" fill="none" stroke="#55534b"/><path d="M47 11 h10 v3 h-10z" fill="#535048"/><path d="M22 112 Q52 121 82 112" fill="none" stroke="url(#${id}metal)" stroke-width="4"/>`:kind===1?`<rect x="31" y="8" width="42" height="12" rx="3" fill="url(#${id}metal)"/><path d="M36 9v9m6-9v9m6-9v9m6-9v9m6-9v9m6-9v9" stroke="#554e44" opacity=".7"/>`:kind===3?`<rect x="40" y="3" width="24" height="10" rx="2" fill="${accent}"/><path d="M24 24 L52 29 L80 24 M52 29 V114" fill="none" stroke="#fff" opacity=".18"/>`:`<path d="M${x} ${y} H${x+w} M${x} 116 H${x+w}" stroke="#fff" opacity=".25" stroke-width="2"/>`}
- `;
+ ${can?`<path d="M18 24 Q52 17 86 24 M18 118Q52 127 86 118" fill="none" stroke="#eddbcd" stroke-opacity=".48" stroke-width="1.5"/><ellipse cx="52" cy="9" rx="28" ry="3.6" fill="#ac9a8d"/><ellipse cx="52" cy="8" rx="25" ry="2.1" fill="#716057"/><path d="M20 26Q52 22 84 26" stroke="#fff3dc" opacity=".38" fill="none"/>`:foil?`<path d="M15 7L42 25L20 39L31 66L17 106L42 120M89 7L61 26L84 41L71 67L90 106L64 122" fill="none" stroke="#f4e7dc" stroke-opacity=".61" stroke-width="1.6"/><path d="M18 8L42 25L23 38L32 69L18 102Z M86 9L62 26L82 39L72 68L88 102Z" fill="#3c302a" opacity=".38"/><path d="M20 22L52 35L84 22M17 120L52 113L87 120" stroke="#e3d4c8" stroke-opacity=".5" fill="none"/>`:`<path d="M16 5H88V18L94 30H10L16 18Z" fill="url(#${id}fold)"/><path d="M16 18H88M10 30H94" fill="none" stroke="#fff1df" stroke-opacity=".38"/><path d="M83 31H94V120L83 123Z" fill="#3a2418" opacity=".19"/>${mark}`}
+ <rect width="104" height="129" fill="url(#${id}shade)"/>
+ </g>`;
  return svg;
 }
 const slots = names.map((name, i) => {

@@ -579,3 +579,18 @@
  #english-dealer .ed-messages{gap:18px}
  #english-dealer .ed-chat textarea{font-size:16px}
 }
+
+/* Lesson controls: the same metal-rimmed physical button as the dispenser.
+   Fit two equal rows below the right-hand panel, without touching the tray. */
+#english-dealer .ed-controls {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.72cqw;height:auto;top:68.9655%;padding:0}
+#english-dealer .ed-controls button {display:flex;align-items:center;justify-content:center;flex:none;width:100%;height:4.85cqw;padding:0;border:0;border-radius:999px;color:#fff0e8;text-transform:uppercase;transition:filter .18s,transform .15s,box-shadow .18s}
+#english-dealer .ed-controls .ed-homework {background:linear-gradient(180deg,#e12d2d 0%,#d01616 16%,#d01616 70%,#b91010 100%);box-shadow:0 0 0 .11cqw #842523,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e55,inset 0 .12cqw .16cqw #ffc1b866,inset 0 -.16cqw .3cqw #830b0b}
+#english-dealer .ed-controls .ed-return {background:linear-gradient(180deg,#99938d 0%,#77716b 16%,#77716b 70%,#625d58 100%);box-shadow:0 0 0 .11cqw #514c47,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e55,inset 0 .12cqw .16cqw #e4dcd466,inset 0 -.16cqw .3cqw #48423d}
+#english-dealer .ed-controls button:enabled:hover {filter:brightness(1.12)}
+#english-dealer .ed-controls button:enabled:active {transform:translateY(.12cqw);filter:brightness(.93)}
+#english-dealer .ed-controls button:disabled {filter:saturate(.6) brightness(.78);cursor:default}
+#english-dealer .ed-controls button:focus-visible {outline:2px solid #fff4be;outline-offset:2px}
+@media(max-width:760px) and (orientation:portrait){
+ #english-dealer .ed-controls {top:74%;gap:1.2cqw}
+ #english-dealer .ed-controls button {height:8.7cqw}
+}

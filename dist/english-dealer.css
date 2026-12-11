@@ -316,3 +316,45 @@
  .ed-panel-symbol {display:none}
  #english-dealer .ed-vend {border-radius:4cqw}
 }
+
+/* Refined physical surfaces: no image assets. */
+.ed-machine::before {
+ background:
+  linear-gradient(90deg,transparent 73.48%,#59494170 73.50%,#eee4da66 73.56%,transparent 73.62%),
+  linear-gradient(180deg,transparent 11.6%,#6b5b5066 11.65%,#e9dfd559 11.78%,transparent 11.9%),
+  repeating-linear-gradient(0deg,#fff1 0,.5px,#5840360c .8px,transparent 1.8px,transparent 3px),
+  radial-gradient(ellipse at 29% 0%,#e7d8ca88,transparent 59%),
+  radial-gradient(ellipse at 91% 75%,#5f3d3230,transparent 54%),
+  linear-gradient(107deg,#9a8b81,#cdbfb5 19%,#b5a49a 54%,#c2b0a5 74%,#9f8c82);
+}
+.ed-glass::before {
+ background:
+  linear-gradient(180deg,transparent 0 36%,#574336 36.1%,#30251c 36.6%,#15100e 37.2%,#080706 37.5% 39.4%,transparent 39.6% 65.2%,#4c3a2f 65.35%,#251c17 65.9%,#080706 66.5% 68.5%,transparent 68.7% 92.4%,#443329 92.55%,#1d1814 93.4%,#080706 93.7% 96%,transparent 96.2%),
+  radial-gradient(ellipse at 50% 0%,#e37e3c36,transparent 45%),
+  linear-gradient(90deg,#0d0a08,#201710 48%,#100d0b);
+}
+.ed-glass::after {
+ background:linear-gradient(112deg,transparent 0 9%,#ffe8d507 10%,#ffe8d503 20%,transparent 30% 74%,#ffe8d509 75%,transparent 86%),
+ linear-gradient(180deg,#fbd7ad10,transparent 24% 85%,#0003);
+ box-shadow:inset 0 0 .65cqw #d9b69b25,inset 0 -.3cqw .65cqw #0008;
+}
+.ed-window.ed-webgl-ready .ed-slot::after {display:none}
+.ed-slot::before {
+ display:block;inset:auto 0 -7% 0;height:12%;border-radius:0;
+ background:linear-gradient(180deg,#66564988,#1b1512 20%,#090807 87%,#17120e);
+ box-shadow:0 .2cqw .25cqw #0007;
+}
+.ed-slot span {text-shadow:0 1px 2px #000;z-index:5}
+.ed-panel {background:
+ radial-gradient(ellipse at 67% -2%,#f8392b9c,transparent 21%),
+ repeating-linear-gradient(0deg,#fff0 0px,#fff1 .4px,#231a1509 1px,transparent 2.8px),
+ radial-gradient(ellipse at 48% 47%,#cabbb0,#b4a296 78%,#9f8c80);}
+#english-dealer .ed-vend {background:
+ radial-gradient(ellipse at 54% 0%,#fff2e1 0%,#ff7e64 1.8%,#f22a1f 4%,transparent 29%),
+ radial-gradient(ellipse at 51% 100%,#ff7660 0%,#bb291d 13%,#8d1b14 35%,transparent 65%),
+ linear-gradient(180deg,#310806,#59100d 45%,#250504);
+ box-shadow:0 0 0 .1cqw #5d1611,0 .1cqw 0 .19cqw #eec1ad,0 .2cqw .7cqw #f34c3655,0 .65cqw 1.7cqw #f0472d33,inset 0 0 0 .13cqw #a43428,inset 0 .12cqw .2cqw #fe5a44,inset 0 -.12cqw .3cqw #ff4526;}
+.ed-machine::after {background:linear-gradient(90deg,#090909 0%,#302a25 1.5%,#11100f 3.8%,transparent 4% 96%,#11100f 96.2%,#302a25 98.5%,#090909 100%);border-radius:.7cqw;filter:drop-shadow(0 .55cqw .55cqw #000c)}
+@media(max-width:760px) and (orientation:portrait){
+ .ed-glass::before {background:repeating-linear-gradient(180deg,#201710 0%,#17120e 17%,#382d23 18%,#090807 19% 20%)}
+}

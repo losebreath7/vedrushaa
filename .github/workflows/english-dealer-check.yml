@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-industrial-materials]
+    branches: [fix/dealer-render-refinement]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -36,6 +36,7 @@ jobs:
               await page.waitForFunction(()=>window.vedrushaaScenes && document.querySelectorAll('.ed-slot').length===30);
               await page.evaluate(()=>window.vedrushaaScenes.go('english-dealer',{animate:false}));
               await page.evaluate(()=>document.fonts.ready);
+              await page.waitForTimeout(1000);
               const metrics=await page.evaluate(async()=>{
                 const q=s=>document.querySelector(s), b=e=>e.getBoundingClientRect();
                 const machine=q('.ed-machine'), m=b(machine);

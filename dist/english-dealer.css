@@ -463,3 +463,7 @@
 .ed-window::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(to bottom,transparent 0 27.1%,#3b3028 27.2%,#14110e 27.65%,#0b0908 29.8%,transparent 30%,transparent 64.6%,#3b3028 64.7%,#14110e 65.15%,#0b0908 67.3%,transparent 67.5%,transparent 99%,#17120e 99.1%);display:none}
 .ed-slot::before {inset:15% 0 -12%;background:linear-gradient(90deg,transparent 95%,#6b55432a 96.5%,#1d1713 98%,transparent 99%),linear-gradient(180deg,transparent 85%,#504039 86%,#1d1714 87%,#0b0908 92%,#100d0b 100%)}
 .ed-slot span {font-weight:400;color:#d4c8bd;letter-spacing:.025em}
+
+/* Match the recessed steel holder in the non-WebGL fallback. */
+.ed-slot::after {left:16%;right:16%;bottom:-1%;height:24%;border-color:#51443a;border-width:.29cqw;box-shadow:inset 0 .06cqw .1cqw #b5a08c44,0 .08cqw .15cqw #0009}
+@media(max-width:760px) and (orientation:portrait){.ed-slot::after{border-width:.52cqw}}

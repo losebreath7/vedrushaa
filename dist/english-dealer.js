@@ -146,6 +146,13 @@ function message(text, user = false) {
  log.scrollTop = log.scrollHeight;
 }
 
+function fitChatToViewport() {
+ if (!chat.hidden && window.visualViewport) {
+   chat.style.setProperty('--ed-visible-height', window.visualViewport.height + 'px');
+ }
+}
+window.visualViewport?.addEventListener('resize', fitChatToViewport);
+
 homework.onclick = () => {
  if (!chat.hidden) return;
  homework.hidden = true;
@@ -153,13 +160,14 @@ homework.onclick = () => {
  const before = machine.getBoundingClientRect();
  workspace.classList.add('ed-review');
  chat.hidden = false;
+ fitChatToViewport();
  const after = machine.getBoundingClientRect();
  if (after.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
    machine.animate([{transformOrigin:'left center',transform:'translateX(' + (before.x-after.x) + 'px) scaleX(' + before.width/after.width + ')'}, {transformOrigin:'left center',transform:'none'}], {duration:420,easing:'ease-out'});
    chat.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:420});
  }
- chat.querySelector('h3').textContent = 'ДЗ ' + num(selected) + ' / ' + names[selected];
- if (!log.children.length) message(lessons[selected].task);
+ chat.querySelector('h3').textContent = num(selected) + ' / ' + names[selected];
+ chat.querySelector('.ed-task').textContent = lessons[selected].task;
  form.hidden = false;
  back.textContent = 'К видео';
  chat.querySelector('h3').focus({preventScroll:true});
@@ -172,6 +180,13 @@ back.onclick = () => {
  homework.hidden = false;
  homework.focus({preventScroll:true});
 };
+
+input.addEventListener('keydown', event => {
+ if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+   event.preventDefault();
+   form.requestSubmit();
+ }
+});
 
 form.onsubmit = event => {
  event.preventDefault();

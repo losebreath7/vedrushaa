@@ -412,3 +412,7 @@
    transit. The existing full-size product mesh is not scaled on delivery. */
 .ed-dispensing .ed-tray {overflow:hidden}
 .ed-dispensing .ed-vend {cursor:wait}
+
+.ed-test-status {position:absolute;bottom:1%;left:18%;right:18%;z-index:7;color:#e5cfc0;font:500 clamp(9px,.73cqw,14px)/1.2 monospace;text-align:center;pointer-events:none}
+.ed-dispensing .ed-slot.is-empty::after {animation-duration:.64s}
+@media(max-width:760px) and (orientation:portrait){.ed-test-status{left:1%;right:1%;bottom:0;font-size:9px}}

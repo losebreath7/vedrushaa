@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-sequential-release]
+    branches: [fix/dealer-glass-modal-merge]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -89,6 +89,9 @@ jobs:
                 await page.locator('.ed-machine').screenshot({path:'dealer-check/'+engine+'-pickup.png'});
                 await page.locator('.ed-pickup').click();
                 await page.locator('#ed-lesson').waitFor({state:'visible'});
+                assert.equal(await page.locator('#ed-lesson h2').textContent(),'SPEAK UP');
+                assert.equal(await page.locator('.ed-modal-access').textContent(),'FREE');
+                await page.screenshot({path:'dealer-check/'+engine+'-glass-modal.png'});
                 await page.locator('#ed-lesson .ed-close').click();
                 await page.locator('#ed-lesson').waitFor({state:'hidden'});
                 assert(await page.locator('.ed-pickup').isVisible());

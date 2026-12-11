@@ -162,8 +162,11 @@ function cancelDispense(){
 function openPickup(){
  if(!pickupReady||selected<0||dialog.open)return;
  if(testMode){leaveLesson();testMessage();return;}
- title.textContent=num(selected)+' / '+names[selected];
- dialog.querySelector('.ed-description').textContent=lessons[selected]?.description||'Материалы урока готовятся.';
+ title.textContent=names[selected];
+ dialog.querySelector('.ed-modal-number').textContent='УРОК '+num(selected)+' /';
+ dialog.querySelector('.ed-modal-access').textContent=selected===0?'FREE':'LESSON';
+ dialog.querySelector('.ed-description').textContent=selected===0?'Первый урок бесплатно. Посмотри видео\nи выполни задание с ИИ-помощником.':lessons[selected]?.description||'Материалы урока готовятся.';
+ dialog.querySelector('.ed-modal-note').textContent=selected===0?'///  Можно начать без оплаты.':'///  Урок '+num(selected);
  start.hidden=!lessons[selected];dialog.showModal();
 }
 pickup.onclick=openPickup;

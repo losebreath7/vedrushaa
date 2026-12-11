@@ -222,6 +222,7 @@ start.onclick = () => {
  vend.hidden = true;
  video.hidden = controls.hidden = false;
  video.src = 'bunny-lesson-demo.mp4';
+ status.textContent='УРОК '+num(selected);
  video.play().catch(() => {});
  homework.focus({preventScroll:true});
 };
@@ -256,6 +257,7 @@ homework.onclick = () => {
  const before = machine.getBoundingClientRect();
  workspace.classList.add('ed-review');
  chat.hidden = false;
+ status.textContent='ВЫПОЛНИ ЗАДАНИЕ';
  fitChatToViewport();
  const after = machine.getBoundingClientRect();
  if (after.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -273,6 +275,7 @@ back.onclick = () => {
  if (done > selected) return leaveLesson();
  workspace.classList.remove('ed-review');
  chat.hidden = true;
+ status.textContent='УРОК '+num(selected);
  homework.hidden = false;
  homework.focus({preventScroll:true});
 };

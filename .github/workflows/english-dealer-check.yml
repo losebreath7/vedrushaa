@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-figma-practice-chat]
+    branches: [fix/dealer-chat-header-isolation]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -102,6 +102,12 @@ jobs:
                 await page.locator('.ed-chat').waitFor({state:'visible'});
                 assert.equal(await page.locator('#ed-chat-title').textContent(),'SPEAK UP.');
                 assert.equal(await page.locator('.ed-message-assistant').count(),1);
+                const chatBounds=await page.locator('.ed-chat').evaluate(el=>{const b=el.getBoundingClientRect(),h=el.querySelector('.ed-chat-heading').getBoundingClientRect(),l=el.querySelector('.ed-log').getBoundingClientRect(),f=el.querySelector('form').getBoundingClientRect(),m=document.querySelector('.ed-machine').getBoundingClientRect(),msg=el.querySelector('.ed-message').getBoundingClientRect();return {header:h.top-b.top,headerHeight:h.height,logHeight:l.height,formHeight:f.height,formBottom:b.bottom-f.bottom,messageVisible:msg.top>=l.top&&msg.bottom<=l.bottom,alignment:Math.abs(m.top-b.top),heightDiff:Math.abs(m.height-b.height)}});
+                console.log('chat layout',chatBounds);
+                assert(chatBounds.header>=0&&chatBounds.header<35&&chatBounds.headerHeight<=40,'header must not inherit hero viewport height');
+                assert(chatBounds.logHeight>60&&chatBounds.formHeight>=46&&chatBounds.formBottom>=0&&chatBounds.formBottom<40&&chatBounds.messageVisible,'visible question and composer');
+                assert(chatBounds.alignment<2&&chatBounds.heightDiff<2,'machine and chat share top and bottom edges');
+
                 await page.locator('#ed-response').fill('I see rabbit.');
                 await page.locator('.ed-chat form button').click();
                 assert.equal(await page.locator('.ed-message-user').count(),1);

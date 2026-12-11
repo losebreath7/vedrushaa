@@ -32,9 +32,9 @@ if(grid) {
   const c=document.createElement('canvas');c.width=256;c.height=384;const p=c.getContext('2d');
   p.clearRect(0,0,256,384);p.strokeStyle=style==='redstar'?'#ead9c9':'#29231f';p.fillStyle='#27211f';p.lineWidth=13;
   if(style==='star'||style==='redstar'){
-    p.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;p.moveTo(128+Math.cos(a)*94,192+Math.sin(a)*94);p.lineTo(128-Math.cos(a)*94,192-Math.sin(a)*94)}p.stroke();
+    p.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;p.moveTo(128+Math.cos(a)*108,192+Math.sin(a)*108);p.lineTo(128-Math.cos(a)*108,192-Math.sin(a)*108)}p.stroke();
   } else if(style==='oval'){
-    p.strokeStyle='#a32b22';p.lineWidth=15;p.beginPath();p.ellipse(128,192,99,44,-.67,0,Math.PI*2);p.stroke();
+    p.strokeStyle='#a32b22';p.lineWidth=15;p.beginPath();p.ellipse(128,192,112,44,-.67,0,Math.PI*2);p.stroke();
   } else if(style==='blob'){
     p.beginPath();p.moveTo(208,3);p.bezierCurveTo(275,5,275,127,201,131);p.bezierCurveTo(115,134,97,26,208,3);p.fill();
     p.beginPath();p.moveTo(0,150);p.bezierCurveTo(84,98,125,179,93,242);p.bezierCurveTo(62,280,0,247,0,328);p.closePath();p.fill();
@@ -48,13 +48,27 @@ if(grid) {
   const t=new THREE.DataTexture(data,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);t.needsUpdate=true;return t;
  }
  const grain=microSurface();
+ // Broad softboxes are reflected by metallic objects rather than painted
+ // into their surfaces. This environment is generated entirely in code.
+ function studioEnvironment(renderer){
+  const room=new RoomEnvironment();
+  const panel=(w,h,color,intensity,x,y,z,ry=0)=>{
+   const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color,toneMapped:false,side:THREE.DoubleSide}));
+   p.material.color.multiplyScalar(intensity);p.position.set(x,y,z);p.rotation.y=ry;room.add(p);
+  };
+  panel(2.2,9,0xffeee0,3.8,-3,1,3,.48);
+  panel(.9,8,0xffe6d3,2.1,3,0,3,-.48);
+  panel(6,.65,0xffc7a1,3.0,0,4,2);
+  const pmrem=new THREE.PMREMGenerator(renderer),target=pmrem.fromScene(room,.09);
+  room.dispose();pmrem.dispose();return target;
+ }
  function makeCarton(style){
   const g=new THREE.Group(),red=style==='redstar';
-  const paper=matte(red?0x982218:0xbba18b,0,.72);
-  paper.roughnessMap=grain;paper.bumpMap=grain;paper.bumpScale=.003;
+  const paper=new THREE.MeshPhysicalMaterial({color:red?0xa82319:0xc2aa99,metalness:0,roughness:.52,clearcoat:.13,clearcoatRoughness:.65,envMapIntensity:.62});
+  paper.roughnessMap=grain;paper.bumpMap=grain;paper.bumpScale=.0008;
   const edge=matte(red?0x6f1711:0x9b8270,0,.76);
-  const fold=matte(red?0xbd3826:0xd9bfaa,0,.69);
-  g.add(mesh(roundedBox(.91,1.42,.51,.025),paper,0,-.17));
+  const fold=new THREE.MeshPhysicalMaterial({color:red?0xa82b20:0xcdb5a5,roughness:.53,clearcoat:.09,envMapIntensity:.65});
+  g.add(mesh(roundedBox(.91,1.42,.51,.044),paper,0,-.17));
   // True gable: front and rear panels slope inward along depth.
   const vertices=[-.455,.54,-.255,.455,.54,-.255,.455,.54,.255,-.455,.54,.255,-.455,.77,-.035,.455,.77,-.035,.455,.77,.035,-.455,.77,.035];
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
@@ -65,16 +79,16 @@ if(grid) {
   g.add(mesh(roundedBox(.86,.018,.012,.003),fold,0,.79,.05));
   g.add(mesh(roundedBox(.022,1.35,.012,.004),edge,.44,-.17,.263));
   if(style!=='plain'){
-   const decal=new THREE.MeshBasicMaterial({map:logoTexture(style),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:.91});
+   const decal=new THREE.MeshStandardMaterial({map:logoTexture(style),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:1,roughness:.72,metalness:0});
    g.add(mesh(new THREE.PlaneGeometry(.86,1.30),decal,0,-.17,.284));
   }
-  g.scale.x=1.09;g.rotation.y=-.15;g.rotation.x=.025;
+  g.scale.x=1.09;g.rotation.y=-.19;g.rotation.x=.012;
   return g;
  }
  function makeCan(style){
   const red=style==='redcan',g=new THREE.Group();
-  const m=new THREE.MeshPhysicalMaterial({color:red?0xd02c20:0xe1dcd7,metalness:red?.76:.87,roughness:red?.27:.34,clearcoat:.3,clearcoatRoughness:.26,envMapIntensity:1.35});
-  const points=[[0,-.9],[.35,-.9],[.45,-.86],[.48,-.77],[.48,.65],[.46,.75],[.40,.82],[.38,.88],[0,.88]].map(([x,y])=>new THREE.Vector2(x,y));
+  const m=new THREE.MeshPhysicalMaterial({color:red?0xbb2015:0xbcb5b0,metalness:red?.86:.96,roughness:red?.29:.31,clearcoat:.24,clearcoatRoughness:.31,envMapIntensity:1.12});
+  const points=[[0,-.9],[.35,-.9],[.45,-.86],[.49,-.77],[.49,.65],[.47,.75],[.42,.82],[.39,.88],[0,.88]].map(([x,y])=>new THREE.Vector2(x,y));
   g.add(mesh(new THREE.LatheGeometry(points,48),m));
   const rim=matte(red?0x9f4d40:0xd0c3ba,.94,.24);
   for(const y of [-.85,.86]){
@@ -96,12 +110,12 @@ if(grid) {
     const a=2*Math.PI*k/cols,ca=Math.cos(a),sa=Math.sin(a);
     const u=Math.sign(ca)*Math.pow(Math.abs(ca),.53),f=Math.sign(sa)*Math.pow(Math.abs(sa),.53);
     const side=smooth(.48,.98,Math.abs(u));
-    const width=.53-.055*fill+.013*Math.sin(v*Math.PI*2);
+    const width=.55-.047*fill+.009*Math.sin(v*Math.PI*2);
     // Opposed diagonal shoulder folds, localized edge creases, no global twist.
     const crease=upper*(.043*gaussian(Math.abs(u)-(.17+.62*(v-.72)/.28),.11)-.034*gaussian(Math.abs(u)-(.36+.51*(v-.72)/.28),.10));
     const lowerFold=lower*(.018*gaussian(Math.abs(u)-.65,.16)-.012*gaussian(Math.abs(u)-.82,.12));
-    const edgeFold=side*fill*(.014*Math.sin(v*18+u*2)+.007*Math.sin(v*33-u*5));
-    const z=f*(.025+fill*(.215+.027*(1-u*u))+crease+lowerFold+edgeFold);
+    const edgeFold=side*fill*(.012*Math.sin(v*18+u*2)+.005*Math.sin(v*33-u*5));
+    const z=f*(.025+fill*(.195+.055*(1-u*u))+crease+lowerFold+edgeFold);
     p.push(u*width,y,z);
    }
   }
@@ -110,7 +124,7 @@ if(grid) {
   // Weld the duplicated angular seam normals without changing the silhouette.
   const normals=geo.attributes.normal;
   for(let j=0;j<=rows;j++){const a=j*(cols+1),b=a+cols;const n=new THREE.Vector3().fromBufferAttribute(normals,a).add(new THREE.Vector3().fromBufferAttribute(normals,b)).normalize();normals.setXYZ(a,n.x,n.y,n.z);normals.setXYZ(b,n.x,n.y,n.z)}
-  const material=new THREE.MeshPhysicalMaterial({color:0xc9c2bd,metalness:.79,roughness:.43,clearcoat:.19,clearcoatRoughness:.35,envMapIntensity:1.13,side:THREE.DoubleSide});
+  const material=new THREE.MeshPhysicalMaterial({color:0xb7b0aa,metalness:.88,roughness:.36,clearcoat:.12,clearcoatRoughness:.39,envMapIntensity:.99,side:THREE.DoubleSide});
   g.add(mesh(geo,material));
   const seam=new THREE.MeshPhysicalMaterial({color:0xc6beb6,metalness:.76,roughness:.47,clearcoat:.1});
   for(const y of [-.872,.872]){
@@ -124,7 +138,7 @@ if(grid) {
  function makeSpiral(){
   const points=[];for(let i=0;i<=120;i++){const t=i/120,a=Math.PI*2*3.25*t;points.push(new THREE.Vector3(.40*Math.cos(a), .37*Math.sin(a),.40-.78*t))}
   const g=new THREE.Group();g.position.y=-.77;
-  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.042,10,false),matte(0x93837a,.83,.33)));
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.048,12,false),matte(0x8e8075,.91,.35)));
   return g;
  }
  const spirals=styles.map(makeSpiral);
@@ -239,7 +253,7 @@ if(grid) {
    if(!products[i])continue;
    const box=local(slots[i].getBoundingClientRect());if(box.w<1||box.h<1)continue;
    const occupied=!slots[i].classList.contains('is-empty')&&flight?.i!==i;
-   key.intensity=2.3-Math.floor(i/10)*.34;
+   key.intensity=2.15-Math.floor(i/10)*.28;
    spirals[i].rotation.z=active&&flight.i===i?Math.PI*2*clamp(elapsed/(flight.push*1.15)):0;
    scene.add(spirals[i],shadow);
    if(occupied)scene.add(products[i]);
@@ -291,9 +305,8 @@ if(grid) {
   renderer.domElement.className='ed-product-render';renderer.domElement.setAttribute('aria-hidden','true');
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
   renderer.autoClear=false;
-  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
-  environment=pmrem.fromScene(room,.05);scene.environment=environment.texture;room.dispose();pmrem.dispose();
-  key=new THREE.DirectionalLight(0xffdfc1,2.3);key.position.set(-3,5,3);scene.add(key);
+  environment=studioEnvironment(renderer);scene.environment=environment.texture;
+  key=new THREE.DirectionalLight(0xffdfc1,2.3);key.position.set(-3,6,2);scene.add(key);
   const fill=new THREE.DirectionalLight(0xffeee1,.48);fill.position.set(3,1,2);scene.add(fill);
   scene.add(new THREE.AmbientLight(0xffe6d0,.15));
   for(const style of styles){const p=style==='silver'||style==='redcan'?makeCan(style):style==='foil'?makeFoil():makeCarton(style);products.push(p)}

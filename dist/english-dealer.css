@@ -427,3 +427,29 @@
  .ed-vend,.ed-controls {top:74%;height:13%}
  .ed-tray,#english-dealer .ed-pickup {left:5%;top:89%;width:90%;height:7%}
 }
+
+/* Final material pass: satin steel, local reflections, deep shelf fronts.
+   Geometry and full-width receiving bay remain unchanged. */
+.ed-machine::before {
+ background:
+ linear-gradient(90deg,transparent 73.47%,#58463d87 73.50%,#f0e2d58c 73.58%,transparent 73.65%),
+ linear-gradient(180deg,transparent 11.57%,#6b5b506e 11.64%,#f2e6da66 11.76%,transparent 11.9%),
+ radial-gradient(ellipse at 9% 9%,#f5e7db77,transparent 45%),
+ radial-gradient(ellipse at 93% 15%,#f4dac32a,transparent 48%),
+ radial-gradient(ellipse at 46% 92%,#6d51452e,transparent 56%),
+ linear-gradient(109deg,#b7a99f,#c2b3aa 27%,#b4a39a 67%,#b9aaa0);
+ box-shadow:inset 0 .11cqw .15cqw #fff9,inset .25cqw 0 .5cqw #f2e6d988,inset -.22cqw -.15cqw .7cqw #695b5480,0 .65cqw 1cqw #0009;
+}
+.ed-metal-grain {position:absolute;inset:3.1% 4.45% 6.05%;border-radius:2.55cqw;pointer-events:none;z-index:-1;opacity:.10;mix-blend-mode:soft-light;width:91.1%;height:90.85%}
+.ed-glass::before {
+ background:
+ linear-gradient(180deg,transparent 0 36%,#574336 36.1%,#332820 36.5%,#14100e 37.2%,#090807 38% 39.4%,transparent 39.6% 65.2%,#4c3a2f 65.35%,#251c17 65.9%,#080706 66.5% 68.5%,transparent 68.7% 92.4%,#443329 92.55%,#1d1814 93.4%,#080706 93.7% 96%,transparent 96.2%),
+ radial-gradient(ellipse at 50% 0%,#bd613230,transparent 44%),
+ linear-gradient(90deg,#0d0a08,#1c1510 48%,#100d0b);
+}
+.ed-glass::after {background:linear-gradient(112deg,transparent 0 7%,#ffe8d50d 9%,#ffe8d504 19%,transparent 29% 78%,#ffe8d50b 80%,transparent 91%),linear-gradient(180deg,#fbd7ad12,transparent 23% 86%,#0004);box-shadow:inset 0 0 .7cqw #d9b69b26,inset 0 -.3cqw .65cqw #0008}
+.ed-slot::before {background:linear-gradient(90deg,transparent 96%,#75635255 97%,#231a15 98%,transparent 99%),linear-gradient(180deg,transparent 88%,#77635488 89%,#2c221b 90%,#110e0c 94%,#080706 98%);box-shadow:none}
+.ed-panel {background:radial-gradient(ellipse at 75% -1%,#ff4a38c0,transparent 18%),radial-gradient(ellipse at 42% 100%,#f8e4d44d,transparent 36%),radial-gradient(ellipse at 48% 47%,#c6b7ad,#b9a89d 78%,#a58e82);box-shadow:0 0 0 .105cqw #4b3b32,0 .12cqw 0 .21cqw #f4e3d6,inset 0 0 0 .16cqw #7c6a5e,inset 0 .17cqw .58cqw #46342a,inset 0 -.19cqw .32cqw #fff0e2e8,inset 0 -.5cqw 1cqw #fff3e344}
+#english-dealer .ed-vend {background:radial-gradient(ellipse at 48% -4%,#fff2e1 0%,#ff7e64 2%,#f22a1f 6%,transparent 32%),radial-gradient(ellipse at 51% 105%,#ff8064 0%,#bb291d 12%,#8d1b14 35%,transparent 65%),linear-gradient(180deg,#330706,#59100d 47%,#260504);box-shadow:0 0 0 .1cqw #5d1611,0 .1cqw 0 .19cqw #eec1ad,0 .16cqw .6cqw #f34c3677,0 .65cqw 1.7cqw #f0472d55,inset 0 0 0 .13cqw #a43428,inset 0 .12cqw .2cqw #fe5a44,inset 0 -.12cqw .3cqw #ff4526}
+.ed-tray {background:radial-gradient(ellipse at 50% 100%,#ff8b6b 0%,#f22f20 2%,#a32216 9%,#5b1d13 22%,transparent 57%),radial-gradient(ellipse at 50% 0%,#fb4b39 0%,#7d2017 5%,transparent 37%),linear-gradient(180deg,#241a17,#100d0c 40%,#1a1310 87%,#5a332b)}
+@media(max-width:760px) and (orientation:portrait){.ed-metal-grain{inset:0 0 3%;width:100%;height:97%;border-radius:4cqw}.ed-glass::before{background:repeating-linear-gradient(180deg,#201710 0%,#17120e 17%,#382d23 18%,#090807 19% 20%)}}

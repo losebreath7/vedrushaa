@@ -98,6 +98,7 @@ const controls = root.querySelector('.ed-controls');
 const homework = root.querySelector('.ed-homework');
 const chat = root.querySelector('.ed-chat');
 const log = chat.querySelector('.ed-log');
+const messages=chat.querySelector('.ed-messages');
 const form = chat.querySelector('form');
 const input = form.querySelector('textarea');
 const back = chat.querySelector('.ed-back');
@@ -204,7 +205,7 @@ function leaveLesson() {
  workspace.classList.remove('ed-review');
  video.hidden = controls.hidden = chat.hidden = true;
  vend.hidden = false;
- log.replaceChildren();
+ messages.replaceChildren();
  input.value = '';
  tray.replaceChildren();
  render();
@@ -232,19 +233,21 @@ window.addEventListener('vedrushaa:scene-change', event => {
 });
 
 function message(text, user = false) {
- const bubble = document.createElement('p');
- if (user) bubble.className = 'ed-reply';
- bubble.textContent = text;
- log.append(bubble);
- log.scrollTop = log.scrollHeight;
+ const entry=document.createElement('div');entry.className=user?'ed-message ed-message-user':'ed-message ed-message-assistant';
+ if(!user){const author=document.createElement('span');author.className='ed-message-author';author.textContent='ассистент';entry.append(author);}
+ const bubble=document.createElement('p');if(user)bubble.className='ed-reply';bubble.textContent=text;entry.append(bubble);messages.append(entry);
+ log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight;});
 }
 
 function fitChatToViewport() {
  if (!chat.hidden && window.visualViewport) {
-   chat.style.setProperty('--ed-visible-height', window.visualViewport.height + 'px');
+   root.style.setProperty('--ed-visible-height', window.visualViewport.height + 'px');
  }
 }
 window.visualViewport?.addEventListener('resize', fitChatToViewport);
+log.addEventListener('wheel',e=>e.stopPropagation());
+log.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
+input.addEventListener('input',()=>{input.style.height='26px';input.style.height=Math.min(96,Math.max(26,input.scrollHeight))+'px';});
 
 homework.onclick = () => {
  if (!chat.hidden) return;
@@ -259,10 +262,10 @@ homework.onclick = () => {
    machine.animate([{transformOrigin:'left center',transform:'translateX(' + (before.x-after.x) + 'px) scaleX(' + before.width/after.width + ')'}, {transformOrigin:'left center',transform:'none'}], {duration:420,easing:'ease-out'});
    chat.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:420});
  }
- chat.querySelector('h3').textContent = num(selected) + ' / ' + names[selected];
- chat.querySelector('.ed-task').textContent = lessons[selected].task;
- form.hidden = false;
- back.textContent = 'К видео';
+ chat.querySelector('h3').textContent=names[selected]+'.';
+ chat.querySelector('.ed-chat-index').textContent=num(selected)+' / PRACTICE';
+ if(!messages.children.length)message(selected===0?'Кого ты видишь на поляне?\nНачни ответ с I see и назови животное.':lessons[selected].task);
+ form.hidden=false;back.hidden=false;back.textContent='К видео';back.classList.add('ed-back-practice');
  chat.querySelector('h3').focus({preventScroll:true});
 };
 
@@ -285,12 +288,12 @@ form.onsubmit = event => {
  event.preventDefault();
  const raw = input.value.trim();
  if (!raw || selected !== done) return;
- input.value = '';
+ input.value = '';input.style.height='26px';
  message(raw, true);
  const normalized = raw.toLowerCase().replace(/’/g,"'").replace(/[.!?,]/g,' ').replace(/\s+/g,' ').trim();
  const lesson = lessons[selected];
  if (!lesson.accepts.test(normalized)) {
-   message(lesson.hint);
+   message(selected===0&&/^i (?:can )?see (?:rabbit|bunny)$/.test(normalized)?'Почти! Перед rabbit нужен артикль a.\nПопробуй ещё раз: I see a …':lesson.hint);
    input.focus();
    return;
  }
@@ -300,7 +303,7 @@ form.onsubmit = event => {
  status.textContent = 'ДОСТУПЕН ' + num(done);
  form.hidden = true;
  homework.disabled = true;
- back.textContent = 'К витрине';
+ back.textContent = 'К витрине';back.hidden=false;back.classList.remove('ed-back-practice');
  back.focus({preventScroll:true});
 };
 render();

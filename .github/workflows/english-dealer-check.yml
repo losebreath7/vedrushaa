@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-glass-modal-merge]
+    branches: [fix/dealer-figma-practice-chat]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -97,7 +97,18 @@ jobs:
                 assert(await page.locator('.ed-pickup').isVisible());
                 await page.locator('.ed-pickup').click();
                 await page.locator('#ed-lesson').waitFor({state:'visible'});
-                await page.locator('#ed-lesson .ed-close').click();
+                await page.locator('#ed-lesson .ed-start').click();
+                await page.locator('.ed-homework').click();
+                await page.locator('.ed-chat').waitFor({state:'visible'});
+                assert.equal(await page.locator('#ed-chat-title').textContent(),'SPEAK UP.');
+                assert.equal(await page.locator('.ed-message-assistant').count(),1);
+                await page.locator('#ed-response').fill('I see rabbit.');
+                await page.locator('.ed-chat form button').click();
+                assert.equal(await page.locator('.ed-message-user').count(),1);
+                assert.equal(await page.locator('.ed-message-assistant').count(),2);
+                await page.locator('.ed-chat').screenshot({path:'dealer-check/'+engine+'-practice-chat.png'});
+                const layout=await page.locator('.ed-chat').evaluate(el=>{const b=el.getBoundingClientRect(),f=el.querySelector('form').getBoundingClientRect();return f.bottom<=b.bottom&&f.top>=b.top&&b.height<=innerHeight});
+                assert(layout,'composer remains inside viewport');
               }
               if(width===1648||width===390){
                 await page.goto('http://127.0.0.1:8765/?dealer-test=1#english-dealer',{waitUntil:'domcontentloaded'});

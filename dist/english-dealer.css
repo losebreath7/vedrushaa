@@ -757,3 +757,41 @@
  #ed-access .ed-access-notice{position:static;font-size:12px;margin:12px 0 0}
  #english-dealer .ed-sign>.ed-account-email{left:16%;top:8%;font-size:2cqw;max-width:60%}
 }
+
+/* Lesson glass — Figma 369:263, centered content on the 948×600 grid. */
+@media(min-width:761px), (orientation:landscape){
+ #ed-lesson .ed-modal-head{gap:calc(20 * var(--ed-u))}
+ #ed-lesson .ed-modal-divider{margin-left:calc(13 * var(--ed-u))}
+ #ed-lesson h2{left:calc(40 * var(--ed-u));right:calc(40 * var(--ed-u));top:calc(120.5 * var(--ed-u));text-align:center;font-size:calc(80 * var(--ed-u));letter-spacing:calc(-4 * var(--ed-u))}
+ #ed-lesson .ed-description{left:calc(48 * var(--ed-u));right:calc(48 * var(--ed-u));top:calc(242.5 * var(--ed-u));text-align:center}
+ #ed-lesson .ed-start{left:50%;translate:-50% 0;font-size:calc(42 * var(--ed-u))}
+ #ed-lesson .ed-modal-note{left:0;right:0;text-align:center;white-space:pre-wrap}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #ed-lesson h2,#ed-lesson .ed-description,#ed-lesson .ed-modal-note{text-align:center}
+ #ed-lesson .ed-start{display:block;margin-inline:auto}
+}
+/* Practice — compact bubbles, independent transcript and fixed composer. */
+#english-dealer .ed-chat{padding:clamp(16px,1.45vw,24px);gap:0;border-color:#81746b80;border-radius:26px;background:linear-gradient(145deg,#322e2b 0%,#24211f 85%);}
+#english-dealer .ed-chat-heading{height:42px;min-height:42px;max-height:42px;flex:0 0 42px;padding:0 0 12px;border-bottom:1px solid #ffffff19}
+#english-dealer .ed-chat h3{font-size:clamp(17px,1.32vw,22px);letter-spacing:-.025em}
+#english-dealer .ed-chat-index{font-size:clamp(10px,.8vw,13px);letter-spacing:.015em}
+#english-dealer .ed-log{padding:14px 5px 16px 0;scrollbar-width:thin;scrollbar-color:#746b6255 transparent}
+#english-dealer .ed-log::-webkit-scrollbar{width:4px}
+#english-dealer .ed-log::-webkit-scrollbar-track{background:transparent}
+#english-dealer .ed-log::-webkit-scrollbar-thumb{background:#746b6280;border-radius:8px}
+#english-dealer .ed-messages{gap:16px;justify-content:flex-end}
+#english-dealer .ed-message{width:88%;gap:7px}
+#english-dealer .ed-message-author{padding-left:14px;font-size:11px;color:#b9aea6}
+#english-dealer .ed-log p{padding:13px 15px;border-radius:17px 17px 17px 5px;background:#3b3531;font-size:clamp(15px,1.08vw,18px);line-height:1.42;letter-spacing:-.01em}
+#english-dealer .ed-message-user{width:auto;max-width:79%;min-width:0;margin-bottom:0}
+#english-dealer .ed-log .ed-reply{min-height:0;padding:12px 15px;border-radius:17px 17px 5px 17px;background:#ded5cb;font-weight:400;color:#211e1c}
+#english-dealer .ed-chat form{box-sizing:border-box;min-height:54px;margin-top:8px;padding:5px 6px 5px 15px;gap:8px;border-color:#9c8f8370;border-radius:28px;background:#191715}
+#english-dealer .ed-chat textarea{font-size:16px;line-height:22px}
+#english-dealer .ed-chat form button{width:42px;height:42px;background:#d01616;display:grid;place-items:center}
+#english-dealer .ed-chat form button svg{display:block;width:21px;height:21px;flex:none}
+@media(max-width:760px) and (orientation:portrait){
+ #english-dealer .ed-chat{padding:16px;border-radius:24px}
+ #english-dealer .ed-log{padding-top:38px}
+ #english-dealer .ed-chat .ed-back-practice{top:65px;right:16px}
+}

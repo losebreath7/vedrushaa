@@ -400,3 +400,10 @@
 .ed-dispensing .ed-slot.is-empty::after {animation:ed-motor .44s ease-out}
 @keyframes ed-motor {0%{transform:scaleX(1)}50%{transform:scaleX(.58)}100%{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.ed-dispensing .ed-slot.is-empty::after{animation:none}}
+
+/* Click target is a real keyboard-accessible button over the receiving bay.
+   The 3D canvas remains pointer-transparent. */
+#english-dealer .ed-pickup {position:absolute;left:20.9951%;top:79.9569%;width:46.2379%;height:11.9612%;z-index:6;border:0;border-radius:1.15cqw;background:transparent;box-shadow:none;padding:0;cursor:pointer}
+#english-dealer .ed-pickup:focus-visible {outline:2px solid #fff3da;outline-offset:3px}
+.ed-pickup-ready .ed-tray {box-shadow:0 0 0 .105cqw #211a16,0 .13cqw 0 .18cqw #eadbd0,inset 0 0 0 .18cqw #806e5f,inset 0 .4cqw .6cqw #000,inset 0 -.24cqw .45cqw #b56b4f,0 0 .55cqw #b8272355}
+@media(max-width:760px) and (orientation:portrait){#english-dealer .ed-pickup{left:57%;top:89%;width:38%;height:7%}}

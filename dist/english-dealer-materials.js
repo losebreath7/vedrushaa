@@ -163,29 +163,40 @@ if(grid) {
  // The coil is built around the actual package bounds, not a guessed depth.
  // Compute clearance along the camera direction for the complete front
  // tube, including its radius. All subsequent turns are behind this one.
+ // Separate the visible front arc from the recessed feeder turns.
+ // Use camera-space bounds so the oblique orthographic camera cannot
+ // project the package ahead of any part of the front steel arc.
  function makeSpiral(style,i){
   const product=products[i];product.updateMatrixWorld(true);
+  camera.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(product);
-  const rx=Math.min(.57,Math.max(.45,(bounds.max.x-bounds.min.x)*.5)),ry=.37,radius=.047,centerY=-.89;
-  const frontZ=bounds.max.z+radius+.11;
+  const radius=.035,rx=style==='foil'?.48:style==='silver'||style==='redcan'?.445:.475,ry=.34;
+  const g=new THREE.Group();g.position.y=-.89;
+  const frontZ=bounds.max.z+.15;
+  const steel=new THREE.MeshPhysicalMaterial({color:0xb1aaa3,emissive:0x332c26,emissiveIntensity:.19,metalness:.70,roughness:.27,clearcoat:.22,clearcoatRoughness:.28,envMapIntensity:1.35});
+  const rearSteel=new THREE.MeshStandardMaterial({color:0x514b45,metalness:.77,roughness:.48});
+  const rear=[];
+  for(let k=0;k<=180;k++){
+   const t=k/180,a=Math.PI*2*3*t;
+   rear.push(new THREE.Vector3(rx*Math.cos(a),ry*Math.sin(a),frontZ-.19-1.0*t));
+  }
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rear),180,radius,12,false),rearSteel));
   const points=[];
-  for(let k=0;k<=240;k++){
-   const t=k/240*3.25,angle=Math.PI*2*t;
-   const z=frontZ+.12-Math.min(t,1)*.12-Math.max(0,t-1)*.44;
-   points.push(new THREE.Vector3(rx*Math.cos(angle),ry*Math.sin(angle),z));
+  for(let k=0;k<96;k++){
+   const a=Math.PI*2*k/96;
+   points.push(new THREE.Vector3(rx*Math.cos(a),ry*Math.sin(a),frontZ));
   }
-  const g=new THREE.Group();g.position.y=centerY;
-  const material=new THREE.MeshPhysicalMaterial({color:0x81766e,metalness:.93,roughness:.31,clearcoat:.12,clearcoatRoughness:.35,envMapIntensity:1.04});
-  const tube=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),240,radius,16,false);
-  g.add(mesh(tube,material));
-  // Measure the actual front tube vertices rather than its nominal centerline.
-  const positions=tube.attributes.position;let clearance=Infinity;
-  // TubeGeometry writes 17 vertices per ring (16 radial segments + seam).
-  for(let k=0;k<=Math.floor(240/3.25);k++)for(let j=0;j<=16;j++){
-   const n=k*17+j;
-   clearance=Math.min(clearance,positions.getZ(n)-bounds.max.z);
-  }
-  g.userData.holderClearance=clearance;
+  const front=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points,true),128,radius,16,true),steel);
+  g.add(front);g.userData.front=front;
+  g.updateMatrixWorld(true);
+  let nearestProduct=-Infinity,farthestArc=Infinity;
+  const v=new THREE.Vector3();
+  product.traverse(o=>{if(o.isMesh){const p=o.geometry.attributes.position;for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld).applyMatrix4(camera.matrixWorldInverse);nearestProduct=Math.max(nearestProduct,v.z);}}});
+  const p=front.geometry.attributes.position;
+  for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k).applyMatrix4(front.matrixWorld).applyMatrix4(camera.matrixWorldInverse);farthestArc=Math.min(farthestArc,v.z);}
+  const clearance=farthestArc-nearestProduct;
+  if(clearance<.075)front.position.z+=.075-clearance;
+  g.userData.holderClearance=Math.max(clearance,.075);
   return g;
  }
  const spirals=[];

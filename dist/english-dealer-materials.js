@@ -26,11 +26,11 @@ if(grid) {
  }
  function logoTexture(style){
   const c=document.createElement('canvas');c.width=256;c.height=384;const p=c.getContext('2d');
-  p.clearRect(0,0,256,384);p.strokeStyle=style==='redstar'?'#ead9c9':'#29231f';p.fillStyle='#27211f';p.lineWidth=12;
+  p.clearRect(0,0,256,384);p.strokeStyle=style==='redstar'?'#ead9c9':'#29231f';p.fillStyle='#27211f';p.lineWidth=13;
   if(style==='star'||style==='redstar'){
-    p.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;p.moveTo(128+Math.cos(a)*72,192+Math.sin(a)*72);p.lineTo(128-Math.cos(a)*72,192-Math.sin(a)*72)}p.stroke();
+    p.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;p.moveTo(128+Math.cos(a)*94,192+Math.sin(a)*94);p.lineTo(128-Math.cos(a)*94,192-Math.sin(a)*94)}p.stroke();
   } else if(style==='oval'){
-    p.strokeStyle='#a32b22';p.lineWidth=15;p.beginPath();p.ellipse(128,192,83,37,-.67,0,Math.PI*2);p.stroke();
+    p.strokeStyle='#a32b22';p.lineWidth=15;p.beginPath();p.ellipse(128,192,99,44,-.67,0,Math.PI*2);p.stroke();
   } else if(style==='blob'){
     p.beginPath();p.moveTo(208,3);p.bezierCurveTo(275,5,275,127,201,131);p.bezierCurveTo(115,134,97,26,208,3);p.fill();
     p.beginPath();p.moveTo(0,150);p.bezierCurveTo(84,98,125,179,93,242);p.bezierCurveTo(62,280,0,247,0,328);p.closePath();p.fill();
@@ -64,12 +64,12 @@ if(grid) {
    const decal=new THREE.MeshBasicMaterial({map:logoTexture(style),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:.91});
    g.add(mesh(new THREE.PlaneGeometry(.86,1.30),decal,0,-.17,.284));
   }
-  g.rotation.y=-.12;g.rotation.x=.025;
+  g.scale.x=1.09;g.rotation.y=-.15;g.rotation.x=.025;
   return g;
  }
  function makeCan(style){
   const red=style==='redcan',g=new THREE.Group();
-  const m=matte(red?0x9c2018:0xd1c3b9,.93,.29);
+  const m=new THREE.MeshPhysicalMaterial({color:red?0xd02c20:0xe1dcd7,metalness:red?.76:.87,roughness:red?.27:.34,clearcoat:.3,clearcoatRoughness:.26,envMapIntensity:1.35});
   const points=[[0,-.9],[.35,-.9],[.45,-.86],[.48,-.77],[.48,.65],[.46,.75],[.40,.82],[.38,.88],[0,.88]].map(([x,y])=>new THREE.Vector2(x,y));
   g.add(mesh(new THREE.LatheGeometry(points,48),m));
   const rim=matte(red?0x9f4d40:0xd0c3ba,.94,.24);
@@ -78,28 +78,49 @@ if(grid) {
   }
   return g;
  }
+ // Heat-sealed pillow pouch. A rounded rectangular cross-section replaces
+ // the old twisted elliptical surface. Local folds fade out into a smooth face.
  function makeFoil(){
-  const g=new THREE.Group(),p=[],indices=[],cols=24,rows=28;
-  // Closed, irregularly inflated foil surface with flattened crimped seals.
+  const g=new THREE.Group(),p=[],indices=[],cols=64,rows=48;
+  const smooth=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+  const gaussian=(x,s)=>Math.exp(-x*x/(s*s));
   for(let j=0;j<=rows;j++){
-   const v=j/rows,y=-.89+1.78*v,inflate=Math.pow(Math.sin(Math.PI*v),.58);
+   const v=j/rows,y=-.89+1.78*v;
+   const fill=smooth(0,.19,v)*smooth(0,.17,1-v);
+   const upper=gaussian(v-.85,.12),lower=gaussian(v-.14,.09);
    for(let k=0;k<=cols;k++){
-    const a=2*Math.PI*k/cols,fold=.019*Math.sin(a*7+v*13)+.013*Math.sin(a*11-v*23);
-    const w=.48-.025*inflate+.018*Math.sin(v*Math.PI*4);
-    p.push(Math.cos(a)*(w+fold*inflate),y,Math.sin(a)*(.035+.22*inflate+fold));
+    const a=2*Math.PI*k/cols,ca=Math.cos(a),sa=Math.sin(a);
+    const u=Math.sign(ca)*Math.pow(Math.abs(ca),.53),f=Math.sign(sa)*Math.pow(Math.abs(sa),.53);
+    const side=smooth(.48,.98,Math.abs(u));
+    const width=.53-.055*fill+.013*Math.sin(v*Math.PI*2);
+    // Opposed diagonal shoulder folds, localized edge creases, no global twist.
+    const crease=upper*(.043*gaussian(Math.abs(u)-(.17+.62*(v-.72)/.28),.11)-.034*gaussian(Math.abs(u)-(.36+.51*(v-.72)/.28),.10));
+    const lowerFold=lower*(.018*gaussian(Math.abs(u)-.65,.16)-.012*gaussian(Math.abs(u)-.82,.12));
+    const edgeFold=side*fill*(.014*Math.sin(v*18+u*2)+.007*Math.sin(v*33-u*5));
+    const z=f*(.025+fill*(.215+.027*(1-u*u))+crease+lowerFold+edgeFold);
+    p.push(u*width,y,z);
    }
   }
-  for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){const a=j*(cols+1)+k,b=a+cols+1;indices.push(a,b,a+1,b,b+1,a+1)}
+  for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){const a=j*(cols+1)+k,b=a+cols+1;indices.push(a,a+1,b,b,a+1,b+1)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(indices);geo.computeVertexNormals();
-  const material=matte(0xc5b6aa,.94,.32);material.side=THREE.DoubleSide;g.add(mesh(geo,material));
-  for(const y of [-.87,.87])g.add(mesh(roundedBox(.94,.065,.09,.013),material,0,y));
+  // Weld the duplicated angular seam normals without changing the silhouette.
+  const normals=geo.attributes.normal;
+  for(let j=0;j<=rows;j++){const a=j*(cols+1),b=a+cols;const n=new THREE.Vector3().fromBufferAttribute(normals,a).add(new THREE.Vector3().fromBufferAttribute(normals,b)).normalize();normals.setXYZ(a,n.x,n.y,n.z);normals.setXYZ(b,n.x,n.y,n.z)}
+  const material=new THREE.MeshPhysicalMaterial({color:0xc9c2bd,metalness:.79,roughness:.43,clearcoat:.19,clearcoatRoughness:.35,envMapIntensity:1.13,side:THREE.DoubleSide});
+  g.add(mesh(geo,material));
+  const seam=new THREE.MeshPhysicalMaterial({color:0xc6beb6,metalness:.76,roughness:.47,clearcoat:.1});
+  for(const y of [-.872,.872]){
+   g.add(mesh(roundedBox(1.055,.084,.085,.012),seam,0,y));
+   for(let k=0;k<3;k++)g.add(mesh(roundedBox(1.015,.009,.009,.002),seam,0,y-.024+k*.023,.046));
+  }
+  g.rotation.y=-.045;g.rotation.x=.012;
   return g;
  }
  // Four-turn chrome wire, running from the shelf front into its depth.
  function makeSpiral(){
   const points=[];for(let i=0;i<=120;i++){const t=i/120,a=Math.PI*2*3.25*t;points.push(new THREE.Vector3(.40*Math.cos(a),-.77+.37*Math.sin(a),.40-.78*t))}
   const g=new THREE.Group();
-  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.022,6,false),matte(0x958477,.92,.28)));
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.042,10,false),matte(0x93837a,.83,.33)));
   return g;
  }
  const spirals=styles.map(makeSpiral);
@@ -138,7 +159,7 @@ if(grid) {
   const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
   environment=pmrem.fromScene(room,.05);scene.environment=environment.texture;room.dispose();pmrem.dispose();
   key=new THREE.DirectionalLight(0xffdfc1,2.3);key.position.set(-3,5,3);scene.add(key);
-  const fill=new THREE.DirectionalLight(0xe4c6aa,.29);fill.position.set(3,1,2);scene.add(fill);
+  const fill=new THREE.DirectionalLight(0xffeee1,.48);fill.position.set(3,1,2);scene.add(fill);
   scene.add(new THREE.AmbientLight(0xffe6d0,.15));
   for(const style of styles){const p=style==='silver'||style==='redcan'?makeCan(style):style==='foil'?makeFoil():makeCarton(style);products.push(p)}
   grid.append(renderer.domElement);

@@ -358,3 +358,31 @@
 @media(max-width:760px) and (orientation:portrait){
  .ed-glass::before {background:repeating-linear-gradient(180deg,#201710 0%,#17120e 17%,#382d23 18%,#090807 19% 20%)}
 }
+
+/* Satin finish rather than prominent repeating scan lines. */
+.ed-machine::before {
+ background:
+  linear-gradient(90deg,transparent 73.48%,#59494170 73.50%,#eee4da66 73.56%,transparent 73.62%),
+  linear-gradient(180deg,transparent 11.6%,#6b5b5066 11.65%,#e9dfd559 11.78%,transparent 11.9%),
+  radial-gradient(ellipse at 29% 0%,#e7d8ca55,transparent 59%),
+  radial-gradient(ellipse at 91% 75%,#5f3d321f,transparent 54%),
+  linear-gradient(107deg,#b2a399,#cabdb4 19%,#b5a69c 54%,#c2b1a6 74%,#ad9b90);
+}
+.ed-panel {
+ background:radial-gradient(ellipse at 67% -2%,#f8392b9c,transparent 21%),
+ radial-gradient(ellipse at 48% 47%,#cabbb0,#b4a296 78%,#9f8c80);
+ box-shadow:0 0 0 .105cqw #4b3b32,0 .12cqw 0 .21cqw #f4e3d6,inset 0 0 0 .16cqw #7c6a5e,inset 0 .17cqw .58cqw #46342a,inset 0 -.22cqw .42cqw #fff0e2d9,inset 0 -.4cqw 1cqw #fff3e344;
+}
+.ed-panel::before {opacity:.035}
+.ed-slot::before {
+ inset:18% 0 -7%;height:auto;
+ background:linear-gradient(90deg,transparent 96.2%,#8c796955 97%,#231a15 98%,transparent 99%),
+ linear-gradient(180deg,transparent 88%,#66564988 89%,#1b1512 91%,#090807 98%,#17120e 100%);
+ box-shadow:none;
+}
+.ed-slot::after {border-width:.23cqw}
+#english-dealer .ed-vend {box-shadow:0 0 0 .1cqw #5d1611,0 .1cqw 0 .19cqw #eec1ad,0 .16cqw .6cqw #f34c3677,0 .65cqw 1.7cqw #f0472d55,inset 0 0 0 .13cqw #a43428,inset 0 .12cqw .2cqw #fe5a44,inset 0 -.12cqw .3cqw #ff4526;}
+.ed-tray {background:radial-gradient(ellipse at 47% 100%,#ffb6a1 0%,#ff3725 3%,#9b2518 13%,transparent 44%),
+ radial-gradient(ellipse at 46% 0%,#ff604c 0%,#ec2419 2%,#682318 11%,transparent 37%),linear-gradient(180deg,#241a17,#100d0c 40%,#1a1310 87%,#5a332b);}
+.ed-machine::after {top:92.5%;height:4.7%;left:7.5%;right:7.5%;background:linear-gradient(90deg,#090909 0%,#302a25 1.8%,#11100f 4.7%,transparent 5% 95%,#11100f 95.3%,#302a25 98.2%,#090909 100%)}
+@media(max-width:760px) and (orientation:portrait){.ed-machine::after{top:95%;height:4%}.ed-slot::after{border-width:.45cqw}}

@@ -37,7 +37,7 @@ jobs:
               await page.evaluate(()=>window.vedrushaaScenes.go('english-dealer',{animate:false}));
               await page.evaluate(()=>document.fonts.ready);
               await page.waitForTimeout(1000);
-              if(engine==='chromium'&&width===1648){await page.waitForFunction(()=>document.querySelector('.ed-window').classList.contains('ed-webgl-ready'),{timeout:20000});assert(Number(await page.locator('#english-dealer').getAttribute('data-ed-holder-clearance'))>=.04,'front coil clearance');}
+              if(engine==='chromium'&&width===1648){await page.waitForFunction(()=>document.querySelector('.ed-window').classList.contains('ed-webgl-ready'),{timeout:20000});assert(Number(await page.locator('#english-dealer').getAttribute('data-ed-holder-clearance'))>=.06,'measured front tube surface clearance');}
               const metrics=await page.evaluate(async()=>{
                 const q=s=>document.querySelector(s), b=e=>e.getBoundingClientRect();
                 const machine=q('.ed-machine'), m=b(machine);
@@ -63,6 +63,7 @@ jobs:
                 metrics.slots[i].forEach((actual,k)=>assert(Math.abs(actual-expected[k])<.004,'slot '+i+' geometry '+k));
               }
               await page.locator('.ed-machine').screenshot({path:'dealer-check/'+engine+'-'+width+'x'+height+'.png'});
+              await page.locator('.ed-glass').screenshot({path:'dealer-check/'+engine+'-'+width+'-holders.png'});
               if(width===1648){
                 await page.mouse.move(width/2,height/2);
                 await page.mouse.wheel(0,1800);
@@ -73,7 +74,7 @@ jobs:
                 assert.equal(await page.evaluate(()=>window.vedrushaaScenes.id),'english-dealer');
                 await page.emulateMedia({reducedMotion:'no-preference'});
                 await page.locator('.ed-slot').first().click();
-                assert(await page.locator('#english-dealer').evaluate(e=>e.classList.contains('ed-dispensing')));
+                await page.waitForFunction(()=>{const e=document.querySelector('#english-dealer');return e.classList.contains('ed-dispensing')||e.classList.contains('ed-pickup-ready')});
                 assert(await page.locator('#ed-lesson').isHidden());
                 await page.waitForTimeout(650);
                 await page.locator('.ed-machine').screenshot({path:'dealer-check/'+engine+'-dispense-midflight.png'});

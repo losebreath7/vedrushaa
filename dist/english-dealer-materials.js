@@ -161,25 +161,31 @@ if(grid) {
  // The foremost half-turn stays ahead of the largest package depth.
  // The remaining turns recede behind it. The entire helix rotates together.
  // The coil is built around the actual package bounds, not a guessed depth.
+ // Compute clearance along the camera direction for the complete front
+ // tube, including its radius. All subsequent turns are behind this one.
  function makeSpiral(style,i){
-  const product=products[i];
-  product.updateMatrixWorld(true);
+  const product=products[i];product.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(product);
-  const rx=Math.min(.57,Math.max(.45,(bounds.max.x-bounds.min.x)*.5));
-  const ry=.37, radius=.055, centerY=-.91;
-  const frontZ=bounds.max.z+radius+.045;
+  const rx=Math.min(.57,Math.max(.45,(bounds.max.x-bounds.min.x)*.5)),ry=.37,radius=.047,centerY=-.89;
+  const frontZ=bounds.max.z+radius+.11;
   const points=[];
-  // Entire first turn is in front of the product. Subsequent turns run
-  // backwards along the dispensing axis.
   for(let k=0;k<=240;k++){
    const t=k/240*3.25,angle=Math.PI*2*t;
-   const z=frontZ+.18-Math.min(t,1)*.18-Math.max(0,t-1)*.36;
+   const z=frontZ+.12-Math.min(t,1)*.12-Math.max(0,t-1)*.44;
    points.push(new THREE.Vector3(rx*Math.cos(angle),ry*Math.sin(angle),z));
   }
   const g=new THREE.Group();g.position.y=centerY;
-  const material=new THREE.MeshPhysicalMaterial({color:0x493e36,metalness:.78,roughness:.43,clearcoat:.04,envMapIntensity:.7});
-  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),240,radius,12,false),material));
-  g.userData.holderClearance=frontZ-radius-bounds.max.z;
+  const material=new THREE.MeshPhysicalMaterial({color:0x81766e,metalness:.93,roughness:.31,clearcoat:.12,clearcoatRoughness:.35,envMapIntensity:1.04});
+  const tube=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),240,radius,16,false);
+  g.add(mesh(tube,material));
+  // Measure the actual front tube vertices rather than its nominal centerline.
+  const positions=tube.attributes.position;let clearance=Infinity;
+  // TubeGeometry writes 17 vertices per ring (16 radial segments + seam).
+  for(let k=0;k<=Math.floor(240/3.25);k++)for(let j=0;j<=16;j++){
+   const n=k*17+j;
+   clearance=Math.min(clearance,positions.getZ(n)-bounds.max.z);
+  }
+  g.userData.holderClearance=clearance;
   return g;
  }
  const spirals=[];

@@ -467,3 +467,7 @@
 /* Match the recessed steel holder in the non-WebGL fallback. */
 .ed-slot::after {left:16%;right:16%;bottom:-1%;height:24%;border-color:#51443a;border-width:.29cqw;box-shadow:inset 0 .06cqw .1cqw #b5a08c44,0 .08cqw .15cqw #0009}
 @media(max-width:760px) and (orientation:portrait){.ed-slot::after{border-width:.52cqw}}
+
+/* Brushed dark steel fallback: brighter rim, darker body. */
+.ed-slot::after {border-color:#80736a;border-width:.23cqw;box-shadow:inset 0 .055cqw .06cqw #ded0c078,0 .08cqw .12cqw #0009}
+@media(max-width:760px) and (orientation:portrait){.ed-slot::after{border-width:.44cqw}}

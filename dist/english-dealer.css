@@ -477,3 +477,45 @@
 @keyframes ed-gate-release {0%{transform:translateY(0)}23.44%{transform:translateY(115%);opacity:0}76.5%{transform:translateY(115%);opacity:0}100%{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){#english-dealer .ed-slot.ed-gate-cycle::after{animation:none}}
 #english-dealer .ed-window.ed-webgl-ready .ed-slot::after {display:none}
+
+/* Figma 369:263 — 948 × 600, within 1648 × 928. Native live machine remains behind dialog. */
+#ed-lesson {
+ --ed-u:min(.06067961vw,.10775862dvh);
+ position:fixed;inset:0;margin:auto;transform:translateX(calc(-28 * var(--ed-u)));
+ box-sizing:border-box;width:calc(948 * var(--ed-u));height:calc(600 * var(--ed-u));
+ max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);
+ padding:0;overflow:hidden;border:calc(1.5 * var(--ed-u)) solid #e4d5c99e;
+ border-radius:calc(40 * var(--ed-u));
+ background:linear-gradient(143.86deg,rgba(57,52,49,.182) 10.714%,rgba(20,18,17,.188) 50%,rgba(50,37,34,.18) 82.143%);
+ backdrop-filter:blur(calc(12 * var(--ed-u)));-webkit-backdrop-filter:blur(calc(12 * var(--ed-u)));
+ box-shadow:0 calc(16 * var(--ed-u)) calc(36 * var(--ed-u)) #0000004d;
+ color:#f4efeb;font-family:"Story Inter",Inter,Arial,sans-serif;
+}
+#ed-lesson::backdrop {background:#14110f8c;backdrop-filter:blur(calc(5 * var(--ed-u)));-webkit-backdrop-filter:blur(calc(5 * var(--ed-u)))}
+#ed-lesson .ed-modal-head {position:absolute;left:calc(49.5 * var(--ed-u));right:calc(42 * var(--ed-u));top:calc(26.5 * var(--ed-u));height:calc(55 * var(--ed-u));display:flex;align-items:center;gap:calc(20 * var(--ed-u));white-space:nowrap;font:italic 400 calc(22 * var(--ed-u))/1.2 "Story Inter",Inter,Arial,sans-serif;color:#e0d7d1}
+#ed-lesson .ed-modal-access {color:#f0524f}
+#ed-lesson .ed-modal-divider {flex:1;height:1px;background:#d2c7be;opacity:.36;margin-left:calc(13 * var(--ed-u))}
+#ed-lesson .ed-close {float:none;flex:none;width:calc(40 * var(--ed-u));height:calc(48 * var(--ed-u));padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#e7ded5;font:400 calc(40 * var(--ed-u))/1 "Story Inter",Inter,Arial,sans-serif;box-shadow:none}
+#ed-lesson h2 {position:absolute;left:calc(49.5 * var(--ed-u));right:calc(40 * var(--ed-u));top:calc(120.5 * var(--ed-u));margin:0;color:#f4efeb;font:900 calc(112 * var(--ed-u))/1.2 "Story Inter",Inter,Arial,sans-serif;letter-spacing:calc(-4 * var(--ed-u));overflow-wrap:normal}
+#ed-lesson .ed-description {position:absolute;left:calc(49.5 * var(--ed-u));right:calc(40 * var(--ed-u));top:calc(271.5 * var(--ed-u));margin:0;color:#d8d0c8;font:400 calc(25 * var(--ed-u))/1.2 "Story Inter",Inter,Arial,sans-serif;white-space:pre-line}
+#ed-lesson .ed-start {position:absolute;left:calc(51 * var(--ed-u));top:calc(386 * var(--ed-u));width:calc(410 * var(--ed-u));height:calc(97.168 * var(--ed-u));padding:0;border:0;border-radius:999px;background:#d01616;color:white;font:700 calc(48.934 * var(--ed-u))/1 "Story Inter",Inter,Arial,sans-serif;box-shadow:none;transition:background .18s,transform .15s}
+#ed-lesson .ed-start:hover {background:#e11b1b}
+#ed-lesson .ed-start:active {transform:scale(.985)}
+#ed-lesson .ed-modal-note {position:absolute;left:calc(49.5 * var(--ed-u));top:calc(546.5 * var(--ed-u));margin:0;color:#c7beb6;font:400 calc(19 * var(--ed-u))/1.2 "Story Inter",Inter,Arial,sans-serif}
+#ed-lesson button:focus-visible {outline:2px solid #fff0e8;outline-offset:3px}
+#english-dealer .ed-vend {border-radius:999px;background:linear-gradient(180deg,#bd3730 0%,#9f211e 9%,#791615 47%,#66110f 88%,#91302a 100%);box-shadow:0 0 0 .11cqw #612f2a,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e66,inset 0 .12cqw .16cqw #f2a99a88,inset 0 -.16cqw .3cqw #320b09;transition:filter .18s,transform .15s,box-shadow .18s}
+#english-dealer .ed-vend:enabled:hover {filter:brightness(1.12)}
+#english-dealer .ed-vend:enabled:active {transform:translateY(.12cqw);filter:brightness(.93)}
+#english-dealer .ed-vend:disabled {filter:saturate(.6) brightness(.78);cursor:default}
+#english-dealer.ed-dispensing .ed-vend:disabled {cursor:wait}
+#english-dealer .ed-controls button {border-radius:999px;background:#d01616;color:#fff;box-shadow:none}
+@media (max-width:760px) and (orientation:portrait){
+ #ed-lesson {--ed-u:1px;transform:none;width:calc(100vw - 32px);height:auto;max-height:calc(100dvh - 32px);padding:24px;border:1px solid #e4d5c99e;border-radius:26px;overflow:auto}
+ #ed-lesson .ed-modal-head {position:static;height:32px;gap:10px;font-size:14px}
+ #ed-lesson .ed-modal-divider {margin-left:2px}
+ #ed-lesson .ed-close {font-size:30px;width:32px;height:32px}
+ #ed-lesson h2 {position:static;font-size:clamp(34px,10.5vw,60px);letter-spacing:-1.6px;line-height:1.04;margin:32px 0 18px;overflow-wrap:anywhere}
+ #ed-lesson .ed-description {position:static;font-size:16px;line-height:1.35;white-space:normal;margin:0 0 28px}
+ #ed-lesson .ed-start {position:static;width:min(100%,260px);height:60px;font-size:27px}
+ #ed-lesson .ed-modal-note {position:static;display:block;font-size:13px;margin:32px 0 0}
+}

@@ -134,15 +134,15 @@
   background: #f1dfbc; color: #312322; padding: 10px 6px; border: 2px solid #39292a;
   border-radius: 5px; font: bold 14px/1.15 Arial,sans-serif; cursor: pointer;
 }
-.ed-chat { width: min(36%, 480px); height: min(69svh, 650px); display: flex; flex-direction: column;
+.ed-chat { width: min(36%, 480px); height: min(69svh, 650px); min-width: 0; display: flex; flex-direction: column;
   padding: clamp(14px,2vw,28px); background: #f4e8d2; color: #292021; border-radius: 12px; }
-.ed-chat header { border-bottom: 1px solid #b9a993; }
+.ed-chat-heading { border-bottom: 1px solid #b9a993; }
 .ed-chat h3 { margin: 6px 0 14px; font: bold 24px/1.1 Arial,sans-serif; }
 .ed-log { overflow: auto; overscroll-behavior: contain; flex: 1; min-height: 0; }
 .ed-log p { width: fit-content; max-width: 94%; padding: 10px 12px; border-radius: 8px; background: #fffaef; font: 16px/1.4 Arial,sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }
 .ed-log .ed-reply { margin-left: auto; background: #483436; color: #fff5e0; }
 .ed-chat form { display: grid; gap: 6px; margin: 10px 0; }
-.ed-chat textarea { resize: vertical; max-height: 16svh; padding: 8px; font: 16px Arial; }
+.ed-chat textarea { width: 100%; min-width: 0; resize: none; max-height: 16svh; padding: 8px; font: 16px Arial; }
 #english-dealer .ed-review { gap: clamp(16px,3vw,54px); }
 #english-dealer .ed-review .ed-machine { width: min(59%,980px); }
 @media (max-width: 760px) {

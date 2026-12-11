@@ -106,7 +106,7 @@ function leaveLesson() {
  video.removeAttribute('src');
  video.load();
  playing = busy = false;
- homework.disabled = false;
+ homework.hidden = homework.disabled = false;
  selected = -1;
  root.classList.remove('ed-playing');
  workspace.classList.remove('ed-review');
@@ -132,6 +132,11 @@ start.onclick = () => {
  homework.focus({preventScroll:true});
 };
 controls.querySelector('.ed-return').onclick = leaveLesson;
+window.addEventListener('vedrushaa:scene-change', event => {
+ if (event.detail.target === root || !busy) return;
+ video.pause();
+ if (!playing && !dialog.open) leaveLesson();
+});
 
 function message(text, user = false) {
  const bubble = document.createElement('p');
@@ -142,6 +147,8 @@ function message(text, user = false) {
 }
 
 homework.onclick = () => {
+ if (!chat.hidden) return;
+ homework.hidden = true;
  video.pause();
  const before = machine.getBoundingClientRect();
  workspace.classList.add('ed-review');
@@ -155,13 +162,14 @@ homework.onclick = () => {
  if (!log.children.length) message(lessons[selected].task);
  form.hidden = false;
  back.textContent = 'К видео';
- input.focus({preventScroll:true});
+ chat.querySelector('h3').focus({preventScroll:true});
 };
 
 back.onclick = () => {
  if (done > selected) return leaveLesson();
  workspace.classList.remove('ed-review');
  chat.hidden = true;
+ homework.hidden = false;
  homework.focus({preventScroll:true});
 };
 

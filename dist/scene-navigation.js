@@ -68,7 +68,7 @@
     return !!document.querySelector('dialog[open],#intro:not([hidden]),#links:not([hidden])');
   }
   function localInput(target){
-    return target instanceof Element&&!!target.closest('input,textarea,select,[contenteditable=true],video[controls],.mp-copy,.folder-paper,.mp-sheet,.ed-log,#reader');
+    return target instanceof Element&&!!target.closest('input,textarea,select,[contenteditable=true],video[controls],.mp-copy,.folder-paper,.mp-sheet,.ed-chat,#reader');
   }
   function localScroll(target,dir){
     if(!(target instanceof Element))return false;

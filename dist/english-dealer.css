@@ -691,7 +691,7 @@
 #english-dealer .ed-lock-marker svg{display:block;width:100%;height:100%}
 #english-dealer .ed-slot .ed-lock{display:none!important}
 #english-dealer.ed-playing .ed-lock-layer{visibility:hidden}
-#english-dealer .ed-slot.is-locked .ed-pack{filter:brightness(.18)}
+#english-dealer .ed-slot.is-locked .ed-pack{filter:brightness(.42)}
 @media(min-width:761px), (orientation:landscape){
  #english-dealer .ed-panel{height:44%;top:15.8405%}
  #english-dealer:not(.ed-playing) .ed-vend{top:62.6%;height:8%}
@@ -701,3 +701,21 @@
 }
 
 #english-dealer .ed-lock-marker[hidden]{display:none!important}
+
+/* Access is the primary CTA; keep the existing mechanical button geometry. */
+#english-dealer .ed-vend {
+ background:linear-gradient(180deg,#565453 0%,#41403e 15%,#353231 58%,#282625 100%);
+ color:#fff4e8;
+ box-shadow:0 0 0 .11cqw #514945,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e66,inset 0 .12cqw .16cqw #ffffff33,inset 0 -.16cqw .3cqw #181716;
+}
+#english-dealer .ed-access-actions .ed-unlock {
+ background:linear-gradient(180deg,#e82c2c 0%,#d01616 23%,#d01616 75%,#b91010 100%);
+ color:#fff;
+ box-shadow:0 0 0 .11cqw #842523,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e55,inset 0 .12cqw .18cqw #ffb3a266,inset 0 -.16cqw .3cqw #830b0b;
+}
+#english-dealer .ed-access-actions .ed-login {
+ background:linear-gradient(180deg,#99938d,#817a74 50%,#6b645f);
+ color:#fff4e8;
+ box-shadow:0 0 0 .11cqw #514c47,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e55,inset 0 .12cqw .16cqw #e4dcd433,inset 0 -.16cqw .3cqw #48423d;
+}
+#english-dealer .ed-unlock .ed-access-arrow{font-size:.92em;margin-left:.35em;line-height:1}

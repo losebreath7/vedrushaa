@@ -28,16 +28,19 @@ if(grid) {
   const geo=new THREE.ExtrudeGeometry(shape,{depth:d-2*r,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:r,bevelThickness:r,curveSegments:5});
   geo.translate(0,0,-d/2+r);return geo;
  }
+ // Opaque printed laminate, with artwork extending to the edges.
  function logoTexture(style){
-  const c=document.createElement('canvas');c.width=256;c.height=384;const p=c.getContext('2d');
-  p.clearRect(0,0,256,384);p.strokeStyle=style==='redstar'?'#ead9c9':'#29231f';p.fillStyle='#27211f';p.lineWidth=13;
+  const c=document.createElement('canvas');c.width=512;c.height=768;const p=c.getContext('2d');
+  p.fillStyle=style==='redstar'?'#ad2017':'#c6b1a3';p.fillRect(0,0,512,768);
+  p.strokeStyle=style==='redstar'?'#eee0d5':'#161413';p.fillStyle='#181614';p.lineWidth=28;p.lineCap='butt';
   if(style==='star'||style==='redstar'){
-    p.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;p.moveTo(128+Math.cos(a)*108,192+Math.sin(a)*108);p.lineTo(128-Math.cos(a)*108,192-Math.sin(a)*108)}p.stroke();
-  } else if(style==='oval'){
-    p.strokeStyle='#a32b22';p.lineWidth=15;p.beginPath();p.ellipse(128,192,112,44,-.67,0,Math.PI*2);p.stroke();
-  } else if(style==='blob'){
-    p.beginPath();p.moveTo(208,3);p.bezierCurveTo(275,5,275,127,201,131);p.bezierCurveTo(115,134,97,26,208,3);p.fill();
-    p.beginPath();p.moveTo(0,150);p.bezierCurveTo(84,98,125,179,93,242);p.bezierCurveTo(62,280,0,247,0,328);p.closePath();p.fill();
+   p.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;p.moveTo(256+Math.cos(a)*190,390+Math.sin(a)*190);p.lineTo(256-Math.cos(a)*190,390-Math.sin(a)*190)}p.stroke();
+  }else if(style==='oval'){
+   p.strokeStyle='#941e18';p.lineWidth=35;p.beginPath();p.ellipse(256,390,220,82,-.68,0,Math.PI*2);p.stroke();
+  }else if(style==='blob'){
+   p.beginPath();p.moveTo(512,-60);p.bezierCurveTo(340,-20,300,65,338,148);p.bezierCurveTo(370,230,475,176,550,121);p.closePath();p.fill();
+   p.beginPath();p.moveTo(-50,220);p.bezierCurveTo(95,150,216,240,172,349);p.bezierCurveTo(130,438,53,398,38,478);p.lineTo(-50,515);p.closePath();p.fill();
+   p.beginPath();p.moveTo(540,520);p.bezierCurveTo(413,460,327,552,357,637);p.bezierCurveTo(383,711,478,735,540,720);p.closePath();p.fill();
   }
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
  }
@@ -56,41 +59,38 @@ if(grid) {
    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color,toneMapped:false,side:THREE.DoubleSide}));
    p.material.color.multiplyScalar(intensity);p.position.set(x,y,z);p.rotation.y=ry;room.add(p);
   };
-  panel(2.2,9,0xffeee0,3.8,-3,1,3,.48);
-  panel(.9,8,0xffe6d3,2.1,3,0,3,-.48);
+  panel(4.8,9,0xffeee0,3.2,-2.8,1,3,.48);
+  panel(.45,8,0xffe6d3,.65,3,0,3,-.48);
   panel(6,.65,0xffc7a1,3.0,0,4,2);
   const pmrem=new THREE.PMREMGenerator(renderer),target=pmrem.fromScene(room,.09);
   room.dispose();pmrem.dispose();return target;
  }
  function makeCarton(style){
   const g=new THREE.Group(),red=style==='redstar';
-  const paper=new THREE.MeshPhysicalMaterial({color:red?0xa82319:0xc2aa99,metalness:0,roughness:.52,clearcoat:.13,clearcoatRoughness:.65,envMapIntensity:.62});
-  paper.roughnessMap=grain;paper.bumpMap=grain;paper.bumpScale=.0008;
-  const edge=matte(red?0x6f1711:0x9b8270,0,.76);
-  const fold=new THREE.MeshPhysicalMaterial({color:red?0xa82b20:0xcdb5a5,roughness:.53,clearcoat:.09,envMapIntensity:.65});
-  g.add(mesh(roundedBox(.91,1.42,.51,.044),paper,0,-.17));
-  // True gable: front and rear panels slope inward along depth.
-  const vertices=[-.455,.54,-.255,.455,.54,-.255,.455,.54,.255,-.455,.54,.255,-.455,.77,-.035,.455,.77,-.035,.455,.77,.035,-.455,.77,.035];
-  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
-  geometry.setIndex([0,4,5,0,5,1,3,2,6,3,6,7,0,3,7,0,7,4,1,5,6,1,6,2,4,7,6,4,6,5]);
-  const faceted=geometry.toNonIndexed();faceted.computeVertexNormals();
-  const roof=fold.clone();roof.side=THREE.DoubleSide;g.add(mesh(faceted,roof));
-  g.add(mesh(roundedBox(.91,.17,.085,.012),paper,0,.855));
-  g.add(mesh(roundedBox(.86,.018,.012,.003),fold,0,.79,.05));
-  g.add(mesh(roundedBox(.022,1.35,.012,.004),edge,.44,-.17,.263));
-  if(style!=='plain'){
-   const decal=new THREE.MeshStandardMaterial({map:logoTexture(style),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,opacity:1,roughness:.72,metalness:0});
-   g.add(mesh(new THREE.PlaneGeometry(.86,1.30),decal,0,-.17,.284));
-  }
-  g.scale.x=1.09;g.rotation.y=-.19;g.rotation.x=.012;
+  const baseColor=red?0xad2017:0xc6b1a3;
+  const paper=new THREE.MeshPhysicalMaterial({color:baseColor,roughness:.48,clearcoat:.22,clearcoatRoughness:.48,envMapIntensity:.48});
+  // A continuous bevel joins the body and sloped roof. No contrasting white bands.
+  const shape=new THREE.Shape();
+  shape.moveTo(-.29,-.89);shape.lineTo(.29,-.89);shape.lineTo(.29,.50);
+  shape.lineTo(.065,.79);shape.lineTo(.065,.92);shape.lineTo(-.065,.92);
+  shape.lineTo(-.065,.79);shape.lineTo(-.29,.50);shape.closePath();
+  const geo=new THREE.ExtrudeGeometry(shape,{depth:.91,bevelEnabled:true,bevelSize:.026,bevelThickness:.026,bevelSegments:4,steps:1});
+  geo.translate(0,0,-.455);geo.rotateY(Math.PI/2);
+  g.add(mesh(geo,paper));
+  // Printed front is opaque and shares the same laminate response as the body.
+  const front=new THREE.MeshPhysicalMaterial({color:0xffffff,map:logoTexture(style),roughness:.48,clearcoat:.22,clearcoatRoughness:.48,envMapIntensity:.48});
+  g.add(mesh(new THREE.PlaneGeometry(.91,1.39),front,0,-.195,.318));
+  // The narrow heat-seal line is deliberately understated.
+  g.add(mesh(roundedBox(.91,.018,.12,.004),paper,0,.785,.02));
+  g.rotation.y=-.12;g.rotation.x=.01;
   return g;
  }
  function makeCan(style){
   const red=style==='redcan',g=new THREE.Group();
-  const m=new THREE.MeshPhysicalMaterial({color:red?0xbb2015:0xbcb5b0,metalness:red?.86:.96,roughness:red?.29:.31,clearcoat:.24,clearcoatRoughness:.31,envMapIntensity:1.12});
+  const m=new THREE.MeshPhysicalMaterial({color:red?0x9b211a:0xb8b1ab,metalness:red?.78:.91,roughness:red?.38:.40,clearcoat:.12,clearcoatRoughness:.42,envMapIntensity:1.06});
   const points=[[0,-.9],[.35,-.9],[.45,-.86],[.49,-.77],[.49,.65],[.47,.75],[.42,.82],[.39,.88],[0,.88]].map(([x,y])=>new THREE.Vector2(x,y));
   g.add(mesh(new THREE.LatheGeometry(points,48),m));
-  const rim=matte(red?0x9f4d40:0xd0c3ba,.94,.24);
+  const rim=matte(red?0x77231c:0xa9a09a,.92,.37);
   for(const y of [-.85,.86]){
    const ring=mesh(new THREE.TorusGeometry(.385,.025,8,48),rim,0,y);ring.rotation.x=Math.PI/2;g.add(ring);
   }
@@ -112,8 +112,9 @@ if(grid) {
     const side=smooth(.48,.98,Math.abs(u));
     const width=.55-.047*fill+.009*Math.sin(v*Math.PI*2);
     // Opposed diagonal shoulder folds, localized edge creases, no global twist.
-    const crease=upper*(.043*gaussian(Math.abs(u)-(.17+.62*(v-.72)/.28),.11)-.034*gaussian(Math.abs(u)-(.36+.51*(v-.72)/.28),.10));
-    const lowerFold=lower*(.018*gaussian(Math.abs(u)-.65,.16)-.012*gaussian(Math.abs(u)-.82,.12));
+    const ridge=.17+.68*Math.max(0,(v-.70)/.30);
+    const crease=upper*(.078*gaussian(Math.abs(u)-ridge,.065)-.060*gaussian(Math.abs(u)-ridge-.14,.085));
+    const lowerFold=lower*(.037*gaussian(Math.abs(u)-.52,.11)-.023*gaussian(Math.abs(u)-.78,.10));
     const edgeFold=side*fill*(.012*Math.sin(v*18+u*2)+.005*Math.sin(v*33-u*5));
     const z=f*(.025+fill*(.195+.055*(1-u*u))+crease+lowerFold+edgeFold);
     p.push(u*width,y,z);
@@ -124,7 +125,7 @@ if(grid) {
   // Weld the duplicated angular seam normals without changing the silhouette.
   const normals=geo.attributes.normal;
   for(let j=0;j<=rows;j++){const a=j*(cols+1),b=a+cols;const n=new THREE.Vector3().fromBufferAttribute(normals,a).add(new THREE.Vector3().fromBufferAttribute(normals,b)).normalize();normals.setXYZ(a,n.x,n.y,n.z);normals.setXYZ(b,n.x,n.y,n.z)}
-  const material=new THREE.MeshPhysicalMaterial({color:0xb7b0aa,metalness:.88,roughness:.36,clearcoat:.12,clearcoatRoughness:.39,envMapIntensity:.99,side:THREE.DoubleSide});
+  const material=new THREE.MeshPhysicalMaterial({color:0x9f9892,metalness:.88,roughness:.34,clearcoat:.08,clearcoatRoughness:.39,envMapIntensity:.90,side:THREE.DoubleSide});
   g.add(mesh(geo,material));
   const seam=new THREE.MeshPhysicalMaterial({color:0xc6beb6,metalness:.76,roughness:.47,clearcoat:.1});
   for(const y of [-.872,.872]){
@@ -137,8 +138,8 @@ if(grid) {
  // Four-turn chrome wire, running from the shelf front into its depth.
  function makeSpiral(){
   const points=[];for(let i=0;i<=120;i++){const t=i/120,a=Math.PI*2*3.25*t;points.push(new THREE.Vector3(.40*Math.cos(a), .37*Math.sin(a),.40-.78*t))}
-  const g=new THREE.Group();g.position.y=-.77;
-  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.048,12,false),matte(0x8e8075,.91,.35)));
+  const g=new THREE.Group();g.position.y=-.79;g.position.z=-.12;
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.047,12,false),matte(0x49423e,.79,.43)));
   return g;
  }
  const spirals=styles.map(makeSpiral);
@@ -147,7 +148,7 @@ if(grid) {
  const shadowMap=new THREE.CanvasTexture(shadowCanvas);
  const landingShadow=mesh(new THREE.PlaneGeometry(1.95,.32),new THREE.MeshBasicMaterial({map:shadowMap,transparent:true,opacity:.85,depthWrite:false}),0,-.55,-.7);
  const bounceLight=new THREE.DirectionalLight(0xff3524,0);bounceLight.position.set(0,-2,3);scene.add(bounceLight);
- const shadow=mesh(new THREE.PlaneGeometry(1.48,.24),new THREE.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false}),0,-.89,-.55);
+ const shadow=mesh(new THREE.PlaneGeometry(1.48,.30),new THREE.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false}),0,-.88,.34);
  // The moving product is the same mesh that occupies its shelf. The
  // front glass and pickup opening are separate scissor masks; the metal
  // between them physically occludes the product during transit.

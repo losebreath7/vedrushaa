@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-final-material-pass]
+    branches: [fix/dealer-product-reference]
   pull_request:
     paths:
       - 'dist/english-dealer*'

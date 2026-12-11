@@ -866,3 +866,30 @@
  #english-dealer.ed-keyboard{--ed-top:max(56px,calc(env(safe-area-inset-top,0px) + 38px));--ed-bottom:8px}
  #english-dealer.ed-keyboard .ed-mobile-back:not([hidden]){top:max(8px,env(safe-area-inset-top,0px));min-height:32px}
 }
+
+/* Mobile cabinet proportions — visual reference Figma 405:433.
+   Keep the existing live product renderer, dispensing, and lesson controls. */
+@media(max-width:760px) and (orientation:portrait){
+ html.scene-mode #english-dealer[data-scene-state]:not(.ed-playing),#english-dealer:not(.ed-playing){
+  --ed-top:max(62px,calc(env(safe-area-inset-top,0px) + 35px));
+  --ed-bottom:max(8px,env(safe-area-inset-bottom,0px));
+ }
+ #english-dealer:not(.ed-playing) .ed-machine{
+  width:min(100%,calc(var(--ed-room) * 390 / 625));aspect-ratio:390/625;
+  align-self:center;
+ }
+ #english-dealer:not(.ed-playing) .ed-sign b{left:5%;top:3%;font-size:7cqw}
+ #english-dealer:not(.ed-playing) .ed-sign>span:not(.ed-account-email){left:16%;top:4.7%;font-size:2.5cqw}
+ #english-dealer:not(.ed-playing) .ed-sign>small{display:none}
+ #english-dealer:not(.ed-playing) .ed-glass{left:4.8%;top:8.8%;width:90.4%;height:50.5%}
+ #english-dealer:not(.ed-playing) .ed-panel{left:4.8%;top:65.1%;width:36.8%;height:21.1%;border-radius:2.4cqw}
+ #english-dealer:not(.ed-playing) .ed-display small{top:17%;left:3%;width:94%;text-align:center;font-size:2.65cqw}
+ #english-dealer:not(.ed-playing) .ed-progress{top:33%;left:3%;width:94%;text-align:center;font-size:6.25cqw}
+ #english-dealer:not(.ed-playing) .ed-meter{top:60%;left:7%;width:86%;height:6%;gap:.25cqw}
+ #english-dealer:not(.ed-playing) .ed-next{top:76%;left:3%;width:94%;text-align:center;font-size:2.45cqw;white-space:normal}
+ #english-dealer:not(.ed-playing) .ed-vend{left:44.4%;top:64.9%;width:52%;height:6.4%;padding:0 2cqw}
+ #english-dealer:not(.ed-playing) .ed-vend-label{font-size:3.65cqw}
+ #english-dealer:not(.ed-playing) .ed-access-actions{left:44.4%;width:52%;top:72.4%;gap:1.55cqw}
+ #english-dealer:not(.ed-playing) .ed-access-actions button{height:10.1cqw;font-size:3.65cqw}
+ #english-dealer:not(.ed-playing) .ed-tray,#english-dealer:not(.ed-playing) .ed-pickup{left:4.8%;top:89.2%;width:90.4%;height:6.8%}
+}

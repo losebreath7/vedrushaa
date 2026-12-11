@@ -795,3 +795,17 @@
  #english-dealer .ed-log{padding-top:38px}
  #english-dealer .ed-chat .ed-back-practice{top:65px;right:16px}
 }
+
+/* Quiet scroll edges: fixed separators, no visible native scrollbar. */
+#english-dealer .ed-log{
+ padding:0; margin:0; scrollbar-width:none; -ms-overflow-style:none;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ed-fade-top,0px),#000 calc(100% - var(--ed-fade-bottom,0px)),transparent 100%);
+ mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ed-fade-top,0px),#000 calc(100% - var(--ed-fade-bottom,0px)),transparent 100%);
+}
+#english-dealer .ed-log::-webkit-scrollbar{display:none;width:0;height:0}
+#english-dealer .ed-messages{box-sizing:border-box;padding:14px 0 16px}
+#english-dealer .ed-chat-divider{flex:0 0 1px;height:1px;width:100%;background:#ffffff19;pointer-events:none}
+#english-dealer .ed-chat form{margin-top:14px}
+@media(max-width:760px) and (orientation:portrait){
+ #english-dealer .ed-messages{padding-top:38px}
+}

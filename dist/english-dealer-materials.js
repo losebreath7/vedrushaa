@@ -338,10 +338,12 @@ if(grid) {
    if(occupied||onShelf)scene.add(p);
    // Dim only locked objects, not the shelf or their DOM labels.
    const locked=slots[i].classList.contains('is-locked');
-   const savedExposure=renderer.toneMappingExposure;
-   if(locked)renderer.toneMappingExposure=savedExposure*.34;
+   // Tone mapping exposure may be cached by the renderer. Dim actual material
+   // inputs for this draw, restoring immediately so the free product is unchanged.
+   const shaded=[];
+   if(locked)p.traverse(obj=>{if(!obj.isMesh)return;for(const material of (Array.isArray(obj.material)?obj.material:[obj.material])){if(!material||shaded.some(entry=>entry.m===material))continue;const entry={m:material,color:material.color?.clone(),env:material.envMapIntensity,emissive:material.emissiveIntensity};shaded.push(entry);if(material.color)material.color.multiplyScalar(.13);if(typeof entry.env==='number')material.envMapIntensity=entry.env*.12;if(typeof entry.emissive==='number')material.emissiveIntensity=entry.emissive*.12;}});
    drawAt(null,box,glassMask);
-   renderer.toneMappingExposure=savedExposure;
+   for(const entry of shaded){if(entry.color)entry.m.color.copy(entry.color);if(typeof entry.env==='number')entry.m.envMapIntensity=entry.env;if(typeof entry.emissive==='number')entry.m.emissiveIntensity=entry.emissive;}
    scene.remove(spirals[i],shadow,p);
    p.position.copy(oldPosition);p.rotation.copy(oldRotation);
   }

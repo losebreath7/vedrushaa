@@ -113,6 +113,15 @@ function testMessage(message=''){if(testMode)testStatus.textContent='TEST / '+te
 testMessage();
 const pickup=document.createElement('button');pickup.type='button';pickup.className='ed-pickup';pickup.hidden=true;pickup.setAttribute('aria-label','Забрать упаковку и открыть урок');pickup.textContent='';machine.append(pickup);
 const vendLabel=vend.innerHTML;
+// The canvas is a sibling of the glass, so slot z-index cannot rise above it.
+// Place lock artwork in a separate machine-level layer with measured centers.
+const lockLayer=document.createElement('div');lockLayer.className='ed-lock-layer';lockLayer.setAttribute('aria-hidden','true');machine.append(lockLayer);
+const lockMarkers=slots.map((slot,i)=>{const el=document.createElement('span');el.className='ed-lock-marker';el.innerHTML=slot.querySelector('.ed-lock').innerHTML;el.hidden=testMode||i===0;lockLayer.append(el);return el;});
+function positionLocks(){
+ const r=machine.getBoundingClientRect();if(!r.width||!r.height)return;
+ slots.forEach((slot,i)=>{const b=slot.getBoundingClientRect();lockMarkers[i].style.left=((b.left+b.width*.5-r.left)/r.width*100)+'%';lockMarkers[i].style.top=((b.top+b.height*.5-r.top)/r.height*100)+'%';});
+}
+new ResizeObserver(positionLocks).observe(machine);requestAnimationFrame(positionLocks);
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const access=document.getElementById('ed-access'), accessTitle=access.querySelector('h2'), accessDescription=access.querySelector('.ed-access-description'), accessForm=access.querySelector('form'), emailField=access.querySelector('.ed-email-field'), codeField=access.querySelector('.ed-code-field'), emailInput=emailField.querySelector('input'), codeInput=codeField.querySelector('input'), accessSubmit=access.querySelector('.ed-access-submit'), telegram=access.querySelector('.ed-telegram'), accessNotice=access.querySelector('.ed-access-notice'), accessSwitch=access.querySelector('.ed-access-switch');
 let accessStep='purchase';

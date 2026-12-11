@@ -684,3 +684,20 @@
  #english-dealer .ed-access-actions button{height:6cqw;font-size:2.6cqw}
  #ed-access{padding:24px}
 }
+
+/* Keep lock artwork in front of the machine-level WebGL canvas. */
+#english-dealer .ed-lock-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
+#english-dealer .ed-lock-marker{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:clamp(15px,1.55cqw,23px);height:clamp(15px,1.55cqw,23px);color:#fff4e8;filter:drop-shadow(0 1px 3px #000)}
+#english-dealer .ed-lock-marker svg{display:block;width:100%;height:100%}
+#english-dealer .ed-slot .ed-lock{display:none!important}
+#english-dealer.ed-playing .ed-lock-layer{visibility:hidden}
+#english-dealer .ed-slot.is-locked .ed-pack{filter:brightness(.18)}
+@media(min-width:761px), (orientation:landscape){
+ #english-dealer .ed-panel{height:44%;top:15.8405%}
+ #english-dealer:not(.ed-playing) .ed-vend{top:62.6%;height:8%}
+ #english-dealer:not(.ed-playing) .ed-access-actions{top:72%;gap:.65cqw}
+ #english-dealer .ed-access-actions button{height:4.15cqw}
+ #english-dealer .ed-controls{top:62.6%}
+}
+
+#english-dealer .ed-lock-marker[hidden]{display:none!important}

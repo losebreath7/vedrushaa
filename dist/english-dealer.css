@@ -519,3 +519,20 @@
  #ed-lesson .ed-start {position:static;width:min(100%,260px);height:60px;font-size:27px}
  #ed-lesson .ed-modal-note {position:static;display:block;font-size:13px;margin:32px 0 0}
 }
+
+/* Figma 378:301 — compact, centered 223px label/arrow group.
+   Inter Medium 25px, arrow Regular 34px, 10px between their boxes. */
+#english-dealer .ed-vend {
+ justify-content:center;padding:0;
+ background:linear-gradient(180deg,#e12d2d 0%,#d01616 16%,#d01616 70%,#b91010 100%);
+ box-shadow:0 0 0 .11cqw #842523,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e55,inset 0 .12cqw .16cqw #ffc1b866,inset 0 -.16cqw .3cqw #830b0b;
+ color:#fff0e8;
+}
+#english-dealer .ed-vend-content {display:inline-flex;align-items:center;justify-content:center;gap:.606796cqw;white-space:nowrap;pointer-events:none}
+#english-dealer .ed-vend-label {font:500 1.51699cqw/1.2 "Story Inter",Inter,Arial,sans-serif;white-space:nowrap}
+#english-dealer .ed-vend-arrow {font:400 2.0631cqw/1.2 "Story Inter",Inter,Arial,sans-serif;flex:none}
+@media(max-width:760px) and (orientation:portrait){
+ #english-dealer .ed-vend-content {gap:1.2cqw}
+ #english-dealer .ed-vend-label {font-size:3cqw}
+ #english-dealer .ed-vend-arrow {font-size:4cqw}
+}

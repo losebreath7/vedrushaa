@@ -141,50 +141,64 @@ if(grid) {
  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
  function cancelFlight(){
   if(flight){const old=flight;flight=null;old.resolve?.(false);}
-  spirals.forEach(s=>s.rotation.z=0);schedule();
+  spirals.forEach(s=>s.rotation.z=0);delete root.dataset.edDispensePhase;schedule();
  }
- // The physics world uses screen-aligned x/y and a real depth axis z.
- // Units are proportional to product height; one unit never changes size
- // during dispensing. Shelves remain behind the front drop shaft.
+ // Separate the front drop shaft from the concealed receiving mechanism.
+ // A fixed-step simulation is sampled before playback so frame rate cannot
+ // stretch the dispensing time or leave a rigid body stuck on a guide.
+ const STEP=1/120;
+ const snapshot=body=>({x:body.position.x,y:body.position.y,z:body.position.z,q:[body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w]});
+ function samplePath(path,t){
+  const k=clamp(t/STEP,0,path.length-1),i=Math.floor(k),a=path[i],b=path[Math.min(i+1,path.length-1)],f=k-i;
+  const q=new THREE.Quaternion(...a.q).slerp(new THREE.Quaternion(...b.q),f);
+  return {x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),z:mix(a.z,b.z,f),q};
+ }
  function createPhysics(f,box,trayBox,glassBox){
-  const unit=box.h/2.06, x=(box.x+box.w/2)/unit, y=-(box.y+box.h/2)/unit;
+  const unit=box.h/2.06, x=(box.x+box.w/2)/unit,y=-(box.y+box.h/2)/unit;
   const left=trayBox.x/unit,right=(trayBox.x+trayBox.w)/unit;
-  const floor=-(trayBox.y+trayBox.h*.86)/unit;
+  const top=-trayBox.y/unit,floor=-(trayBox.y+trayBox.h*.86)/unit;
+  const endY=-(glassBox.y+glassBox.h)/unit-1.10;
+  const mass=f.isCan?.34:f.isFoil?.065:.22;
+  const hw=f.isFoil?.54:.49,hh=.93,hd=f.isCan?.46:.28;
+  // Shaft: the product is in front of the shelf lips, not in their collision plane.
+  const shaft=new CANNON.World({gravity:new CANNON.Vec3(0,-39,0)});
+  const falling=new CANNON.Body({mass,shape:new CANNON.Box(new CANNON.Vec3(hw,hh,hd)),position:new CANNON.Vec3(x,y-.07,1.15),linearDamping:.03,angularDamping:.12});
+  falling.quaternion.setFromEuler(.14,0,-.055);falling.velocity.set(0,-.15,0);falling.angularVelocity.set(.38,0,-1.7);
+  shaft.addBody(falling);
+  const drop=[snapshot(falling)];
+  for(let n=0;n<180&&falling.position.y>endY;n++){shaft.step(STEP);drop.push(snapshot(falling));}
+  const dropTime=(drop.length-1)*STEP;
+  // In the opaque lower cabinet a concealed guide carries the item to the
+  // receiving opening. It is not rendered through solid metal.
+  const destX=clamp(x,left+1.12,right-1.12);
+  const transfer=.16+Math.min(.24,Math.abs(destX-x)*.045);
+  // Receiving bay: a separate contact solver without the old intersecting
+  // ramp/wall geometry. Enter on the side so the opening fits the item
+  // without changing its projected size.
   const world=new CANNON.World({gravity:new CANNON.Vec3(0,-29,0)});
-  world.allowSleep=true;world.solver.iterations=18;
-  const productMat=new CANNON.Material('product'),surfaceMat=new CANNON.Material('chute');
-  world.addContactMaterial(new CANNON.ContactMaterial(productMat,surfaceMat,{friction:f.isFoil?.48:.31,restitution:f.isCan?.22:f.isFoil?.055:.12,contactEquationStiffness:1e7,contactEquationRelaxation:3}));
-  const fixed=(shape,pos,angle=0)=>{
-   const body=new CANNON.Body({mass:0,material:surfaceMat,shape,position:new CANNON.Vec3(...pos)});
-   body.quaternion.setFromAxisAngle(new CANNON.Vec3(0,0,1),angle);world.addBody(body);return body;
-  };
-  // A floor and two walls define a genuine receiving bay. A sloped guide
-  // catches products whose column is outside the opening, only below glass.
-  fixed(new CANNON.Box(new CANNON.Vec3((right-left)/2,.12,2)),[(left+right)/2,floor-.12,0]);
-  fixed(new CANNON.Box(new CANNON.Vec3(.1,1.3,2)),[left-.1,floor+1.15,0]);
-  fixed(new CANNON.Box(new CANNON.Vec3(.1,1.3,2)),[right+.1,floor+1.15,0]);
-  fixed(new CANNON.Box(new CANNON.Vec3((right-left)/2,1.3,.1)),[(left+right)/2,floor+1.15,-1.7]);
-  fixed(new CANNON.Box(new CANNON.Vec3((right-left)/2,1.3,.1)),[(left+right)/2,floor+1.15,1.7]);
-  const guideY=-(glassBox.y+glassBox.h)/unit;
-  // Guide ramps are only required for the outermost columns (and mobile).
-  // Their top is behind the opaque strip; the opening masks the impact.
-  if(x<left+1.05||x>right-1.05){
-   const target=x<left+1.05?left+1.22:right-1.22;
-   const startX=x<target?x-1:x+1;
-   const endX=target, startY=Math.max(guideY+.25,floor+Math.abs(endX-startX)*.55+1.15);
-   const endY=floor+1.05, dx=endX-startX,dy=endY-startY;
-   fixed(new CANNON.Box(new CANNON.Vec3(Math.hypot(dx,dy)/2,.11,1.8)),[(startX+endX)/2,(startY+endY)/2,0],Math.atan2(dy,dx));
-  }
-  const body=new CANNON.Body({mass:f.isCan?.34:f.isFoil?.065:.22,material:productMat,
-    position:new CANNON.Vec3(x,y-.10,.35),linearDamping:f.isFoil?.28:.12,angularDamping:.28,
-    allowSleep:true,sleepSpeedLimit:.18,sleepTimeLimit:.24});
-  // Box proxy also bounds the rounded cylinder conservatively.
-  body.addShape(new CANNON.Box(new CANNON.Vec3(f.isFoil?.52:.48,.90,f.isCan?.46:.28)));
-  body.quaternion.setFromEuler(.24,0,-.045);
-  body.velocity.set(0,-.2,.35);
-  body.angularVelocity.set(.65,0,f.isCan?-1.35:-1.05);
+  world.allowSleep=true;world.solver.iterations=16;
+  const pm=new CANNON.Material('pack'),sm=new CANNON.Material('bay');
+  world.addContactMaterial(new CANNON.ContactMaterial(pm,sm,{friction:f.isFoil?.55:.39,restitution:f.isCan?.19:f.isFoil?.035:.09,contactEquationStiffness:1e7,contactEquationRelaxation:3}));
+  function fixed(half,pos){world.addBody(new CANNON.Body({mass:0,material:sm,shape:new CANNON.Box(new CANNON.Vec3(...half)),position:new CANNON.Vec3(...pos)}));}
+  fixed([(right-left)/2,.12,1.7],[(left+right)/2,floor-.12,0]);
+  fixed([.1,1.4,1.7],[left-.1,floor+1.25,0]);
+  fixed([.1,1.4,1.7],[right+.1,floor+1.25,0]);
+  fixed([(right-left)/2,1.4,.1],[(left+right)/2,floor+1.25,-1.6]);
+  fixed([(right-left)/2,1.4,.1],[(left+right)/2,floor+1.25,1.6]);
+  const body=new CANNON.Body({mass,material:pm,shape:new CANNON.Box(new CANNON.Vec3(hw,hh,hd)),position:new CANNON.Vec3(destX,Math.max(top+.65,floor+1.10),.12),linearDamping:.38,angularDamping:.55,allowSleep:true,sleepSpeedLimit:.22,sleepTimeLimit:.18});
+  body.quaternion.setFromEuler(.08,0,-Math.PI/2+.11);
+  body.velocity.set(0,-2.4,0);body.angularVelocity.set(0,0,-.55);
   world.addBody(body);
-  return {world,body,unit,left,right,floor,guideY,x,y,accumulator:0,last:null,steps:0};
+  const land=[snapshot(body)];
+  let contact=false;
+  body.addEventListener('collide',()=>{contact=true});
+  for(let n=0;n<144;n++){
+   world.step(STEP);land.push(snapshot(body));
+   if(contact&&n>30&&(body.sleepState===CANNON.Body.SLEEPING||(body.velocity.length()<.14&&body.angularVelocity.length()<.18)))break;
+  }
+  const last=land[land.length-1];
+  if(!contact||last.y<floor-.1||last.y>floor+1.12)throw Error('Pickup collision did not settle in bay');
+  return {unit,drop,dropTime,transfer,land,landTime:(land.length-1)*STEP,contact};
  }
  function beginFlight(i){
   if(!renderer||!grid.classList.contains('ed-webgl-ready')||!products[i])return null;
@@ -192,7 +206,7 @@ if(grid) {
   return new Promise(resolve=>{
    const style=styles[i];
    flight={i,resolve,start:performance.now(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    push:440,isCan:style==='silver'||style==='redcan',isFoil:style==='foil',physics:null,settled:false};
+    push:340,isCan:style==='silver'||style==='redcan',isFoil:style==='foil',physics:null,settled:false};
    schedule();
   });
  }
@@ -233,50 +247,36 @@ if(grid) {
   if(flight){
    const f=flight,box=local(slots[f.i].getBoundingClientRect()),p=products[f.i];
    const originalRot=p.rotation.clone(),originalPos=p.position.clone(),originalScale=p.scale.clone();
-   const unit=box.h/2.06;
-   let cx=box.x+box.w/2,cy=box.y+box.h/2;
-   let rot=new THREE.Quaternion().setFromEuler(originalRot);
-   if(elapsed<f.push){
-    const u=ease(clamp(elapsed/f.push));cy+=box.h*.045*u;
-    rot.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.24*u,0,-.045*u)));
-   }else{
+   try{
     if(!f.physics)f.physics=createPhysics(f,box,trayMask,glassMask);
-    const ph=f.physics;
-    if(!f.settled){
-     const dt=f.reduced?5.0:Math.min(.10,Math.max(0,(now-(ph.last??now-16.7))/1000));
-     ph.last=now;ph.accumulator+=dt;
-     const step=1/120;
-     while(ph.accumulator>=step&&ph.steps<600){
-      ph.world.step(step);ph.accumulator-=step;ph.steps++;
-      // The guide confines depth; no sideways attraction to the tray.
-      if(ph.body.position.z>1.3)ph.body.velocity.z=Math.min(0,ph.body.velocity.z);
-     }
-     const pos=ph.body.position;
-     const inside=pos.x>ph.left+.25&&pos.x<ph.right-.25&&pos.y<ph.floor+1.6;
-     if(inside&&(ph.body.sleepState===CANNON.Body.SLEEPING||(ph.steps>240&&ph.body.velocity.length()<.24)||ph.steps>=600)){
-      f.settled=true;f.resolve?.(true);f.resolve=null;
-     }else if(ph.steps>=600||pos.y<ph.floor-3){
-      // A missed guide is a failed physical run, not a teleport.
-      const resolve=f.resolve;flight=null;resolve?.(false);
-     }
+    const ph=f.physics,release=f.push/1000,arrival=release+ph.dropTime+ph.transfer,total=arrival+ph.landTime;
+    const t=f.settled||f.reduced?total:Math.min(elapsed/1000,total);
+    let cx=box.x+box.w/2,cy=box.y+box.h/2,clip=glassMask,visible=true;
+    const originalQ=new THREE.Quaternion().setFromEuler(originalRot);
+    let rot=originalQ.clone(),stage='release';
+    if(t<release){
+     const u=ease(clamp(t/release));cy+=box.h*.034*u;
+     rot.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.14*u,0,-.055*u)));
+    }else if(t<release+ph.dropTime){
+     const s=samplePath(ph.drop,t-release);cx=s.x*ph.unit;cy=-s.y*ph.unit;rot=s.q.multiply(originalQ);stage='shaft';
+    }else if(t<arrival){
+     visible=false;stage='concealed';
+    }else{
+     const s=samplePath(ph.land,t-arrival);cx=s.x*ph.unit;cy=-s.y*ph.unit;rot=s.q.multiply(originalQ);
+     clip={x:trayMask.x+trayMask.w*.015,y:trayMask.y+trayMask.h*.035,w:trayMask.w*.97,h:trayMask.h*.83};
+     stage=t>=total?'landed':'landing';
     }
-    const pos=ph.body.position,q=ph.body.quaternion;
-    cx=pos.x*ph.unit;cy=-pos.y*ph.unit;
-    rot=new THREE.Quaternion(q.x,q.y,q.z,q.w).multiply(new THREE.Quaternion().setFromEuler(originalRot));
-   }
-   if(flight){
-    const viewH=box.h*1.65,viewW=Math.max(box.w*1.7,viewH);
-    p.quaternion.copy(rot);p.scale.copy(originalScale).multiplyScalar(box.h/viewH);
-    key.intensity=2.2;
-    scene.add(p);
-    const moving={x:cx-viewW/2,y:cy-viewH/2,w:viewW,h:viewH};
-    // Vertical fall along the original column. Metal below the glass
-    // conceals the transition to the chute. Constant projected size.
-    drawAt(p,moving,glassMask);
-    const lip={x:trayMask.x+trayMask.w*.015,y:trayMask.y+trayMask.h*.035,w:trayMask.w*.97,h:trayMask.h*.83};
-    drawAt(p,moving,lip);
-    scene.remove(p);p.rotation.copy(originalRot);p.position.copy(originalPos);p.scale.copy(originalScale);
-   }
+    root.dataset.edDispensePhase=stage;
+    if(visible){
+     const viewH=box.h*1.72,viewW=Math.max(box.w*1.8,viewH);
+     p.quaternion.copy(rot);p.scale.copy(originalScale).multiplyScalar(box.h/viewH);
+     key.intensity=stage==='shaft'?1.65:2.2;
+     scene.add(p);
+     drawAt(p,{x:cx-viewW/2,y:cy-viewH/2,w:viewW,h:viewH},clip);
+     scene.remove(p);p.rotation.copy(originalRot);p.position.copy(originalPos);p.scale.copy(originalScale);
+    }
+    if(t>=total&&!f.settled){f.settled=true;f.resolve?.(true);f.resolve=null;}
+   }catch(error){scene.remove(p);p.rotation.copy(originalRot);p.position.copy(originalPos);p.scale.copy(originalScale);flight=null;root.dataset.edDispensePhase='fallback';f.resolve?.(false);}
   }
   renderer.setScissorTest(false);grid.classList.add('ed-webgl-ready');
   if(flight&&!flight.settled)schedule();

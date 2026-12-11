@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-cannon-pickup]
+    branches: [fix/dealer-drop-shaft]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -75,7 +75,9 @@ jobs:
                 await page.waitForTimeout(650);
                 await page.locator('.ed-machine').screenshot({path:'dealer-check/'+engine+'-dispense-midflight.png'});
                 assert(await page.locator('#ed-lesson').isHidden());
-                await page.locator('.ed-pickup').waitFor({state:'visible',timeout:15000});
+                await page.locator('.ed-pickup').waitFor({state:'visible',timeout:5000});
+                const phase=await page.locator('#english-dealer').getAttribute('data-ed-dispense-phase');
+                if(await page.locator('.ed-window').evaluate(e=>e.classList.contains('ed-webgl-ready'))) assert.equal(phase,'landed','3D delivery reaches physical bay rather than falling back');
                 assert(await page.locator('#ed-lesson').isHidden());
                 assert(await page.locator('#english-dealer').evaluate(e=>!e.classList.contains('ed-dispensing')));
                 await page.locator('.ed-machine').screenshot({path:'dealer-check/'+engine+'-pickup.png'});

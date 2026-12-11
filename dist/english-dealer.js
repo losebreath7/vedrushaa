@@ -109,30 +109,34 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 // CSS/SVG fallback follows the same release, accelerated descent and landing
 // sequence if the browser cannot initialize WebGL. Each layer clips to its opening.
 function fallbackDispense(i,run){
- const slot=slots[i].getBoundingClientRect(),housing=machine.getBoundingClientRect(),opening=root.querySelector('.ed-glass'),g=opening.getBoundingClientRect(),t=tray.getBoundingClientRect();
- const reduced=reducedMotion.matches;
- const w=slot.width,h=slot.height,tx=Math.max(t.left+h*.55,Math.min(slot.left+w/2,t.right-h*.55)),ty=t.top+t.height*.60;
- const makeLayer=(parent,bounds)=>{
-  const layer=document.createElement('div');layer.className='ed-flight-fallback';
-  const product=pack(i,'ed-flight-product');layer.append(product);parent.append(layer);
-  product.style.width=w+'px';product.style.height=h+'px';
-  const sx=slot.left-bounds.left,sy=slot.top-bounds.top,ex=tx-w/2-bounds.left,ey=ty-h/2-bounds.top;
-  const landedScale=1;
-  const frames=[
-   {offset:0,transform:'translate('+sx+'px,'+sy+'px) rotate(0deg)'},
-   {offset:.29,transform:'translate('+sx+'px,'+(sy+h*.12)+'px) rotate(-8deg) scale(1.05)'},
-   {offset:.48,transform:'translate('+sx+'px,'+(sy+(ey-sy)*.23)+'px) rotate(-30deg)'},
-   {offset:.65,transform:'translate('+sx+'px,'+(ey-h*.25)+'px) rotate(-55deg)'},
-   {offset:.78,transform:'translate('+ex+'px,'+ey+'px) rotate(-82deg)'},
-   {offset:.87,transform:'translate('+ex+'px,'+(ey-h*.07)+'px) rotate(-78deg)'},
-   {offset:1,transform:'translate('+ex+'px,'+ey+'px) rotate(-88deg) scale('+landedScale+')'}
-  ];
-  const anim=product.animate(frames,{duration:reduced?0:1450,fill:'forwards',easing:'linear'});
-  fallbackAnimations.push(anim);return anim.finished.catch(()=>{});
+ const slot=slots[i].getBoundingClientRect(),opening=root.querySelector('.ed-glass'),g=opening.getBoundingClientRect(),t=tray.getBoundingClientRect();
+ const reduced=reducedMotion.matches,w=slot.width,h=slot.height;
+ const tx=Math.max(t.left+h*.55,Math.min(slot.left+w/2,t.right-h*.55)),ty=t.top+t.height*.86-w*.42;
+ const layer=(parent,bounds)=>{
+  const div=document.createElement('div');div.className='ed-flight-fallback';
+  const product=pack(i,'ed-flight-product');div.append(product);parent.append(div);
+  product.style.width=w+'px';product.style.height=h+'px';return product;
  };
- const coil=slots[i].animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:reduced?0:440});
- fallbackAnimations.push(coil);
- return Promise.all([makeLayer(opening,g),makeLayer(tray,t)]).then(()=>run===dispenseRun);
+ const shaft=layer(opening,g),bay=layer(tray,t);
+ const sx=slot.left-g.left,sy=slot.top-g.top,ex=tx-w/2-t.left,ey=ty-h/2-t.top;
+ const shaftFrames=[
+  {offset:0,transform:'translate('+sx+'px,'+sy+'px) rotate(0deg)'},
+  {offset:.32,transform:'translate('+sx+'px,'+(sy+h*.035)+'px) rotate(-4deg)'},
+  {offset:.6,transform:'translate('+sx+'px,'+(sy+(g.height+h-sy)*.19)+'px) rotate(-28deg)'},
+  {offset:1,transform:'translate('+sx+'px,'+(g.height+h)+'px) rotate(-86deg)'}
+ ];
+ const bayFrames=[
+  {offset:0,transform:'translate('+ex+'px,'+(-h*1.15)+'px) rotate(-82deg)',opacity:0},
+  {offset:.03,transform:'translate('+ex+'px,'+(-h*1.15)+'px) rotate(-82deg)',opacity:1},
+  {offset:.46,transform:'translate('+ex+'px,'+ey+'px) rotate(-90deg)',opacity:1},
+  {offset:.63,transform:'translate('+ex+'px,'+(ey-h*.065)+'px) rotate(-86deg)',opacity:1},
+  {offset:1,transform:'translate('+ex+'px,'+ey+'px) rotate(-90deg)',opacity:1}
+ ];
+ const duration=reduced?0:Math.round(340+Math.sqrt(2*Math.max(0,g.bottom-slot.top)/(h*19))*1000);
+ const a=shaft.animate(shaftFrames,{duration,fill:'forwards',easing:'linear'});
+ const b=bay.animate(bayFrames,{delay:reduced?0:duration+170,duration:reduced?0:420,fill:'both'});
+ fallbackAnimations.push(a,b);
+ return Promise.all([a.finished.catch(()=>{}),b.finished.catch(()=>{})]).then(()=>run===dispenseRun);
 }
 function cancelDispense(){
  dispenseRun++;

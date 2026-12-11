@@ -536,3 +536,8 @@
  #english-dealer .ed-vend-label {font-size:3cqw}
  #english-dealer .ed-vend-arrow {font-size:4cqw}
 }
+
+/* Exact outlined glyph exported from Figma 378:299, original 25 × 22 SVG. */
+#english-dealer .ed-vend-arrow {display:inline-flex;align-items:center;justify-content:center;width:2.002427cqw;height:2.487864cqw;flex:none;line-height:0}
+#english-dealer .ed-vend-arrow img {display:block;width:1.516990cqw;height:1.334951cqw;max-width:none;object-fit:contain;pointer-events:none}
+@media(max-width:760px) and (orientation:portrait){#english-dealer .ed-vend-arrow{width:3.88cqw;height:4.82cqw}#english-dealer .ed-vend-arrow img{width:2.94cqw;height:2.59cqw}}

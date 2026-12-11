@@ -185,9 +185,9 @@ async function select(i) {
  if(run!==dispenseRun||!busy||!landed)return;
  root.classList.remove('ed-dispensing');
  pickupReady=true;pickup.hidden=false;root.classList.add('ed-pickup-ready');
- vend.innerHTML='<span class="ed-vend-content"><span class="ed-vend-label">ЗАБРАТЬ УРОК</span><span class="ed-vend-arrow" aria-hidden="true">→</span></span>';vend.disabled=false;
+ vend.innerHTML='<span class="ed-vend-content"><span class="ed-vend-label">ЗАБРАТЬ УРОК</span><span class="ed-vend-arrow" aria-hidden="true"><img src="ed-vend-arrow.svg" width="25" height="22" alt="" draggable="false"></span></span>';vend.disabled=false;
  status.textContent='ЗАБЕРИ УПАКОВКУ';
- if(testMode){tested.add(i);testMessage(num(i)+' READY · '+(root.dataset.edDispensePhase==='landed'?'3D':'SVG')+' · CLICK TRAY OR NEXT PRODUCT');render();vend.innerHTML='<span class="ed-vend-content"><span class="ed-vend-label">ЗАБРАТЬ УРОК</span><span class="ed-vend-arrow" aria-hidden="true">→</span></span>';status.textContent='ЗАБЕРИ УПАКОВКУ';}
+ if(testMode){tested.add(i);testMessage(num(i)+' READY · '+(root.dataset.edDispensePhase==='landed'?'3D':'SVG')+' · CLICK TRAY OR NEXT PRODUCT');render();vend.innerHTML='<span class="ed-vend-content"><span class="ed-vend-label">ЗАБРАТЬ УРОК</span><span class="ed-vend-arrow" aria-hidden="true"><img src="ed-vend-arrow.svg" width="25" height="22" alt="" draggable="false"></span></span>';status.textContent='ЗАБЕРИ УПАКОВКУ';}
 
 }
 

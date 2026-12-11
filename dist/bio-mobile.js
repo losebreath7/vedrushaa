@@ -7,12 +7,11 @@
   const note=panel.querySelector('.bio-note'),intro=panel.querySelector('.bio-intro');
   let frame=0;
   function fitArt(){
-    if(!mobile.matches){panel.style.removeProperty('--bio-art-fit');return;}
+    if(!mobile.matches){panel.style.removeProperty('--bio-text-bottom');return;}
     if(panel.hidden||!panel.clientHeight||!note||!intro)return;
     const textBottom=Math.max(note.offsetTop+note.offsetHeight,intro.offsetTop+intro.offsetHeight);
-    const maxWidth=Math.max(0,(panel.clientHeight-textBottom-8)*402/480);
-    const value=maxWidth.toFixed(3)+'px';
-    if(panel.style.getPropertyValue('--bio-art-fit')!==value)panel.style.setProperty('--bio-art-fit',value);
+    const value=textBottom.toFixed(3)+'px';
+    if(panel.style.getPropertyValue('--bio-text-bottom')!==value)panel.style.setProperty('--bio-text-bottom',value);
   }
   function update(){
     frame=0;

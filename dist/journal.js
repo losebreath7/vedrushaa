@@ -19,6 +19,7 @@ async function openJournal() {
     pages,
     label: 'Vedrushaa — The Method Issue',
     layout: 'auto',
+    bleed: matchMedia('(max-width:700px)').matches,
     pageAspect: 1377 / 1000,
     loop: false,
     preload: 2,

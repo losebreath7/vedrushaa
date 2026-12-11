@@ -92,7 +92,12 @@ if(grid) {
   for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){
    const a=j*(n+1)+k,b=a+n+1;indices.push(a,b,a+1,b,b+1,a+1);
   }
-  // Seal the top and bottom using the same continuous surface.
+  // Close the carton at its existing bottom perimeter, not with a second
+  // bevelled box: overlapping coplanar faces caused a bright corner seam.
+  const sideIndexCount=indices.length;
+  const bottomCenter=pos.length/3;
+  pos.push(0,rings[0][0],0);uv.push(.5,0);
+  for(let k=0;k<n;k++)indices.push(bottomCenter,k,k+1);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
   // Front panels carry ink; the gable and sealing strip stay unprinted.
   for(let j=0;j<rings.length-1;j++){
@@ -100,9 +105,9 @@ if(grid) {
    geo.addGroup((j*n+2)*6,(n/2-4)*6,j<3?1:0);
    geo.addGroup((j*n+n/2-2)*6,(n/2+2)*6,0);
   }
+  geo.addGroup(sideIndexCount,n*3,0);
   g.add(mesh(geo,[paper,printed]));
   g.add(mesh(roundedBox(.94,.025,.12,.005),paper,0,.92,0));
-  g.add(mesh(roundedBox(.96,.025,.55,.008),paper,0,-.89,0));
   g.rotation.y=-.095;g.rotation.x=.006;
   return g;
  }

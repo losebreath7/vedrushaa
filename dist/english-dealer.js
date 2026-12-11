@@ -41,7 +41,7 @@ const slots = names.map((name, i) => {
  button.className = 'ed-slot';
  const label = document.createElement('span');
  label.textContent = num(i);
- button.append(pack(i,'ed-pack'), label);
+ const lock=document.createElement('span');lock.className='ed-lock';lock.setAttribute('aria-hidden','true');lock.hidden=true;lock.innerHTML='<svg viewBox="0 0 16 18" width="16" height="18" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="7.5" width="10" height="8" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M5 7.5V5a3 3 0 0 1 6 0v2.5M8 11v1.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';button.append(pack(i,'ed-pack'), label,lock);
  button.addEventListener('click', () => select(i));
  grid.append(button);
  return button;
@@ -72,11 +72,14 @@ function render() {
  slots.forEach((slot, i) => {
    const available = (!busy || (testMode && pickupReady)) && (testMode || i === done);
    slot.disabled = !available;
+   const locked=!testMode&&i>done;
+   slot.classList.toggle('is-locked',locked);
+   slot.querySelector('.ed-lock').hidden=!locked;
    slot.classList.toggle('is-empty', (!testMode && i < done) || i === selected);
    if (available) slot.setAttribute('aria-current', 'step');
    else slot.removeAttribute('aria-current');
 
-   slot.setAttribute('aria-label', (available ? 'Забрать урок ' : 'Урок ') + num(i) + ' — ' + names[i]);
+   slot.setAttribute('aria-label', (available ? 'Забрать урок ' : locked ? 'Заблокирован урок ' : 'Урок ') + num(i) + ' — ' + names[i]);
  });
 }
 const lessons = [

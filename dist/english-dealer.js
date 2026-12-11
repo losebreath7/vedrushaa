@@ -275,11 +275,24 @@ window.addEventListener('vedrushaa:scene-change', event => {
  if (!playing && !dialog.open) leaveLesson();
 });
 
+function updateChatScrollEdges(){
+ const remaining=log.scrollHeight-log.clientHeight-log.scrollTop;
+ log.style.setProperty('--ed-fade-top',log.scrollTop>2?'14px':'0px');
+ log.style.setProperty('--ed-fade-bottom',remaining>2?'14px':'0px');
+}
+function scrollChatToEnd(){
+ log.scrollTop=log.scrollHeight;
+ updateChatScrollEdges();
+}
+log.addEventListener('scroll',updateChatScrollEdges,{passive:true});
+const chatScrollObserver=new ResizeObserver(updateChatScrollEdges);
+chatScrollObserver.observe(log);
+chatScrollObserver.observe(messages);
 function message(text, user = false) {
  const entry=document.createElement('div');entry.className=user?'ed-message ed-message-user':'ed-message ed-message-assistant';
  if(!user){const author=document.createElement('span');author.className='ed-message-author';author.textContent='ассистент';entry.append(author);}
  const bubble=document.createElement('p');if(user)bubble.className='ed-reply';bubble.textContent=text;entry.append(bubble);messages.append(entry);
- log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight;});
+ scrollChatToEnd();requestAnimationFrame(scrollChatToEnd);
 }
 
 function fitChatToViewport() {
@@ -351,7 +364,7 @@ homework.onclick = () => {
  if(!messages.children.length)message(selected===0?'Кого ты видишь на поляне?\nНачни ответ с I see и назови животное.':lessons[selected].task);
  form.hidden=false;back.hidden=false;back.textContent='К видео';back.classList.add('ed-back-practice');
  transitionPractice(true,()=>{
-  fitChatToViewport();log.scrollTop=log.scrollHeight;
+  fitChatToViewport();scrollChatToEnd();
   chat.querySelector('h3').focus({preventScroll:true});
  });
  fitChatToViewport();

@@ -5,7 +5,7 @@ on:
   pull_request:
     paths:
       - 'dist/bio-mobile*'
-      - 'dist/kate-mobile-173-78.png'
+      - 'dist/kate-mobile-hd.png'
       - 'dist/index.html'
       - '.github/workflows/mobile-bio-check.yml'
 jobs:
@@ -45,14 +45,14 @@ jobs:
                 const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect().toJSON();
                 const img=q('.bio-girl img');await img.decode();
                 const style=getComputedStyle(q('#kate .bio-panel h2'));
-                return {panel:b('.bio-panel'),title:b('#kate .bio-panel h2'),intro:b('.bio-intro'),note:b('.bio-note'),art:b('.bio-girl img'),menu:b('#menu'),src:img.currentSrc,asset:[img.naturalWidth,img.naturalHeight],titleSize:parseFloat(style.fontSize),titleWeight:style.fontWeight,align:style.textAlign,bg:getComputedStyle(q('.bio-panel')).backgroundColor,scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,storyPages:document.querySelectorAll('#kate .story-page').length};
+                return {panel:b('.bio-panel'),title:b('#kate .bio-panel h2'),intro:b('.bio-intro'),note:b('.bio-note'),art:b('.bio-girl'),image:b('.bio-girl img'),menu:b('#menu'),src:img.currentSrc,asset:[img.naturalWidth,img.naturalHeight],titleSize:parseFloat(style.fontSize),titleWeight:style.fontWeight,align:style.textAlign,bg:getComputedStyle(q('.bio-panel')).backgroundColor,scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,storyPages:document.querySelectorAll('#kate .story-page').length};
               });
               console.log(engine,width,height,JSON.stringify(result));
               assert(result.storyPages>1);
               assert(result.scrollWidth<=result.clientWidth+1);
               if(mobile){
-                assert(result.src.endsWith('/kate-mobile-173-78.png'));
-                assert.deepEqual(result.asset,[402,480]);
+                assert(result.src.endsWith('/kate-mobile-hd.png'));
+                assert.deepEqual(result.asset,[1314,2886]);
                 assert(Math.abs(result.titleSize-width*38/402)<.5);
                 assert(result.titleWeight==='900'&&result.align==='left');
                 assert(result.bg==='rgb(244, 241, 233)');
@@ -62,7 +62,8 @@ jobs:
                 assert(result.note.bottom+5<=result.art.top,'Artwork must start below the text');
                 assert(result.art.bottom>=result.panel.bottom-3 || Math.abs(result.art.width-width)<2,'Artwork reaches viewport bottom or is at full design width');
                 assert(result.art.width<=width+1,'Artwork must not crop the hands horizontally');
-                assert(Math.abs(result.art.width/result.art.height-402/480)<.01);
+                assert(Math.abs(result.image.width/result.image.height-1314/2886)<.01);
+                assert(result.image.height>=result.art.height,'Full source extends beyond the visible slot');
                 if(width===402&&height===874){
                   assert(Math.abs(result.title.left-result.panel.left-20)<2);
                   assert(Math.abs(result.title.top-result.panel.top-99)<2);

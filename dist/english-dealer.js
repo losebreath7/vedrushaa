@@ -229,7 +229,7 @@ start.onclick = () => {
  video.play().catch(() => {});
  homework.focus({preventScroll:true});
 };
-controls.querySelector('.ed-return').onclick = leaveLesson;
+controls.querySelector('.ed-return').onclick = () => returnFromPractice(true);
 window.addEventListener('vedrushaa:scene-change', event => {
  if (event.detail.target === root || !busy) return;
  video.pause();
@@ -253,35 +253,81 @@ log.addEventListener('wheel',e=>e.stopPropagation());
 log.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
 input.addEventListener('input',()=>{input.style.height='26px';input.style.height=Math.min(96,Math.max(26,input.scrollHeight))+'px';});
 
-homework.onclick = () => {
- if (!chat.hidden) return;
- homework.hidden = true;
- video.pause();
- const before = machine.getBoundingClientRect();
- workspace.classList.add('ed-review');
- chat.hidden = false;
- status.textContent='ВЫПОЛНИ ЗАДАНИЕ';
- fitChatToViewport();
- const after = machine.getBoundingClientRect();
- if (after.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-   machine.animate([{transformOrigin:'left center',transform:'translateX(' + (before.x-after.x) + 'px) scaleX(' + before.width/after.width + ')'}, {transformOrigin:'left center',transform:'none'}], {duration:420,easing:'ease-out'});
-   chat.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:420});
+// FLIP: animate the same live machine and video, never a cloned player.
+// Uniform scale preserves the cabinet, typography and video proportions.
+let practiceMotion=null;
+const practiceTiming={duration:650,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
+function stopPracticeMotion(){
+ if(!practiceMotion)return;
+ for(const animation of practiceMotion)animation.cancel();
+ practiceMotion=null;
+ delete workspace.dataset.edTransition;
+}
+function animateMachine(from,to){
+ if(!from.width||!to.width)return null;
+ const scale=from.width/to.width;
+ return machine.animate([
+  {transformOrigin:'0 0',transform:'translate('+ (from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+scale+')'},
+  {transformOrigin:'0 0',transform:'none'}
+ ],practiceTiming);
+}
+function transitionPractice(open,complete){
+ if(practiceMotion)return;
+ const motion= !reducedMotion.matches && innerWidth>760 && typeof machine.animate==='function';
+ if(!motion){
+  workspace.classList.toggle('ed-review',open);chat.hidden=!open;complete();return;
  }
+ const from=machine.getBoundingClientRect();
+ const chatFrom=chat.getBoundingClientRect();
+ workspace.classList.toggle('ed-review',open);
+ if(open)chat.hidden=false;
+ else chat.hidden=true;
+ const to=machine.getBoundingClientRect();
+ const animations=[];
+ const move=animateMachine(from,to);if(move)animations.push(move);
+ if(open){
+  animations.push(chat.animate([{opacity:0,transform:'translateX(64px)'},{opacity:1,transform:'none'}],practiceTiming));
+ }else{
+  // Keep the real panel visually in place while it exits the flex layout.
+  chat.hidden=false;
+  const previous=chat.getAttribute('style');
+  const restore=()=>{if(previous===null)chat.removeAttribute('style');else chat.setAttribute('style',previous);};
+  Object.assign(chat.style,{position:'fixed',left:chatFrom.left+'px',top:chatFrom.top+'px',width:chatFrom.width+'px',height:chatFrom.height+'px',maxHeight:'none',margin:'0',zIndex:'5',pointerEvents:'none'});
+  const out=chat.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(64px)'}],practiceTiming);
+  animations.push(out);
+  out.finished.then(()=>{chat.hidden=true;restore();},()=>{chat.hidden=true;restore();});
+ }
+ practiceMotion=animations;workspace.dataset.edTransition=open?'opening':'closing';
+ Promise.allSettled(animations.map(animation=>animation.finished)).then(()=>{
+  if(practiceMotion!==animations)return;
+  stopPracticeMotion();complete();
+ });
+}
+homework.onclick = () => {
+ if (!chat.hidden||practiceMotion||!lessons[selected]) return;
+ homework.hidden=true;video.pause();
+ status.textContent='ВЫПОЛНИ ЗАДАНИЕ';
  chat.querySelector('h3').textContent=names[selected]+'.';
  chat.querySelector('.ed-chat-index').textContent=num(selected)+' / PRACTICE';
  if(!messages.children.length)message(selected===0?'Кого ты видишь на поляне?\nНачни ответ с I see и назови животное.':lessons[selected].task);
  form.hidden=false;back.hidden=false;back.textContent='К видео';back.classList.add('ed-back-practice');
- chat.querySelector('h3').focus({preventScroll:true});
+ transitionPractice(true,()=>{
+  fitChatToViewport();log.scrollTop=log.scrollHeight;
+  chat.querySelector('h3').focus({preventScroll:true});
+ });
+ fitChatToViewport();
 };
 
-back.onclick = () => {
- if (done > selected) return leaveLesson();
- workspace.classList.remove('ed-review');
- chat.hidden = true;
- status.textContent='УРОК '+num(selected);
- homework.hidden = false;
- homework.focus({preventScroll:true});
-};
+function returnFromPractice(toGallery=false){
+ if(practiceMotion)return;
+ if(chat.hidden){if(toGallery)leaveLesson();return;}
+ transitionPractice(false,()=>{
+  if(toGallery||done>selected){leaveLesson();return;}
+  status.textContent='УРОК '+num(selected);
+  homework.hidden=false;homework.focus({preventScroll:true});
+ });
+}
+back.onclick=()=>returnFromPractice(done>selected);
 
 input.addEventListener('keydown', event => {
  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {

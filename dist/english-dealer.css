@@ -212,3 +212,107 @@
  .ed-tray {left:57%;top:89%;width:38%;height:7%}
  .ed-tray .ed-drop {max-height:8cqw}
 }
+
+/* Industrial housing, independently authored from the visual reference.
+   A 1648 × 928 stage includes the feet and the surrounding studio space. */
+#english-dealer {background:#1b1918}
+.ed-machine {
+  border-radius:0;box-shadow:none;
+  background:radial-gradient(ellipse at 50% 93%,#3a2c25 0%,#201c19 39%,#1b1918 76%);
+}
+.ed-machine::before {
+  inset:3.1% 4.45% 6.05%;
+  border-radius:2.55cqw;z-index:-1;opacity:1;mix-blend-mode:normal;
+  background:
+    linear-gradient(90deg,transparent 73.48%,#59494170 73.50%,#eee4da66 73.56%,transparent 73.62%),
+    linear-gradient(180deg,transparent 11.6%,#6b5b5066 11.65%,#e9dfd559 11.78%,transparent 11.9%),
+    linear-gradient(0deg,#ad9d92 0%,#c9b9ae 18%,#b1a197 48%,#c5b7ad 80%,#b9aaa0 100%);
+  border:1px solid #d5c9c1;
+  box-shadow:inset 0 .11cqw .15cqw #fff9,inset .25cqw 0 .5cqw #f2e6d9aa,inset -.22cqw -.15cqw .7cqw #695b5480,0 .65cqw 1cqw #0009;
+}
+.ed-machine::after {
+  content:"";position:absolute;z-index:-2;left:8%;right:8%;top:92%;height:6%;
+  background:linear-gradient(90deg,#090909 0 3.8%,transparent 3.8% 96%,#090909 96%);
+  border-radius:.4cqw;filter:drop-shadow(0 .55cqw .4cqw #0009);pointer-events:none;
+}
+.ed-sign b {font-weight:800}
+.ed-glass {
+  border-radius:2.75cqw;
+  background:radial-gradient(ellipse at 50% 3%,#503025 0%,#1b1310 33%,#100e0d 67%,#100e0d 100%);
+  box-shadow:0 0 0 .105cqw #30251f,0 .18cqw .15cqw .19cqw #f3e8df,
+  inset 0 0 0 .38cqw #221b18,inset 0 0 0 .7cqw #120f0e,inset 0 0 0 .83cqw #514239,
+  inset 0 1.1cqw 1.9cqw #000c,inset 0 -1cqw 1.4cqw #0009;
+}
+.ed-glass::before {
+  inset:2.8% 3%;border-radius:1.75cqw;
+  background:
+   linear-gradient(180deg,transparent 0 36.0%,#342b24 36.15%,#1d1814 37.05%,#080706 37.3% 39.4%,transparent 39.6% 65.2%,#332a23 65.35%,#1d1814 66.25%,#080706 66.5% 68.5%,transparent 68.7% 92.4%,#30271f 92.55%,#1d1814 93.4%,#080706 93.7% 96%,transparent 96.2%),
+   radial-gradient(ellipse at 50% 0%,#b35b3140,transparent 60%),
+   linear-gradient(90deg,#15100d,#1d1612 48%,#100d0b);
+  box-shadow:inset 0 .2cqw 1.5cqw #0009;
+}
+.ed-glass::after {
+  inset:2.3%;border-radius:2cqw;z-index:4;
+  background:linear-gradient(111deg,#fff1,transparent 8% 71%,#ffe8d506 85%,transparent 90%),
+   linear-gradient(180deg,#fbd7ad08,transparent 20% 85%,#0002);
+  box-shadow:inset 0 0 .7cqw #d9b69b17;
+}
+.ed-light {
+  position:absolute;z-index:3;pointer-events:none;left:12.5%;right:12.5%;top:4.7%;height:1.7%;
+  border-radius:0 0 1cqw 1cqw;background:#fff2d6;
+  box-shadow:0 0 .22cqw #fff4e2,0 .1cqw .45cqw #ffb677,0 .35cqw 1.15cqw #f7783c,
+    0 .8cqw 2.7cqw #f0843c88;
+}
+.ed-slot::before {display:none}
+.ed-slot::after {
+  content:"";position:absolute;left:18%;right:18%;bottom:0;height:24%;z-index:3;pointer-events:none;
+  border:.17cqw solid #5b5149;border-bottom:0;border-radius:52% 52% 0 0;
+  box-shadow:inset .08cqw .08cqw .08cqw #f1e2ca66,0 -.08cqw .12cqw #000,0 .08cqw .12cqw #000;
+  background:linear-gradient(90deg,#0002,transparent 30% 70%,#0003);
+}
+#english-dealer .ed-pack {filter:drop-shadow(.15cqw .12cqw .18cqw #0009)}
+.ed-slot span {top:calc(100% + .12cqw);font-size:.77cqw}
+.ed-panel {
+  border-radius:2.25cqw;
+  background:radial-gradient(ellipse at 67% -2%,#f8392b9c,transparent 21%),
+    radial-gradient(ellipse at 48% 47%,#cabbb0,#b4a296 78%,#9f8c80);
+  box-shadow:0 0 0 .105cqw #4b3b32,0 .12cqw 0 .21cqw #f4e3d6,
+    inset 0 0 0 .16cqw #7c6a5e,inset 0 .17cqw .58cqw #46342a,
+    inset 0 -.22cqw .42cqw #fff0e2b3;
+}
+.ed-panel::before {opacity:.15}
+.ed-panel-symbol {
+  position:absolute;left:43.9%;top:9%;width:12.2%;height:12%;color:#211b18;
+}
+#english-dealer .ed-vend {
+  border-radius:3cqw;
+  background:
+    radial-gradient(ellipse at 54% 0%,#ffb3a8 0%,#f22a1f 4%,transparent 38%),
+    radial-gradient(ellipse at 51% 100%,#e93627 0%,#8d1b14 35%,transparent 65%),
+    linear-gradient(180deg,#3b0a08,#5c100c 45%,#290605);
+  box-shadow:0 0 0 .1cqw #5d1611,0 .1cqw 0 .19cqw #eec1ad,
+    0 .15cqw .6cqw #f34c3655,0 .65cqw 1.7cqw #f0472d33,
+    inset 0 0 0 .13cqw #a43428,inset 0 .12cqw .2cqw #fe5a44,inset 0 -.12cqw .3cqw #ff4526;
+}
+.ed-tray {
+  border-radius:1.15cqw;
+  background:radial-gradient(ellipse at 47% 100%,#ffb6a1 0%,#f13a29 3%,#742319 13%,transparent 43%),
+    radial-gradient(ellipse at 46% 0%,#eb362b 0%,#5f211b 8%,transparent 38%),
+    linear-gradient(180deg,#241a17,#100d0c 40%,#1a1310 87%,#5a332b);
+  box-shadow:0 0 0 .105cqw #211a16,0 .13cqw 0 .18cqw #eadbd0,
+    inset 0 0 0 .18cqw #806e5f,inset 0 .4cqw .6cqw #000,inset 0 -.24cqw .45cqw #b56b4f;
+}
+.ed-product-render {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.ed-window.ed-webgl-ready .ed-pack {opacity:0}
+.ed-playing .ed-light {opacity:.4}
+@media(max-width:760px) and (orientation:portrait){
+ .ed-machine::before {inset:0 0 3%;border-radius:4cqw}
+ .ed-machine::after {top:95%;height:4%}
+ .ed-glass {border-radius:3cqw}
+ .ed-light {top:1.4%;height:1%;left:10%;right:10%}
+ .ed-glass::before {background:repeating-linear-gradient(180deg,#1d1510 0%,#17120e 17%,#382d23 18%,#090807 19% 20%)}
+ .ed-slot::after {border-width:.4cqw}
+ .ed-slot span {font-size:2.1cqw}
+ .ed-panel-symbol {display:none}
+ #english-dealer .ed-vend {border-radius:4cqw}
+}

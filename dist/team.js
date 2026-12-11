@@ -215,10 +215,11 @@
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i).then(()=>{if(!profile.hidden)overview.focus({preventScroll:true});});}));
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i).then(()=>{if(!profile.hidden)(compact.matches?profile.querySelector('.team-mobile-return'):overview)?.focus({preventScroll:true});});}));
   prev.addEventListener('click',()=>show(requestedIndex-1));
   next.addEventListener('click',()=>show(requestedIndex+1));
   overview.addEventListener('click',back);
+  profile.querySelector('.team-mobile-return')?.addEventListener('click',back);
   section.addEventListener('keydown',e=>{
     if(profile.hidden||e.target===video)return;
     if(e.key==='Escape'){e.preventDefault();back();}

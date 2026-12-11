@@ -649,3 +649,38 @@
   height:calc(var(--ed-machine-w) * 928 / 1648 * .9085);
  }
 }
+
+/* Paid access: keep the free lesson and the physical dispenser intact. */
+#english-dealer .ed-slot .ed-lock{inset:0;align-items:center;justify-content:center;z-index:8;height:100%;width:100%;color:#fff4e8}
+#english-dealer .ed-slot .ed-lock[hidden]{display:none}
+#english-dealer .ed-slot .ed-lock svg{width:clamp(10px,1.05cqw,17px)}
+#english-dealer .ed-slot.is-locked .ed-pack{filter:brightness(.34)}
+#english-dealer .ed-access-actions{position:absolute;left:72.5121%;width:21.4806%;top:80.5%;display:flex;flex-direction:column;gap:.65cqw;z-index:5}
+#english-dealer .ed-access-actions button{height:4.6cqw;border:0;border-radius:999px;font:500 1.36cqw/1 Arial,sans-serif;cursor:pointer;color:#f5e8df;box-shadow:0 0 0 .11cqw #514641,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e55}
+#english-dealer .ed-unlock{background:linear-gradient(#e12d2d,#d01616 50%,#b91010)}
+#english-dealer .ed-login{background:linear-gradient(#99938d,#77716b 55%,#625d58)}
+#english-dealer .ed-access-actions button:hover{filter:brightness(1.12)}
+#english-dealer.ed-playing .ed-access-actions{display:none}
+#english-dealer:not(.ed-playing) .ed-vend{height:8%;top:68.9655%}
+#english-dealer:not(.ed-playing) .ed-access-actions{top:78.5%}
+#ed-access{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #827a74;border-radius:20px;padding:32px;background:linear-gradient(145deg,#45413e,#242221 70%);color:#f4ebe4;font:400 16px/1.35 Arial,sans-serif;box-shadow:0 20px 70px #0008}
+#ed-access::backdrop{background:#0009;backdrop-filter:blur(7px)}
+#ed-access [hidden]{display:none!important}
+#ed-access .ed-access-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.04em;border-bottom:1px solid #ffffff30;padding-bottom:12px}
+#ed-access .ed-access-close{border:0;background:none;color:inherit;font-size:30px;line-height:1;cursor:pointer;padding:0 4px}
+#ed-access h2{font:700 clamp(27px,5vw,39px)/1 Arial,sans-serif;letter-spacing:-.04em;margin:28px 0 12px;color:#f4ebe4}
+#ed-access p{margin:0 0 22px;color:#d4c9c0;font-size:15px}
+#ed-access form{display:grid;gap:14px}
+#ed-access label{display:grid;gap:8px;font-size:12px;letter-spacing:.04em;color:#e3d8ce}
+#ed-access input{box-sizing:border-box;width:100%;height:50px;border:1px solid #81766d;border-radius:9px;padding:0 14px;background:#1e1c1b;color:#fff;font:400 16px Arial,sans-serif}
+#ed-access .ed-access-submit,#ed-access .ed-telegram{width:100%;min-height:50px;border:0;border-radius:999px;background:#d01616;color:#fff;font:500 14px Arial,sans-serif;cursor:pointer}
+#ed-access .ed-access-switch{display:block;border:0;background:none;color:#f4ebe4;text-decoration:underline;font:400 14px Arial,sans-serif;margin:19px auto;cursor:pointer}
+#ed-access .ed-access-notice{font-size:13px;color:#e9b5aa;margin:12px 0}
+#ed-access .ed-access-notice:empty{display:none}
+#ed-access small{display:block;font:400 10px/1.4 Arial,sans-serif;color:#c1b4ab;letter-spacing:.04em}
+@media(max-width:760px) and (orientation:portrait){
+ #english-dealer:not(.ed-playing) .ed-vend{top:74%;height:4.1%}
+ #english-dealer:not(.ed-playing) .ed-access-actions{left:57%;width:38%;top:79.1%;gap:1cqw}
+ #english-dealer .ed-access-actions button{height:6cqw;font-size:2.6cqw}
+ #ed-access{padding:24px}
+}

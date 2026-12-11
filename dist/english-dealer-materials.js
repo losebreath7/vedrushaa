@@ -32,11 +32,11 @@ if(grid) {
  function logoTexture(style){
   const c=document.createElement('canvas');c.width=512;c.height=768;const p=c.getContext('2d');
   p.fillStyle=style==='redstar'?'#ad2017':'#c6b1a3';p.fillRect(0,0,512,768);
-  p.strokeStyle=style==='redstar'?'#eee0d5':'#161413';p.fillStyle='#181614';p.lineWidth=28;p.lineCap='butt';
+  p.strokeStyle=style==='redstar'?'#eee0d5':'#161413';p.fillStyle='#181614';p.lineWidth=29;p.lineCap='butt';
   if(style==='star'||style==='redstar'){
    p.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/4;p.moveTo(256+Math.cos(a)*190,390+Math.sin(a)*190);p.lineTo(256-Math.cos(a)*190,390-Math.sin(a)*190)}p.stroke();
   }else if(style==='oval'){
-   p.strokeStyle='#941e18';p.lineWidth=35;p.beginPath();p.ellipse(256,390,220,82,-.68,0,Math.PI*2);p.stroke();
+   p.strokeStyle='#941e18';p.lineWidth=35;p.beginPath();p.ellipse(256,390,205,79,-.68,0,Math.PI*2);p.stroke();
   }else if(style==='blob'){
    p.beginPath();p.moveTo(512,-60);p.bezierCurveTo(340,-20,300,65,338,148);p.bezierCurveTo(370,230,475,176,550,121);p.closePath();p.fill();
    p.beginPath();p.moveTo(-50,220);p.bezierCurveTo(95,150,216,240,172,349);p.bezierCurveTo(130,438,53,398,38,478);p.lineTo(-50,515);p.closePath();p.fill();
@@ -59,36 +59,57 @@ if(grid) {
    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color,toneMapped:false,side:THREE.DoubleSide}));
    p.material.color.multiplyScalar(intensity);p.position.set(x,y,z);p.rotation.y=ry;room.add(p);
   };
-  panel(4.8,9,0xffeee0,3.2,-2.8,1,3,.48);
-  panel(.45,8,0xffe6d3,.65,3,0,3,-.48);
+  panel(5.5,9,0xffeee0,2.7,-2.8,1,3,.48);
+  panel(.8,8,0xffe6d3,.42,3,0,3,-.48);
   panel(6,.65,0xffc7a1,3.0,0,4,2);
   const pmrem=new THREE.PMREMGenerator(renderer),target=pmrem.fromScene(room,.09);
   room.dispose();pmrem.dispose();return target;
  }
+ // A single continuous carton surface, with UVs on all faces. Printed
+ // ink is part of the laminate, not a floating rectangle in front of it.
  function makeCarton(style){
   const g=new THREE.Group(),red=style==='redstar';
   const baseColor=red?0xad2017:0xc6b1a3;
-  const paper=new THREE.MeshPhysicalMaterial({color:baseColor,roughness:.48,clearcoat:.22,clearcoatRoughness:.48,envMapIntensity:.48});
-  // A continuous bevel joins the body and sloped roof. No contrasting white bands.
-  const shape=new THREE.Shape();
-  shape.moveTo(-.29,-.89);shape.lineTo(.29,-.89);shape.lineTo(.29,.50);
-  shape.lineTo(.065,.79);shape.lineTo(.065,.92);shape.lineTo(-.065,.92);
-  shape.lineTo(-.065,.79);shape.lineTo(-.29,.50);shape.closePath();
-  const geo=new THREE.ExtrudeGeometry(shape,{depth:.91,bevelEnabled:true,bevelSize:.026,bevelThickness:.026,bevelSegments:4,steps:1});
-  geo.translate(0,0,-.455);geo.rotateY(Math.PI/2);
-  g.add(mesh(geo,paper));
-  // Printed front is opaque and shares the same laminate response as the body.
-  const front=new THREE.MeshPhysicalMaterial({color:0xffffff,map:logoTexture(style),roughness:.48,clearcoat:.22,clearcoatRoughness:.48,envMapIntensity:.48});
-  g.add(mesh(new THREE.PlaneGeometry(.91,1.39),front,0,-.195,.318));
-  // The narrow heat-seal line is deliberately understated.
-  g.add(mesh(roundedBox(.91,.018,.12,.004),paper,0,.785,.02));
-  g.rotation.y=-.12;g.rotation.x=.01;
+  const paper=new THREE.MeshPhysicalMaterial({color:baseColor,roughness:.43,clearcoat:.24,clearcoatRoughness:.44,envMapIntensity:.46});
+  const printed=new THREE.MeshPhysicalMaterial({color:0xffffff,map:logoTexture(style),roughness:.43,clearcoat:.24,clearcoatRoughness:.44,envMapIntensity:.46});
+  // Rounded rectangular rings preserve the soft silhouette and produce
+  // a narrow curved shoulder rather than a separate white cap.
+  const rings=[
+   [-.90,.485,.282],[-.884,.514,.307],[-.855,.529,.321],
+   [.46,.529,.321],[.50,.526,.320],[.54,.518,.309],
+   [.70,.493,.122],[.74,.480,.087],[.77,.480,.075],
+   [.91,.480,.075],[.93,.469,.060]
+  ];
+  const n=48,pos=[],uv=[],indices=[];
+  for(const [y,w,d] of rings){
+   for(let k=0;k<=n;k++){
+    const t=k/n*Math.PI*2,c=Math.cos(t),s=Math.sin(t);
+    const x=w*Math.sign(c)*Math.pow(Math.abs(c),.20),z=d*Math.sign(s)*Math.pow(Math.abs(s),.20);
+    pos.push(x,y,z);
+    uv.push(x/1.058+.5,(y+.90)/1.40);
+   }
+  }
+  for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){
+   const a=j*(n+1)+k,b=a+n+1;indices.push(a,b,a+1,b,b+1,a+1);
+  }
+  // Seal the top and bottom using the same continuous surface.
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+  // Front panels carry ink; the gable and sealing strip stay unprinted.
+  for(let j=0;j<rings.length-1;j++){
+   geo.addGroup(j*n*6,2*6,0);
+   geo.addGroup((j*n+2)*6,(n/2-4)*6,j<3?1:0);
+   geo.addGroup((j*n+n/2-2)*6,(n/2+2)*6,0);
+  }
+  g.add(mesh(geo,[paper,printed]));
+  g.add(mesh(roundedBox(.94,.025,.12,.005),paper,0,.92,0));
+  g.add(mesh(roundedBox(.96,.025,.55,.008),paper,0,-.89,0));
+  g.rotation.y=-.095;g.rotation.x=.006;
   return g;
  }
  function makeCan(style){
   const red=style==='redcan',g=new THREE.Group();
-  const m=new THREE.MeshPhysicalMaterial({color:red?0x9b211a:0xb8b1ab,metalness:red?.78:.91,roughness:red?.38:.40,clearcoat:.12,clearcoatRoughness:.42,envMapIntensity:1.06});
-  const points=[[0,-.9],[.35,-.9],[.45,-.86],[.49,-.77],[.49,.65],[.47,.75],[.42,.82],[.39,.88],[0,.88]].map(([x,y])=>new THREE.Vector2(x,y));
+  const m=new THREE.MeshPhysicalMaterial({color:red?0xa32017:0xbdb6b0,metalness:red?.81:.91,roughness:red?.33:.38,clearcoat:.12,clearcoatRoughness:.42,envMapIntensity:1.06});
+  const points=[[0,-.9],[.35,-.9],[.43,-.88],[.47,-.83],[.49,-.75],[.49,.60],[.485,.67],[.465,.73],[.43,.78],[.405,.83],[.40,.88],[0,.88]].map(([x,y])=>new THREE.Vector2(x,y));
   g.add(mesh(new THREE.LatheGeometry(points,48),m));
   const rim=matte(red?0x77231c:0xa9a09a,.92,.37);
   for(const y of [-.85,.86]){
@@ -105,15 +126,15 @@ if(grid) {
   for(let j=0;j<=rows;j++){
    const v=j/rows,y=-.89+1.78*v;
    const fill=smooth(0,.19,v)*smooth(0,.17,1-v);
-   const upper=gaussian(v-.85,.12),lower=gaussian(v-.14,.09);
+   const upper=gaussian(v-.87,.115),lower=gaussian(v-.14,.09);
    for(let k=0;k<=cols;k++){
     const a=2*Math.PI*k/cols,ca=Math.cos(a),sa=Math.sin(a);
     const u=Math.sign(ca)*Math.pow(Math.abs(ca),.53),f=Math.sign(sa)*Math.pow(Math.abs(sa),.53);
     const side=smooth(.48,.98,Math.abs(u));
     const width=.55-.047*fill+.009*Math.sin(v*Math.PI*2);
     // Opposed diagonal shoulder folds, localized edge creases, no global twist.
-    const ridge=.17+.68*Math.max(0,(v-.70)/.30);
-    const crease=upper*(.078*gaussian(Math.abs(u)-ridge,.065)-.060*gaussian(Math.abs(u)-ridge-.14,.085));
+    const ridge=.04+.90*Math.max(0,(v-.72)/.28);
+    const crease=upper*(.092*gaussian(Math.abs(u)-ridge,.075)-.052*gaussian(Math.abs(u)-ridge-.15,.095));
     const lowerFold=lower*(.037*gaussian(Math.abs(u)-.52,.11)-.023*gaussian(Math.abs(u)-.78,.10));
     const edgeFold=side*fill*(.012*Math.sin(v*18+u*2)+.005*Math.sin(v*33-u*5));
     const z=f*(.025+fill*(.195+.055*(1-u*u))+crease+lowerFold+edgeFold);
@@ -127,7 +148,7 @@ if(grid) {
   for(let j=0;j<=rows;j++){const a=j*(cols+1),b=a+cols;const n=new THREE.Vector3().fromBufferAttribute(normals,a).add(new THREE.Vector3().fromBufferAttribute(normals,b)).normalize();normals.setXYZ(a,n.x,n.y,n.z);normals.setXYZ(b,n.x,n.y,n.z)}
   const material=new THREE.MeshPhysicalMaterial({color:0x9f9892,metalness:.88,roughness:.34,clearcoat:.08,clearcoatRoughness:.39,envMapIntensity:.90,side:THREE.DoubleSide});
   g.add(mesh(geo,material));
-  const seam=new THREE.MeshPhysicalMaterial({color:0xc6beb6,metalness:.76,roughness:.47,clearcoat:.1});
+  const seam=new THREE.MeshPhysicalMaterial({color:0xa69e98,metalness:.84,roughness:.42,clearcoat:.1});
   for(const y of [-.872,.872]){
    g.add(mesh(roundedBox(1.055,.084,.085,.012),seam,0,y));
    for(let k=0;k<3;k++)g.add(mesh(roundedBox(1.015,.009,.009,.002),seam,0,y-.024+k*.023,.046));
@@ -137,9 +158,9 @@ if(grid) {
  }
  // Four-turn chrome wire, running from the shelf front into its depth.
  function makeSpiral(){
-  const points=[];for(let i=0;i<=120;i++){const t=i/120,a=Math.PI*2*3.25*t;points.push(new THREE.Vector3(.40*Math.cos(a), .37*Math.sin(a),.40-.78*t))}
-  const g=new THREE.Group();g.position.y=-.79;g.position.z=-.12;
-  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.047,12,false),matte(0x49423e,.79,.43)));
+  const points=[];for(let i=0;i<=120;i++){const t=i/120,a=Math.PI*2*3.25*t;points.push(new THREE.Vector3(.44*Math.cos(a), .39*Math.sin(a),.48-1.10*t))}
+  const g=new THREE.Group();g.position.y=-.83;g.position.z=-.05;
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),120,.048,12,false),matte(0x403832,.84,.37)));
   return g;
  }
  const spirals=styles.map(makeSpiral);

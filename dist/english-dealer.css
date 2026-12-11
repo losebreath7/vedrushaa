@@ -458,3 +458,8 @@
 .ed-slot::before {inset:18% 0 -12%;background:linear-gradient(90deg,transparent 96%,#6a574333 97%,#211914 98%,transparent 99%),linear-gradient(180deg,transparent 86%,#504039 87%,#211a16 88%,#0d0b09 91%,#100d0b 100%);box-shadow:none}
 .ed-slot span {top:calc(100% + .24cqw);font-family:"Roboto Mono",ui-monospace,monospace;font-weight:400;font-size:.73cqw;color:#e3d8ce}
 @media(max-width:760px) and (orientation:portrait){.ed-slot span{font-size:2.1cqw}}
+
+/* Continuous shelf fascia, rendered independently of individual slots. */
+.ed-window::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(to bottom,transparent 0 27.1%,#3b3028 27.2%,#14110e 27.65%,#0b0908 29.8%,transparent 30%,transparent 64.6%,#3b3028 64.7%,#14110e 65.15%,#0b0908 67.3%,transparent 67.5%,transparent 99%,#17120e 99.1%);display:none}
+.ed-slot::before {inset:15% 0 -12%;background:linear-gradient(90deg,transparent 95%,#6b55432a 96.5%,#1d1713 98%,transparent 99%),linear-gradient(180deg,transparent 85%,#504039 86%,#1d1714 87%,#0b0908 92%,#100d0b 100%)}
+.ed-slot span {font-weight:400;color:#d4c8bd;letter-spacing:.025em}

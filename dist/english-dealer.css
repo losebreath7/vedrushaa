@@ -914,3 +914,27 @@
  #english-dealer:not(.ed-playing) .ed-access-actions{top:73.5%}
  #english-dealer:not(.ed-playing) .ed-tray,#english-dealer:not(.ed-playing) .ed-pickup{top:90%;height:6.5%}
 }
+
+/* Native modal centering: do not stretch auto-height dialogs between four insets. */
+@media(max-width:760px) and (orientation:portrait){
+ #ed-lesson,#ed-access,#ed-access[data-step="login"],#ed-access[data-step="code"]{
+  position:fixed;inset:50% auto auto 50%;margin:0;
+  transform:translate(-50%,-50%);translate:none;
+  box-sizing:border-box;width:min(420px,calc(100vw - 32px));height:max-content;
+  min-height:0;max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));
+  padding:22px 24px 24px;overflow:auto;overscroll-behavior:contain;
+ }
+ #ed-lesson h2{margin:28px 0 18px;font-size:clamp(30px,10vw,46px)}
+ #ed-lesson .ed-description{margin:0 0 24px}
+ #ed-lesson .ed-start{height:56px}
+ #ed-lesson .ed-modal-note{margin:24px 0 0}
+ #ed-access h2,#ed-access[data-step="login"] h2{margin:26px 0 16px}
+ #ed-access .ed-access-description,#ed-access:not([data-step="purchase"]) .ed-access-description{margin:0 0 22px}
+ #ed-access form:not([hidden]){gap:16px}
+ #ed-access .ed-access-submit,#ed-access .ed-telegram{height:56px}
+}
+#ed-lesson .ed-close,#ed-access .ed-access-close{
+ outline:none!important;box-shadow:none!important;border:0!important;
+ background:transparent!important;-webkit-tap-highlight-color:transparent;
+}
+#ed-lesson .ed-close:focus-visible,#ed-access .ed-access-close:focus-visible{color:#fff}

@@ -92,11 +92,13 @@ if(grid) {
   for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){
    const a=j*(n+1)+k,b=a+n+1;indices.push(a,b,a+1,b,b+1,a+1);
   }
+  // Seal the top and bottom using the same continuous surface.
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
   // Front panels carry ink; the gable and sealing strip stay unprinted.
   for(let j=0;j<rings.length-1;j++){
-   geo.addGroup(j*n*6,n*3,j<3?1:0);
-   geo.addGroup(j*n*6+n*3,n*3,0);
+   geo.addGroup(j*n*6,2*6,0);
+   geo.addGroup((j*n+2)*6,(n/2-4)*6,j<3?1:0);
+   geo.addGroup((j*n+n/2-2)*6,(n/2+2)*6,0);
   }
   g.add(mesh(geo,[paper,printed]));
   g.add(mesh(roundedBox(.94,.025,.12,.005),paper,0,.92,0));

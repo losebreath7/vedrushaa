@@ -160,22 +160,29 @@ if(grid) {
  // Recessed dark steel helices; the front turn rises from below the shelf.
  // The foremost half-turn stays ahead of the largest package depth.
  // The remaining turns recede behind it. The entire helix rotates together.
- function makeSpiral(style){
-  const can=style==='silver'||style==='redcan',foil=style==='foil';
-  const rx=can?.455:foil?.465:.46,ry=.39;
+ // The coil is built around the actual package bounds, not a guessed depth.
+ function makeSpiral(style,i){
+  const product=products[i];
+  product.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(product);
+  const rx=Math.min(.57,Math.max(.45,(bounds.max.x-bounds.min.x)*.5));
+  const ry=.37, radius=.055, centerY=-.91;
+  const frontZ=bounds.max.z+radius+.045;
   const points=[];
-  const front=can?.67:foil?.53:.54;
-  for(let i=0;i<=192;i++){
-   const t=i/192,a=Math.PI*2*3.25*t;
-   const z=front-.98*t;
-   points.push(new THREE.Vector3(rx*Math.cos(a),ry*Math.sin(a),z));
+  // Entire first turn is in front of the product. Subsequent turns run
+  // backwards along the dispensing axis.
+  for(let k=0;k<=240;k++){
+   const t=k/240*3.25,angle=Math.PI*2*t;
+   const z=frontZ+.18-Math.min(t,1)*.18-Math.max(0,t-1)*.36;
+   points.push(new THREE.Vector3(rx*Math.cos(angle),ry*Math.sin(angle),z));
   }
-  const g=new THREE.Group();g.position.y=-.83;
-  const material=new THREE.MeshPhysicalMaterial({color:0x3a312c,metalness:.82,roughness:.48,clearcoat:.04,envMapIntensity:.55});
-  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),192,.062,12,false),material));
+  const g=new THREE.Group();g.position.y=centerY;
+  const material=new THREE.MeshPhysicalMaterial({color:0x493e36,metalness:.78,roughness:.43,clearcoat:.04,envMapIntensity:.7});
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),240,radius,12,false),material));
+  g.userData.holderClearance=frontZ-radius-bounds.max.z;
   return g;
  }
- const spirals=styles.map(makeSpiral);
+ const spirals=[];
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=64;shadowCanvas.height=64;
  const sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(32,32,1,32,32,31);sg.addColorStop(0,'rgba(0,0,0,.65)');sg.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=sg;sc.fillRect(0,0,64,64);
  const shadowMap=new THREE.CanvasTexture(shadowCanvas);
@@ -344,6 +351,8 @@ if(grid) {
   const fill=new THREE.DirectionalLight(0xffeee1,.48);fill.position.set(3,1,2);scene.add(fill);
   scene.add(new THREE.AmbientLight(0xffe6d0,.15));
   for(const style of styles){const p=style==='silver'||style==='redcan'?makeCan(style):style==='foil'?makeFoil():makeCarton(style);products.push(p)}
+  styles.forEach((style,i)=>spirals.push(makeSpiral(style,i)));
+  root.dataset.edHolderClearance=String(Math.min(...spirals.map(s=>s.userData.holderClearance)));
   machine.append(renderer.domElement);
   root.edDispense=beginFlight;root.edCancelDispense=cancelFlight;
   observer=new ResizeObserver(schedule);observer.observe(grid);observer.observe(machine);

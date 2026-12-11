@@ -128,10 +128,10 @@ let accessStep='purchase';
 function showAccess(step){
  accessStep=step;access.dataset.step=step;accessNotice.textContent='';
  const purchase=step==='purchase',code=step==='code';
- accessTitle.textContent=purchase?'ОТКРОЙ ВСЁ.':code?'ВВЕДИ КОД.':'С ВОЗВРАЩЕНИЕМ.';
- accessDescription.textContent=purchase?'30 уроков. Видео и практика. Весь курс в одном автомате.':code?'На этом экране будет ввод одноразового кода из письма.':'Введи почту, которую указал при покупке курса.';
+ accessTitle.textContent=purchase?'ОТКРОЙ ВСЁ':code?'ВВЕДИ КОД':'С ВОЗВРАЩЕНИЕМ';
+ accessDescription.textContent=purchase?'30 уроков. Видео и практика.\nВесь курс в одном автомате.':code?'На этом экране будет ввод одноразового кода из письма.':'Введи почту, которую указал при покупке курса.';
  accessForm.hidden=purchase;telegram.hidden=!purchase;emailField.hidden=code;codeField.hidden=!code;
- emailInput.required=!purchase&&!code;codeInput.required=code;
+ emailInput.required=!purchase&&!code;emailInput.disabled=purchase||code;codeInput.required=code;codeInput.disabled=!code;access.dataset.nodeId=purchase?'397:347':'397:402';
  accessSubmit.textContent=code?'ВОЙТИ':'ПОЛУЧИТЬ КОД';
  accessSwitch.textContent=purchase?'Уже купил? Войти':code?'Изменить почту':'Ещё нет доступа? Открыть всё';
  if(!access.open)access.showModal();
@@ -142,8 +142,14 @@ access.querySelector('.ed-access-close').onclick=()=>access.close();
 accessSwitch.onclick=()=>showAccess(accessStep==='purchase'||accessStep==='code'?'login':'purchase');
 accessForm.onsubmit=e=>{
  e.preventDefault();
- if(accessStep==='login'){showAccess('code');accessNotice.textContent='Демо: письмо не отправлено. Авторизация пока не подключена.';}
- else accessNotice.textContent='Демо: проверка кода пока не подключена. Доступ не выдан.';
+ if(accessStep==='login'){showAccess('code');accessNotice.textContent='Демо: введи любые 6 цифр, чтобы посмотреть состояние с почтой. Письмо не отправлено.';}
+ else {
+  // Visual-only preview: no account verification, payment or lesson entitlement.
+  const account=root.querySelector('.ed-account-email');
+  account.textContent='//'+emailInput.value.trim();account.title=account.textContent;account.hidden=false;
+  root.querySelector('.ed-login').hidden=true;
+  access.close();codeInput.value='';
+ }
 };
 telegram.onclick=()=>{accessNotice.textContent='Переход к оплате пока не подключён.';};
 

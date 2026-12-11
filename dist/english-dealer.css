@@ -663,21 +663,6 @@
 #english-dealer.ed-playing .ed-access-actions{display:none}
 #english-dealer:not(.ed-playing) .ed-vend{height:8%;top:68.9655%}
 #english-dealer:not(.ed-playing) .ed-access-actions{top:78.5%}
-#ed-access{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #827a74;border-radius:20px;padding:32px;background:linear-gradient(145deg,#45413e,#242221 70%);color:#f4ebe4;font:400 16px/1.35 Arial,sans-serif;box-shadow:0 20px 70px #0008}
-#ed-access::backdrop{background:#0009;backdrop-filter:blur(7px)}
-#ed-access [hidden]{display:none!important}
-#ed-access .ed-access-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.04em;border-bottom:1px solid #ffffff30;padding-bottom:12px}
-#ed-access .ed-access-close{border:0;background:none;color:inherit;font-size:30px;line-height:1;cursor:pointer;padding:0 4px}
-#ed-access h2{font:700 clamp(27px,5vw,39px)/1 Arial,sans-serif;letter-spacing:-.04em;margin:28px 0 12px;color:#f4ebe4}
-#ed-access p{margin:0 0 22px;color:#d4c9c0;font-size:15px}
-#ed-access form{display:grid;gap:14px}
-#ed-access label{display:grid;gap:8px;font-size:12px;letter-spacing:.04em;color:#e3d8ce}
-#ed-access input{box-sizing:border-box;width:100%;height:50px;border:1px solid #81766d;border-radius:9px;padding:0 14px;background:#1e1c1b;color:#fff;font:400 16px Arial,sans-serif}
-#ed-access .ed-access-submit,#ed-access .ed-telegram{width:100%;min-height:50px;border:0;border-radius:999px;background:#d01616;color:#fff;font:500 14px Arial,sans-serif;cursor:pointer}
-#ed-access .ed-access-switch{display:block;border:0;background:none;color:#f4ebe4;text-decoration:underline;font:400 14px Arial,sans-serif;margin:19px auto;cursor:pointer}
-#ed-access .ed-access-notice{font-size:13px;color:#e9b5aa;margin:12px 0}
-#ed-access .ed-access-notice:empty{display:none}
-#ed-access small{display:block;font:400 10px/1.4 Arial,sans-serif;color:#c1b4ab;letter-spacing:.04em}
 @media(max-width:760px) and (orientation:portrait){
  #english-dealer:not(.ed-playing) .ed-vend{top:74%;height:4.1%}
  #english-dealer:not(.ed-playing) .ed-access-actions{left:57%;width:38%;top:79.1%;gap:1cqw}
@@ -719,3 +704,56 @@
  box-shadow:0 0 0 .11cqw #514c47,0 0 0 .22cqw #c8b3a5,0 .25cqw .55cqw #30221e55,inset 0 .12cqw .16cqw #e4dcd433,inset 0 -.16cqw .3cqw #48423d;
 }
 #english-dealer .ed-unlock .ed-access-arrow{font-size:.92em;margin-left:.35em;line-height:1}
+
+/* Figma 397:347 / 397:402 — same translucent product glass as the lesson.
+   Scale all desktop geometry from the 1648 × 928 reference viewport. */
+#ed-access {
+ --ed-u:min(.06067961vw,.10775862dvh);
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;
+ width:calc(948 * var(--ed-u));height:calc(600 * var(--ed-u));
+ max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);
+ padding:0;overflow:hidden;border:calc(1.5 * var(--ed-u)) solid #e4d5c99e;
+ border-radius:calc(40 * var(--ed-u));
+ background:linear-gradient(143.86deg,rgba(57,52,49,.182) 10.714%,rgba(20,18,17,.188) 50%,rgba(50,37,34,.18) 82.143%);
+ backdrop-filter:blur(calc(12 * var(--ed-u)));-webkit-backdrop-filter:blur(calc(12 * var(--ed-u)));
+ box-shadow:0 calc(16 * var(--ed-u)) calc(36 * var(--ed-u)) #0000004d;
+ color:#f4efeb;font-family:Inter,Arial,sans-serif;font-synthesis:none;
+}
+#ed-access[data-step="login"],#ed-access[data-step="code"] {height:calc(633 * var(--ed-u));transform:translateX(calc(-28 * var(--ed-u)))}
+#ed-access::backdrop{background:#14110f8c;backdrop-filter:blur(calc(5 * var(--ed-u)));-webkit-backdrop-filter:blur(calc(5 * var(--ed-u)))}
+#ed-access [hidden]{display:none!important}
+#ed-access .ed-access-top{position:absolute;left:calc(49.5 * var(--ed-u));right:calc(42 * var(--ed-u));top:calc(26.5 * var(--ed-u));height:calc(55 * var(--ed-u));display:flex;align-items:center;gap:calc(12 * var(--ed-u));font:italic 400 calc(22 * var(--ed-u))/1.2 Inter,Arial,sans-serif;color:#e0d7d1;white-space:nowrap}
+#ed-access .ed-access-top i{height:1px;flex:1;background:#d2c7be;opacity:.36}
+#ed-access .ed-access-close{flex:none;width:calc(40 * var(--ed-u));height:calc(48 * var(--ed-u));padding:0;margin:0;border:0;background:none;color:#e7ded5;font:400 calc(40 * var(--ed-u))/1 Inter,Arial,sans-serif;cursor:pointer}
+#ed-access h2{position:absolute;top:calc(120.5 * var(--ed-u));left:0;right:0;text-align:center;margin:0;color:#f4efeb;font:900 calc(80 * var(--ed-u))/1.2 Inter,Arial,sans-serif;letter-spacing:calc(-2 * var(--ed-u));white-space:nowrap}
+#ed-access[data-step="login"] h2{letter-spacing:calc(-4 * var(--ed-u))}
+#ed-access .ed-access-description{position:absolute;top:calc(242.5 * var(--ed-u));left:calc(48 * var(--ed-u));right:calc(48 * var(--ed-u));text-align:center;white-space:pre-line;margin:0;color:#d8d0c8;font:400 calc(25 * var(--ed-u))/1.2 Inter,Arial,sans-serif}
+#ed-access:not([data-step="purchase"]) .ed-access-description{top:calc(228.5 * var(--ed-u))}
+#ed-access form{display:contents}
+#ed-access label{position:absolute;left:calc(50 * var(--ed-u));right:calc(50 * var(--ed-u));top:calc(298.5 * var(--ed-u));height:calc(76 * var(--ed-u))}
+#ed-access input{box-sizing:border-box;width:100%;height:100%;border:1px solid #b9ada4a6;border-radius:999px;background:#383332;color:#f4efeb;padding:0 calc(23 * var(--ed-u));font:400 calc(27 * var(--ed-u))/1 Inter,Arial,sans-serif}
+#ed-access input::placeholder{color:#c7beb6;opacity:1}
+#ed-access .ed-access-submit,#ed-access .ed-telegram{position:absolute;left:50%;transform:translateX(-50%);top:calc(386 * var(--ed-u));width:calc(448 * var(--ed-u));height:calc(97 * var(--ed-u));padding:0;border:0;border-radius:999px;background:#d01616;color:white;font:700 calc(42 * var(--ed-u))/1 Inter,Arial,sans-serif;cursor:pointer}
+#ed-access .ed-access-submit{left:calc(50% - 19 * var(--ed-u));top:calc(440 * var(--ed-u));width:calc(542 * var(--ed-u))}
+#ed-access .ed-access-switch{position:absolute;left:50%;transform:translateX(-50%);top:calc(506.5 * var(--ed-u));border:0;background:none;padding:0;color:#d7d0cb;text-decoration:underline;text-underline-offset:.2em;font:500 calc(23 * var(--ed-u))/1.2 Inter,Arial,sans-serif;white-space:nowrap;cursor:pointer}
+#ed-access:not([data-step="purchase"]) .ed-access-switch{top:calc(560.5 * var(--ed-u));color:#f4efeb}
+#ed-access .ed-access-notice{position:absolute;bottom:calc(12 * var(--ed-u));left:calc(30 * var(--ed-u));right:calc(30 * var(--ed-u));margin:0;text-align:center;font:400 calc(14 * var(--ed-u))/1.2 Arial,sans-serif;color:#e9b5aa}
+#ed-access .ed-access-notice:empty{display:none}
+#ed-access button:focus-visible,#ed-access input:focus-visible{outline:2px solid #fff0e8;outline-offset:3px}
+#ed-access .ed-access-submit:hover,#ed-access .ed-telegram:hover{background:#e11b1b}
+#english-dealer .ed-sign>.ed-account-email{display:block;position:absolute;left:60.4976%;top:7.2198%;max-width:21%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#171514;font:400 1.0316cqw/1.2 "Roboto Mono",ui-monospace,monospace}
+#english-dealer .ed-sign>.ed-account-email[hidden]{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ #ed-access,#ed-access[data-step="login"],#ed-access[data-step="code"]{--ed-u:1px;transform:none;width:calc(100vw - 32px);height:auto;padding:24px;overflow:auto;border:1px solid #e4d5c99e;border-radius:26px}
+ #ed-access .ed-access-top{position:static;height:32px;gap:7px;font-size:12px}
+ #ed-access .ed-access-close{font-size:30px;width:32px;height:32px}
+ #ed-access h2,#ed-access[data-step="login"] h2{position:static;white-space:normal;font-size:clamp(28px,8.5vw,46px);letter-spacing:-1.6px;margin:32px 0 16px}
+ #ed-access .ed-access-description,#ed-access:not([data-step="purchase"]) .ed-access-description{position:static;font-size:16px;line-height:1.35;margin:0 0 26px}
+ #ed-access form{display:grid;gap:24px}
+ #ed-access label{position:static;height:52px}
+ #ed-access input{font-size:16px;padding:0 15px}
+ #ed-access .ed-access-submit,#ed-access .ed-telegram{position:static;transform:none;width:100%;height:60px;font-size:24px}
+ #ed-access .ed-access-switch,#ed-access:not([data-step="purchase"]) .ed-access-switch{position:static;transform:none;display:block;margin:20px auto 0;font-size:14px}
+ #ed-access .ed-access-notice{position:static;font-size:12px;margin:12px 0 0}
+ #english-dealer .ed-sign>.ed-account-email{left:16%;top:8%;font-size:2cqw;max-width:60%}
+}

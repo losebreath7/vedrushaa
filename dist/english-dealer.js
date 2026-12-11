@@ -48,7 +48,7 @@ const meter = root.querySelector('.ed-meter');
 const segments = Array.from({length: 30}, () => document.createElement('span'));
 meter.replaceChildren(...segments);
 const vend = root.querySelector('.ed-vend');
-vend.onclick = () => select(done);
+vend.onclick = () => { if(pickupReady) openPickup(); else select(done); };
 
 function updateProgress() {
  progress.textContent = String(done).padStart(2,'0') + ' / ' + slots.length;
@@ -58,7 +58,7 @@ function updateProgress() {
 
 function render() {
  updateProgress();
- vend.disabled = busy || done === slots.length;
+ vend.disabled = (busy&&!pickupReady) || done === slots.length;
  status.textContent = busy ? 'УРОК ' + num(selected) : done === slots.length ? 'ГОТОВО' : 'ВЫБЕРИ УРОК';
  if (!busy && done < slots.length) {
    const arrow = document.createElement('span');
@@ -101,7 +101,9 @@ const input = form.querySelector('textarea');
 const back = chat.querySelector('.ed-back');
 const start = dialog.querySelector('.ed-start');
 let playing = false;
-let dispenseRun=0, fallbackAnimations=[];
+let dispenseRun=0, fallbackAnimations=[], pickupReady=false;
+const pickup=document.createElement('button');pickup.type='button';pickup.className='ed-pickup';pickup.hidden=true;pickup.setAttribute('aria-label','Забрать упаковку и открыть урок');pickup.textContent='';machine.append(pickup);
+const vendLabel=vend.innerHTML;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
 // CSS/SVG fallback follows the same release, accelerated descent and landing
@@ -109,20 +111,21 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function fallbackDispense(i,run){
  const slot=slots[i].getBoundingClientRect(),housing=machine.getBoundingClientRect(),opening=root.querySelector('.ed-glass'),g=opening.getBoundingClientRect(),t=tray.getBoundingClientRect();
  const reduced=reducedMotion.matches;
- const w=slot.width,h=slot.height,tx=Math.max(t.left+t.width*.18,Math.min(slot.left+w/2,t.right-t.width*.18)),ty=t.top+t.height*.56;
+ const w=slot.width,h=slot.height,tx=Math.max(t.left+h*.55,Math.min(slot.left+w/2,t.right-h*.55)),ty=t.top+t.height*.60;
  const makeLayer=(parent,bounds)=>{
   const layer=document.createElement('div');layer.className='ed-flight-fallback';
   const product=pack(i,'ed-flight-product');layer.append(product);parent.append(layer);
   product.style.width=w+'px';product.style.height=h+'px';
   const sx=slot.left-bounds.left,sy=slot.top-bounds.top,ex=tx-w/2-bounds.left,ey=ty-h/2-bounds.top;
-  const landedScale=Math.min(1,t.height*.8/h);
+  const landedScale=1;
   const frames=[
    {offset:0,transform:'translate('+sx+'px,'+sy+'px) rotate(0deg)'},
    {offset:.29,transform:'translate('+sx+'px,'+(sy+h*.12)+'px) rotate(-8deg) scale(1.05)'},
-   {offset:.48,transform:'translate('+((sx+ex)/2)+'px,'+(sy+(ey-sy)*.23)+'px) rotate(-30deg)'},
-   {offset:.73,transform:'translate('+ex+'px,'+ey+'px) rotate(-65deg) scale('+landedScale+')'},
-   {offset:.83,transform:'translate('+ex+'px,'+(ey-h*.1)+'px) rotate(-59deg) scale('+landedScale+')'},
-   {offset:1,transform:'translate('+ex+'px,'+ey+'px) rotate(-68deg) scale('+landedScale+')'}
+   {offset:.48,transform:'translate('+sx+'px,'+(sy+(ey-sy)*.23)+'px) rotate(-30deg)'},
+   {offset:.65,transform:'translate('+sx+'px,'+(ey-h*.25)+'px) rotate(-55deg)'},
+   {offset:.78,transform:'translate('+ex+'px,'+ey+'px) rotate(-82deg)'},
+   {offset:.87,transform:'translate('+ex+'px,'+(ey-h*.07)+'px) rotate(-78deg)'},
+   {offset:1,transform:'translate('+ex+'px,'+ey+'px) rotate(-88deg) scale('+landedScale+')'}
   ];
   const anim=product.animate(frames,{duration:reduced?0:1450,fill:'forwards',easing:'linear'});
   fallbackAnimations.push(anim);return anim.finished.catch(()=>{});
@@ -136,8 +139,16 @@ function cancelDispense(){
  root.edCancelDispense?.();
  fallbackAnimations.forEach(a=>a.cancel());fallbackAnimations=[];
  root.querySelectorAll('.ed-flight-fallback').forEach(el=>el.remove());
- root.classList.remove('ed-dispensing');
+ root.classList.remove('ed-dispensing','ed-pickup-ready');
+ pickupReady=false;pickup.hidden=true;vend.innerHTML=vendLabel;
 }
+function openPickup(){
+ if(!pickupReady||selected<0||dialog.open)return;
+ title.textContent=num(selected)+' / '+names[selected];
+ dialog.querySelector('.ed-description').textContent=lessons[selected]?.description||'Материалы урока готовятся.';
+ start.hidden=!lessons[selected];dialog.showModal();
+}
+pickup.onclick=openPickup;
 async function select(i) {
  if (busy || i !== done) return;
  busy = true;
@@ -150,11 +161,10 @@ async function select(i) {
  if(!landed&&run===dispenseRun&&busy)landed=await fallbackDispense(i,run);
  if(run!==dispenseRun||!busy||!landed)return;
  root.classList.remove('ed-dispensing');
- // The lesson becomes available only once the object is at rest.
- title.textContent = num(i) + ' / ' + names[i];
- dialog.querySelector('.ed-description').textContent = lessons[i]?.description || 'Материалы урока готовятся.';
- start.hidden = !lessons[i];
- dialog.showModal();
+ pickupReady=true;pickup.hidden=false;root.classList.add('ed-pickup-ready');
+ vend.innerHTML='ЗАБРАТЬ УРОК <span aria-hidden="true">→</span>';vend.disabled=false;
+ status.textContent='ЗАБЕРИ УПАКОВКУ';
+
 }
 
 function leaveLesson() {
@@ -177,10 +187,11 @@ function leaveLesson() {
  slots[Math.min(done, slots.length - 1)].focus({preventScroll:true});
 }
 
-dialog.querySelector('.ed-close').onclick = () => { dialog.close(); if (!playing && busy) leaveLesson(); };
-dialog.addEventListener('close', () => { if (!playing && busy) leaveLesson(); });
+dialog.querySelector('.ed-close').onclick = () => dialog.close();
+dialog.addEventListener('close', () => { if (!playing && pickupReady) pickup.focus({preventScroll:true}); });
 start.onclick = () => {
  playing = true;
+ cancelDispense();
  dialog.close();
  root.classList.add('ed-playing');
  vend.hidden = true;

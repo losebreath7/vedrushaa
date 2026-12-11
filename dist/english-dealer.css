@@ -453,3 +453,8 @@
 #english-dealer .ed-vend {background:radial-gradient(ellipse at 48% -4%,#fff2e1 0%,#ff7e64 2%,#f22a1f 6%,transparent 32%),radial-gradient(ellipse at 51% 105%,#ff8064 0%,#bb291d 12%,#8d1b14 35%,transparent 65%),linear-gradient(180deg,#330706,#59100d 47%,#260504);box-shadow:0 0 0 .1cqw #5d1611,0 .1cqw 0 .19cqw #eec1ad,0 .16cqw .6cqw #f34c3677,0 .65cqw 1.7cqw #f0472d55,inset 0 0 0 .13cqw #a43428,inset 0 .12cqw .2cqw #fe5a44,inset 0 -.12cqw .3cqw #ff4526}
 .ed-tray {background:radial-gradient(ellipse at 50% 100%,#ff8b6b 0%,#f22f20 2%,#a32216 9%,#5b1d13 22%,transparent 57%),radial-gradient(ellipse at 50% 0%,#fb4b39 0%,#7d2017 5%,transparent 37%),linear-gradient(180deg,#241a17,#100d0c 40%,#1a1310 87%,#5a332b)}
 @media(max-width:760px) and (orientation:portrait){.ed-metal-grain{inset:0 0 3%;width:100%;height:97%;border-radius:4cqw}.ed-glass::before{background:repeating-linear-gradient(180deg,#201710 0%,#17120e 17%,#382d23 18%,#090807 19% 20%)}}
+
+/* Reference shelf fronts: thick dark platforms instead of thin rails. */
+.ed-slot::before {inset:18% 0 -12%;background:linear-gradient(90deg,transparent 96%,#6a574333 97%,#211914 98%,transparent 99%),linear-gradient(180deg,transparent 86%,#504039 87%,#211a16 88%,#0d0b09 91%,#100d0b 100%);box-shadow:none}
+.ed-slot span {top:calc(100% + .24cqw);font-family:"Roboto Mono",ui-monospace,monospace;font-weight:400;font-size:.73cqw;color:#e3d8ce}
+@media(max-width:760px) and (orientation:portrait){.ed-slot span{font-size:2.1cqw}}

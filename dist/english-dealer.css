@@ -893,3 +893,24 @@
  #english-dealer:not(.ed-playing) .ed-access-actions button{height:10.1cqw;font-size:3.65cqw}
  #english-dealer:not(.ed-playing) .ed-tray,#english-dealer:not(.ed-playing) .ed-pickup{left:4.8%;top:89.2%;width:90.4%;height:6.8%}
 }
+
+/* Taller mobile cabinet. Keep the full available width; use extra height
+   when the viewport permits, rather than shrinking the cabinet to fit. */
+@media(max-width:760px) and (orientation:portrait){
+ html.scene-mode #english-dealer[data-scene-state]:not(.ed-playing),#english-dealer:not(.ed-playing){
+  --ed-top:max(54px,calc(env(safe-area-inset-top,0px) + 30px));
+  --ed-bottom:max(4px,env(safe-area-inset-bottom,0px));
+ }
+ #english-dealer:not(.ed-playing) .ed-machine{
+  width:100%;height:min(var(--ed-room),174.36cqw);
+  height:min(var(--ed-room),calc((100vw - 24px) * 680 / 390));
+  aspect-ratio:auto;align-self:start;
+ }
+ #english-dealer:not(.ed-playing) .ed-glass{left:4.8%;top:8%;width:90.4%;height:55%}
+ #english-dealer:not(.ed-playing) .ed-window{left:3%;top:4%;width:94%;height:91%;row-gap:1.75cqw}
+ #english-dealer:not(.ed-playing) .ed-slot span{top:calc(100% + .1cqw)}
+ #english-dealer:not(.ed-playing) .ed-panel{top:66%;height:21%}
+ #english-dealer:not(.ed-playing) .ed-vend{top:66%;height:6.4%}
+ #english-dealer:not(.ed-playing) .ed-access-actions{top:73.5%}
+ #english-dealer:not(.ed-playing) .ed-tray,#english-dealer:not(.ed-playing) .ed-pickup{top:90%;height:6.5%}
+}

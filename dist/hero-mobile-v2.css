@@ -72,3 +72,10 @@
     #home{--hero-art-top:max(0px,min(14.53089svh,31.59204vw));--hero-art-width:min(100vw,44svh)}
   }
 }
+
+@media(max-width:700px){
+  #home .hero-video::-webkit-media-controls {display:none!important;}
+  #home .hero-video::-webkit-media-controls-start-playback-button {display:none!important;-webkit-appearance:none;}
+  #home .hero-photo {background:#060606 url(hero-mobile-portrait.png) center / cover no-repeat;}
+  #home .hero-video[data-autoplay-blocked] {visibility:hidden;}
+}

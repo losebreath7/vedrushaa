@@ -82,14 +82,18 @@ const heroVideo=document.querySelector('#home .hero-video');
 if(heroVideo){
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let heroVisible=true;
+  heroVideo.muted=true;heroVideo.defaultMuted=true;heroVideo.playsInline=true;
   const syncVideo=()=>{
     if(motion.matches||!heroVisible||document.hidden){heroVideo.autoplay=false;heroVideo.pause();}
-    else{heroVideo.autoplay=true;heroVideo.play().catch(()=>{});}
+    else{heroVideo.autoplay=true;heroVideo.play().then(()=>{delete heroVideo.dataset.autoplayBlocked;}).catch(()=>{if(heroMobile.matches&&heroVideo.paused)heroVideo.dataset.autoplayBlocked='';});}
   };
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
     heroVisible=entry.isIntersecting;syncVideo();
   }).observe(document.getElementById('home'));
   document.addEventListener('visibilitychange',syncVideo);
+  window.addEventListener('pageshow',syncVideo);
+  document.addEventListener('touchend',()=>{if(heroMobile.matches&&heroVideo.paused)syncVideo();},{passive:true});
+  heroVideo.addEventListener('playing',()=>{delete heroVideo.dataset.autoplayBlocked;});
   heroMobile.addEventListener('change',syncVideo);
   syncVideo();
   if(motion.addEventListener)motion.addEventListener('change',syncVideo);

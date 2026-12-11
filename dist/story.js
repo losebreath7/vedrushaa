@@ -202,8 +202,19 @@
           rect.left+rect.width/2 < pin.clientWidth*.4 ? 'left' :
           rect.left+rect.width/2 > pin.clientWidth*.6 ? 'right' : 'bottom');
         const scale = 1;
-        const dx = edge==='left' ? -rect.right-3 : edge==='right' ? innerWidth-rect.left+3 : 0;
-        const dy = edge==='top' ? -rect.bottom-3 : edge==='bottom' ? innerHeight-rect.top+3 : 0;
+        // On iOS the visible document includes the stationary Safari overscan.
+        // Move the entire painted layer (including its edge strips) beyond it.
+        const storyLayer = iosIllustration() && scene.closest('#kate') &&
+          item.classList.contains('story-edge-layer');
+        const bounds = storyLayer ? pin.getBoundingClientRect() : null;
+        const style = storyLayer ? getComputedStyle(document.documentElement) : null;
+        const topBleed = style ? Math.max(0, bounds.top + window.scrollY, parseFloat(style.getPropertyValue('--scene-overscan')) || 0) : 0;
+        const bottomBleed = style ? Math.max(topBleed, 128,
+          parseFloat(getComputedStyle(item,'::after').height) || 0) : 0;
+        const paintedTop = rect.top - (storyLayer && item.hasAttribute('data-bleed-top') ? topBleed : 0);
+        const paintedBottom = rect.bottom + (storyLayer && item.hasAttribute('data-bleed-bottom') ? bottomBleed : 0);
+        const dx = edge==='left' ? (bounds ? bounds.left : 0)-rect.right-3 : edge==='right' ? (bounds ? bounds.right : innerWidth)-rect.left+3 : 0;
+        const dy = edge==='top' ? (bounds ? bounds.top-topBleed : 0)-paintedBottom-3 : edge==='bottom' ? (bounds ? bounds.bottom+bottomBleed : innerHeight)-paintedTop+3 : 0;
         const outside = {translate:dx/scale+'px '+dy/scale+'px'};
         const rest = {translate:'0px 0px'};
         move(item,entering?[outside,rest]:[rest,outside],delay+i*stagger,

@@ -386,3 +386,17 @@
  radial-gradient(ellipse at 46% 0%,#ff604c 0%,#ec2419 2%,#682318 11%,transparent 37%),linear-gradient(180deg,#241a17,#100d0c 40%,#1a1310 87%,#5a332b);}
 .ed-machine::after {top:92.5%;height:4.7%;left:7.5%;right:7.5%;background:linear-gradient(90deg,#090909 0%,#302a25 1.8%,#11100f 4.7%,transparent 5% 95%,#11100f 95.3%,#302a25 98.2%,#090909 100%)}
 @media(max-width:760px) and (orientation:portrait){.ed-machine::after{top:95%;height:4%}.ed-slot::after{border-width:.45cqw}}
+
+/* One full-machine transparent WebGL canvas. The renderer clips the moving
+   object at the physical window and pickup opening; no image crosses metal. */
+.ed-machine > .ed-product-render {position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.ed-playing .ed-machine > .ed-product-render {visibility:hidden}
+.ed-tray {overflow:hidden;isolation:isolate}
+.ed-tray::after {content:"";position:absolute;inset:auto 0 0;height:12%;pointer-events:none;z-index:4;background:linear-gradient(180deg,#1d120d55,#261611b0 60%,#9f4f3c55)}
+.ed-flight-fallback {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.ed-flight-product {position:absolute;left:0;top:0;display:block;transform-origin:center;filter:drop-shadow(0 .15cqw .15cqw #0009)}
+.ed-playing .ed-flight-fallback {visibility:hidden}
+.ed-dispensing .ed-vend {cursor:wait}
+.ed-dispensing .ed-slot.is-empty::after {animation:ed-motor .44s ease-out}
+@keyframes ed-motor {0%{transform:scaleX(1)}50%{transform:scaleX(.58)}100%{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.ed-dispensing .ed-slot.is-empty::after{animation:none}}

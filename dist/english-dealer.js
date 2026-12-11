@@ -101,22 +101,64 @@ const input = form.querySelector('textarea');
 const back = chat.querySelector('.ed-back');
 const start = dialog.querySelector('.ed-start');
 let playing = false;
+let dispenseRun=0, fallbackAnimations=[];
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
-function select(i) {
+// CSS/SVG fallback follows the same release, accelerated descent and landing
+// sequence if the browser cannot initialize WebGL. Each layer clips to its opening.
+function fallbackDispense(i,run){
+ const slot=slots[i].getBoundingClientRect(),housing=machine.getBoundingClientRect(),opening=root.querySelector('.ed-glass'),g=opening.getBoundingClientRect(),t=tray.getBoundingClientRect();
+ const reduced=reducedMotion.matches;
+ const w=slot.width,h=slot.height,tx=Math.max(t.left+t.width*.18,Math.min(slot.left+w/2,t.right-t.width*.18)),ty=t.top+t.height*.56;
+ const makeLayer=(parent,bounds)=>{
+  const layer=document.createElement('div');layer.className='ed-flight-fallback';
+  const product=pack(i,'ed-flight-product');layer.append(product);parent.append(layer);
+  product.style.width=w+'px';product.style.height=h+'px';
+  const sx=slot.left-bounds.left,sy=slot.top-bounds.top,ex=tx-w/2-bounds.left,ey=ty-h/2-bounds.top;
+  const landedScale=Math.min(1,t.height*.8/h);
+  const frames=[
+   {offset:0,transform:'translate('+sx+'px,'+sy+'px) rotate(0deg)'},
+   {offset:.29,transform:'translate('+sx+'px,'+(sy+h*.12)+'px) rotate(-8deg) scale(1.05)'},
+   {offset:.48,transform:'translate('+((sx+ex)/2)+'px,'+(sy+(ey-sy)*.23)+'px) rotate(-30deg)'},
+   {offset:.73,transform:'translate('+ex+'px,'+ey+'px) rotate(-65deg) scale('+landedScale+')'},
+   {offset:.83,transform:'translate('+ex+'px,'+(ey-h*.1)+'px) rotate(-59deg) scale('+landedScale+')'},
+   {offset:1,transform:'translate('+ex+'px,'+ey+'px) rotate(-68deg) scale('+landedScale+')'}
+  ];
+  const anim=product.animate(frames,{duration:reduced?0:1450,fill:'forwards',easing:'linear'});
+  fallbackAnimations.push(anim);return anim.finished.catch(()=>{});
+ };
+ const coil=slots[i].animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:reduced?0:440});
+ fallbackAnimations.push(coil);
+ return Promise.all([makeLayer(opening,g),makeLayer(tray,t)]).then(()=>run===dispenseRun);
+}
+function cancelDispense(){
+ dispenseRun++;
+ root.edCancelDispense?.();
+ fallbackAnimations.forEach(a=>a.cancel());fallbackAnimations=[];
+ root.querySelectorAll('.ed-flight-fallback').forEach(el=>el.remove());
+ root.classList.remove('ed-dispensing');
+}
+async function select(i) {
  if (busy || i !== done) return;
  busy = true;
  selected = i;
+ const run=++dispenseRun;
+ root.classList.add('ed-dispensing');
  render();
- tray.replaceChildren(pack(i, 'ed-drop'));
- timer = setTimeout(() => {
-   title.textContent = num(i) + ' / ' + names[i];
-   dialog.querySelector('.ed-description').textContent = lessons[i]?.description || 'Материалы урока готовятся.';
-   start.hidden = !lessons[i];
-   dialog.showModal();
- }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500);
+ const animation=root.edDispense?.(i);
+ let landed=await (animation||fallbackDispense(i,run));
+ if(!landed&&run===dispenseRun&&busy)landed=await fallbackDispense(i,run);
+ if(run!==dispenseRun||!busy||!landed)return;
+ root.classList.remove('ed-dispensing');
+ // The lesson becomes available only once the object is at rest.
+ title.textContent = num(i) + ' / ' + names[i];
+ dialog.querySelector('.ed-description').textContent = lessons[i]?.description || 'Материалы урока готовятся.';
+ start.hidden = !lessons[i];
+ dialog.showModal();
 }
 
 function leaveLesson() {
+ cancelDispense();
  clearTimeout(timer);
  video.pause();
  video.removeAttribute('src');

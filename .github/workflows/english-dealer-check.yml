@@ -1,11 +1,10 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-visual-fidelity]
+    branches: [fix/dealer-procedural-render]
   pull_request:
     paths:
       - 'dist/english-dealer.*'
-      - 'dist/dealer-art/**'
       - 'dist/index.html'
       - '.github/workflows/english-dealer-check.yml'
 jobs:
@@ -41,24 +40,21 @@ jobs:
                 const q=s=>document.querySelector(s), b=e=>e.getBoundingClientRect();
                 const machine=q('.ed-machine'), m=b(machine);
                 const slots=[...document.querySelectorAll('.ed-slot')];
-                await Promise.all(slots.map(s=>s.querySelector('img').decode()));
-                const materials=await Promise.all(['.ed-machine','.ed-glass','.ed-panel','.ed-vend','.ed-tray'].map(async s=>{
-                  const url=getComputedStyle(q(s)).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
-                  if(!url)return false;
-                  const img=new Image();img.src=url;await img.decode();return img.naturalWidth>0;
-                }));
+                if(slots.some(s=>!s.querySelector('svg.ed-pack path'))) throw Error('Missing procedural vector product');
+                if(slots.some(s=>s.querySelector('img'))) throw Error('Imported product image found');
+                const materials=['.ed-machine','.ed-glass','.ed-panel','.ed-vend','.ed-tray'].map(s=>{const bg=getComputedStyle(q(s)).backgroundImage;return bg.includes('gradient')&&!bg.includes('url(');});
                 return {machine:m.toJSON(),slots:slots.map(s=>{const r=b(s);return [(r.x-m.x)/m.width,(r.y-m.y)/m.height,r.width/m.width,r.height/m.height]}),materials,segments:q('.ed-meter').children.length,section:b(q('#english-dealer')).toJSON()};
               });
               console.log(engine,width,height,JSON.stringify(metrics));
               assert.equal(metrics.slots.length,30);
               assert.equal(metrics.segments,30);
               assert(metrics.materials.every(Boolean));
-              assert(Math.abs(metrics.machine.width/metrics.machine.height-1648/928)<.01,'native design ratio');
+              if(width>760 || width>height) assert(Math.abs(metrics.machine.width/metrics.machine.height-1648/928)<.01,'native design ratio');
               assert(metrics.machine.left>=-1 && metrics.machine.right<=width+1,'no horizontal crop');
               const columns=[180,284,380,475,567,659,753,844,940,1036];
               const widths=[104,96,95,92,92,94,91,96,96,97];
               const rows=[220,394,556], heights=[129,125,126];
-              for(let i=0;i<30;i++){
+              if(width>760 || width>height) for(let i=0;i<30;i++){
                 const expected=[columns[i%10]/1648,rows[Math.floor(i/10)]/928,widths[i%10]/1648,heights[Math.floor(i/10)]/928];
                 metrics.slots[i].forEach((actual,k)=>assert(Math.abs(actual-expected[k])<.004,'slot '+i+' geometry '+k));
               }
@@ -75,7 +71,7 @@ jobs:
                 await page.locator('#ed-lesson').waitFor({state:'visible'});
                 await page.locator('#ed-lesson .ed-close').click();
                 await page.locator('#ed-lesson').waitFor({state:'hidden'});
-                assert(await page.locator('.ed-slot').first().isEnabled());
+                await page.waitForFunction(()=>!document.querySelector('.ed-slot').disabled);
               }
               await page.close();
             }

@@ -53,7 +53,9 @@
     const end = start + visibleHeight;
     const home = document.getElementById('home');
     const homeBounds = home.getBoundingClientRect();
-    const heroAtTop = matchMedia('(max-width:700px)').matches && homeBounds.top <= y+4 && homeBounds.bottom > y+visibleHeight*.65;
+    const heroAtTop = matchMedia('(max-width:700px)').matches &&
+      (root.classList.contains('scene-mode') ? root.dataset.activeScene==='home' :
+        homeBounds.top <= y+4 && homeBounds.bottom > y+visibleHeight*.65);
     // Keep the decorative layer inside the existing scroll range, including
     // at the footer, so that the layer never creates more scrollable space.
     const documentEnd = scrollY + (root.classList.contains('scene-mode') ? document.body : footer).getBoundingClientRect().bottom;

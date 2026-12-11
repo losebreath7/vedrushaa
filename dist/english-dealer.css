@@ -625,3 +625,27 @@
  #english-dealer .ed-review .ed-machine{width:var(--ed-machine-w)}
  #english-dealer .ed-review .ed-chat{width:var(--ed-chat-w);flex:0 0 var(--ed-chat-w);margin-top:calc(var(--ed-machine-w) * 928 / 1648 * .031);height:calc(var(--ed-machine-w) * 928 / 1648 * .9085)}
 }
+
+/* Practice composition: measure the visible cabinet rather than its transparent
+   4.45% gutters when centering the pair and setting the 24px visual gap. */
+@media(min-width:761px){
+ #english-dealer .ed-review{
+  --ed-outer:clamp(20px,3.64vw,60px);
+  --ed-visual-gap:24px;
+  --ed-chat-w:clamp(280px,29vw,500px);
+  --ed-machine-w:min(calc((100vw - 2 * var(--ed-outer) - var(--ed-visual-gap) - var(--ed-chat-w)) / .911),calc((100dvh - 120px) * 1648 / 928));
+  --ed-gutter:calc(var(--ed-machine-w) * .0445);
+  width:100%;padding:0;gap:var(--ed-visual-gap);
+  justify-content:center;align-items:flex-start;
+  position:relative;top:clamp(12px,4.4dvh,35px);
+ }
+ #english-dealer .ed-review .ed-machine{
+  width:var(--ed-machine-w);margin-inline:calc(-1 * var(--ed-gutter));
+  flex:none;
+ }
+ #english-dealer .ed-review .ed-chat{
+  width:var(--ed-chat-w);flex:0 0 var(--ed-chat-w);
+  margin-top:calc(var(--ed-machine-w) * 928 / 1648 * .031);
+  height:calc(var(--ed-machine-w) * 928 / 1648 * .9085);
+ }
+}

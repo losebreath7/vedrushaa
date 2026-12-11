@@ -200,6 +200,10 @@ if(grid) {
   return g;
  }
  const spirals=[];
+ const RELEASE={lower:.32,push:.40,tip:.12,hold:.20,raise:.32};
+ const releaseDuration=RELEASE.lower+RELEASE.push+RELEASE.tip;
+ function gateAmount(t){return t<RELEASE.lower?ease(clamp(t/RELEASE.lower)):t<releaseDuration+RELEASE.hold?1:1-ease(clamp((t-releaseDuration-RELEASE.hold)/RELEASE.raise));}
+ function setGate(spiral,t){const front=spiral.userData.front;front.position.y=-.83*gateAmount(t);spiral.rotation.z=0;}
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=64;shadowCanvas.height=64;
  const sc=shadowCanvas.getContext('2d'),sg=sc.createRadialGradient(32,32,1,32,32,31);sg.addColorStop(0,'rgba(0,0,0,.65)');sg.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=sg;sc.fillRect(0,0,64,64);
  const shadowMap=new THREE.CanvasTexture(shadowCanvas);
@@ -215,7 +219,7 @@ if(grid) {
  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
  function cancelFlight(){
   if(flight){const old=flight;flight=null;old.resolve?.(false);}
-  spirals.forEach(s=>s.rotation.z=0);delete root.dataset.edDispensePhase;schedule();
+  spirals.forEach(s=>{s.rotation.z=0;s.userData.front.position.y=0;});delete root.dataset.edDispensePhase;delete root.dataset.edGateOpen;schedule();
  }
  // Separate the front drop shaft from the concealed receiving mechanism.
  // A fixed-step simulation is sampled before playback so frame rate cannot
@@ -280,7 +284,7 @@ if(grid) {
   return new Promise(resolve=>{
    const style=styles[i];
    flight={i,resolve,start:performance.now(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
-    push:560,isCan:style==='silver'||style==='redcan',isFoil:style==='foil',physics:null,settled:false};
+    push:releaseDuration*1000,isCan:style==='silver'||style==='redcan',isFoil:style==='foil',physics:null,settled:false};
    schedule();
   });
  }
@@ -312,11 +316,24 @@ if(grid) {
    const box=local(slots[i].getBoundingClientRect());if(box.w<1||box.h<1)continue;
    const occupied=!slots[i].classList.contains('is-empty')&&flight?.i!==i;
    key.intensity=2.15-Math.floor(i/10)*.28;
-   spirals[i].rotation.z=active&&flight.i===i?Math.PI*2*clamp(elapsed/(flight.push*1.15)):0;
+   const selected=active&&flight.i===i, t=selected?elapsed/1150:Infinity;
+   setGate(spirals[i],t);
+   // While the gate lowers and the product advances, render both in the
+   // same viewport with shared depth testing. No second overlaid product.
+   const onShelf=selected&&t<releaseDuration;
+   const p=products[i],oldPosition=p.position.clone(),oldRotation=p.rotation.clone();
+   if(onShelf){
+    const u=ease(clamp((t-RELEASE.lower)/RELEASE.push));
+    const tip=ease(clamp((t-RELEASE.lower-RELEASE.push)/RELEASE.tip));
+    p.position.z+=1.15*u;
+    p.position.y-=.07*tip;
+    p.rotation.x+=.14*tip;p.rotation.z-=.055*tip;
+   }
    scene.add(spirals[i],shadow);
-   if(occupied)scene.add(products[i]);
+   if(occupied||onShelf)scene.add(p);
    drawAt(null,box,glassMask);
-   scene.remove(spirals[i],shadow,products[i]);
+   scene.remove(spirals[i],shadow,p);
+   p.position.copy(oldPosition);p.rotation.copy(oldRotation);
   }
   if(flight){
    const f=flight,box=local(slots[f.i].getBoundingClientRect()),p=products[f.i];
@@ -327,10 +344,10 @@ if(grid) {
     const t=f.settled||f.reduced?total:Math.min(elapsed/1150,total);
     let cx=box.x+box.w/2,cy=box.y+box.h/2,clip=glassMask,visible=true;
     const originalQ=new THREE.Quaternion().setFromEuler(originalRot);
-    let rot=originalQ.clone(),stage='release';
+    let rot=originalQ.clone(),stage='gate-lowering';
     if(t<release){
-     const u=ease(clamp(t/release));cy+=box.h*.034*u;
-     rot.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.14*u,0,-.055*u)));
+     visible=false;
+     stage=t<RELEASE.lower?'gate-lowering':t<RELEASE.lower+RELEASE.push?'product-advancing':'product-tipping';
     }else if(t<release+ph.dropTime){
      const s=samplePath(ph.drop,t-release);cx=s.x*ph.unit;cy=-s.y*ph.unit;rot=s.q.multiply(originalQ);stage='shaft';
     }else if(t<arrival){
@@ -341,9 +358,11 @@ if(grid) {
      stage=t>=total?'landed':'landing';
     }
     root.dataset.edDispensePhase=stage;
+    root.dataset.edGateOpen=String(gateAmount(t)>=.999);
     if(visible){
      const viewH=box.h*1.72,viewW=Math.max(box.w*1.8,viewH);
      p.quaternion.copy(rot);p.scale.copy(originalScale).multiplyScalar(box.h/viewH);
+     if(stage==='shaft')p.position.z+=1.15*(box.h/viewH)*Math.max(0,1-(t-release)/Math.max(.01,ph.dropTime));
      key.intensity=stage==='shaft'?1.65:stage==='landing'||stage==='landed'?1.15:2.2;
      const inBay=stage==='landing'||stage==='landed';
      bounceLight.intensity=inBay?.7:0;

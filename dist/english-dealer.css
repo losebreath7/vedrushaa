@@ -471,3 +471,9 @@
 /* Brushed dark steel fallback: brighter rim, darker body. */
 .ed-slot::after {border-color:#80736a;border-width:.23cqw;box-shadow:inset 0 .055cqw .06cqw #ded0c078,0 .08cqw .12cqw #0009}
 @media(max-width:760px) and (orientation:portrait){.ed-slot::after{border-width:.44cqw}}
+
+/* SVG fallback gate follows the same lower / hold / return sequence. */
+#english-dealer .ed-slot.ed-gate-cycle::after {animation:ed-gate-release 1.57s linear both}
+@keyframes ed-gate-release {0%{transform:translateY(0)}23.44%{transform:translateY(115%);opacity:0}76.5%{transform:translateY(115%);opacity:0}100%{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#english-dealer .ed-slot.ed-gate-cycle::after{animation:none}}
+#english-dealer .ed-window.ed-webgl-ready .ed-slot::after {display:none}

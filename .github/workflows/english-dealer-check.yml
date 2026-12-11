@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-steel-front-arc]
+    branches: [fix/dealer-sequential-release]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -74,6 +74,8 @@ jobs:
                 assert.equal(await page.evaluate(()=>window.vedrushaaScenes.id),'english-dealer');
                 await page.emulateMedia({reducedMotion:'no-preference'});
                 await page.locator('.ed-slot').first().click();
+                // Record the actual phase transitions in a dedicated non-reduced-motion run.
+                await page.waitForFunction(()=>{const e=document.querySelector('#english-dealer');return ['gate-lowering','product-advancing','product-tipping','shaft','concealed','landing','landed'].includes(e.dataset.edDispensePhase)||e.classList.contains('ed-pickup-ready')},null,{timeout:5000});
                 await page.waitForFunction(()=>{const e=document.querySelector('#english-dealer');return e.classList.contains('ed-dispensing')||e.classList.contains('ed-pickup-ready')});
                 assert(await page.locator('#ed-lesson').isHidden());
                 await page.waitForTimeout(650);

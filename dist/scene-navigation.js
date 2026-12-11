@@ -80,7 +80,13 @@
     }
     return false;
   }
-  function advance(dir){return go(index+dir);}
+  function advance(dir){
+    // During homework the learner exits through the video or shelf controls.
+    // A gesture outside the message list must not dismiss the exercise.
+    const page=active()?.el;
+    if(page?.id==='english-dealer' && page.querySelector('.ed-review'))return false;
+    return go(index+dir);
+  }
   // Wheel packets, including trackpad inertia, are one gesture until a quiet gap.
   let wheelLast=-Infinity,wheelUsed=false,wheelDistance=0,wheelLocal=false;
   window.addEventListener('wheel',e=>{

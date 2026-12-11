@@ -15,8 +15,36 @@ const pages = titles.map((alt, index) => ({
 
 const mobile = matchMedia('(max-width:700px)');
 const section = document.querySelector('#journal');
-let book, pending = false;
-function ready() { mount.dataset.journalReady = ''; }
+let book, pending = false, importPromise, importAttempt = 0;
+let readySignal = false, coverLoaded = false, retryTimer;
+const cover = mount.querySelector('.journal-loading');
+function syncReady() {
+  if (readySignal && coverLoaded) mount.dataset.journalReady = '';
+}
+function ready() { readySignal = true; syncReady(); }
+function loadReader() {
+  if (!importPromise) {
+    const url = './vendor/leafthrough-0.1.8.js?v=original2' +
+      (importAttempt ? '&retry=' + importAttempt : '');
+    importPromise = import(url).catch(error => {
+      importPromise = null; importAttempt++; throw error;
+    });
+  }
+  return importPromise;
+}
+function warmJournal() {
+  if (cover) cover.loading = 'eager';
+  loadReader().catch(() => {});
+}
+function retryJournal() {
+  if (retryTimer) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (section.dataset.sceneState !== 'active') return;
+    if (book) book.retry();
+    else openJournal();
+  }, 2500);
+}
 function addMobileInput() {
   const zones = ['prev','next'].map(dir => {
     const button = document.createElement('button');
@@ -54,24 +82,39 @@ async function openJournal() {
   if (pending || book) return;
   pending = true;
   try {
-    const { LeafThrough } = await import('./vendor/leafthrough-0.1.8.js?v=original2');
+    warmJournal();
+    const { LeafThrough } = await loadReader();
     book = new LeafThrough(mount, {
       pages, label: 'Vedrushaa — The Method Issue',
       layout: mobile.matches ? 'single' : 'auto',
       pageAspect: 1377 / 1000, loop: false, preload: 2,
-      paper: { showThrough: 0.015 }, onReady: ready
+      paper: { showThrough: 0.015 }, onReady: ready,
+      onPageLoad: index => { if (index === 0) { coverLoaded = true; syncReady(); } },
+      onError: () => { if (!mount.hasAttribute('data-journal-ready')) retryJournal(); }
+    });
+    book.canvas?.addEventListener('webglcontextlost', () => {
+      delete mount.dataset.journalReady;
+      readySignal = false;
+    });
+    book.canvas?.addEventListener('webglcontextrestored', () => {
+      requestAnimationFrame(() => { readySignal = true; syncReady(); });
     });
     addMobileInput();
     mobile.addEventListener('change',()=>book.update({layout:mobile.matches?'single':'auto'}));
   } catch (error) {
     console.error('Journal initialization failed', error);
+    retryJournal();
   } finally { pending = false; }
 }
 const observer = new IntersectionObserver(entries => {
   if (entries.some(entry => entry.isIntersecting)) openJournal();
 }, { rootMargin: '400px' });
 observer.observe(mount);
-window.addEventListener('vedrushaa:scene-change', () => {
-  if (section.dataset.sceneState === 'active') openJournal();
+window.addEventListener('vedrushaa:scene-change', event => {
+  if (event.detail?.id === 'check') warmJournal();
+  if (section.dataset.sceneState === 'active') {
+    if (book && !mount.hasAttribute('data-journal-ready')) book.retry();
+    else openJournal();
+  }
 });
 if (section.dataset.sceneState === 'active' || location.hash === '#journal') openJournal();

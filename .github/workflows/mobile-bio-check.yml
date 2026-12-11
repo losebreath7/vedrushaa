@@ -60,13 +60,14 @@ jobs:
                 assert(result.title.bottom<=result.intro.top+1);
                 assert(result.intro.bottom<=result.note.top+1);
                 assert(result.note.bottom+5<=result.art.top,'Artwork must start below the text');
-                assert(result.art.bottom>=result.panel.bottom-2,'Artwork reaches or extends past the lower edge');
-                assert(Math.abs(result.art.width-width*438/402)<2,'Artwork matches Figma width');
-                assert(Math.abs(result.art.width/result.art.height-438/523)<.01);
+                assert(Math.abs(result.art.bottom-result.panel.bottom)<3 || Math.abs(result.art.width-width)<2,'Artwork fits the remaining height or reaches full design width');
+                assert(result.art.width<=width+1,'Artwork must not crop the hands horizontally');
+                assert(Math.abs(result.art.width/result.art.height-402/480)<.01);
                 if(width===402&&height===874){
                   assert(Math.abs(result.title.left-result.panel.left-20)<2);
                   assert(Math.abs(result.title.top-result.panel.top-99)<2);
                   assert(Math.abs(result.art.top-result.panel.top-394)<3);
+                  assert(Math.abs(result.art.width-402)<3);
                 }
               }else{
                 assert(result.src.endsWith('/kate.webp'));

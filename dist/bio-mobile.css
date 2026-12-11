@@ -29,17 +29,18 @@
     font:500 2.98507vw/1.25 "Story Inter",Inter,Arial,sans-serif;
     letter-spacing:normal;color:#3b3b3b;z-index:2;
   }
-  #kate .bio-panel .bio-note-line{display:block;white-space:normal}
+  #kate .bio-panel .bio-note-line{display:block;white-space:nowrap}
   #kate .bio-panel .bio-note-break{display:none}
   #kate .bio-panel .bio-girl{
-    left:50%;right:auto;top:max(45.08009%,calc(var(--bio-text-bottom, 0px) + 10px));bottom:auto;
-    width:108.95522vw;height:auto;max-height:none;
-    aspect-ratio:438/523;transform:translateX(-50%);padding:0;
+    --bio-art-top:max(calc(var(--scene-height,100svh) * .4508009),calc(var(--bio-text-bottom, 0px) + 10px));
+    left:50%;right:auto;top:var(--bio-art-top);bottom:auto;
+    width:min(100vw,calc((var(--scene-height,100svh) - var(--bio-art-top)) * 402 / 480));height:auto;max-height:none;
+    aspect-ratio:402/480;transform:translateX(-50%);padding:0;
     display:block;z-index:1;
   }
   #kate .bio-panel .bio-picture{display:block;width:100%;height:100%}
   #kate .bio-panel .bio-girl img{
-    display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center top;
+    display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center top;
   }
   #kate .bio-panel .bio-bubble{
     z-index:3;left:4.97512%;top:46%;width:42%;height:auto;

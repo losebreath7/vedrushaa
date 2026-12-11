@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-chat-header-isolation]
+    branches: [fix/dealer-fluid-practice]
   pull_request:
     paths:
       - 'dist/english-dealer*'
@@ -100,9 +100,10 @@ jobs:
                 await page.locator('#ed-lesson .ed-start').click();
                 await page.locator('.ed-homework').click();
                 await page.locator('.ed-chat').waitFor({state:'visible'});
+                await page.waitForFunction(()=>!document.querySelector('.ed-workspace').dataset.edTransition);
                 assert.equal(await page.locator('#ed-chat-title').textContent(),'SPEAK UP.');
                 assert.equal(await page.locator('.ed-message-assistant').count(),1);
-                const chatBounds=await page.locator('.ed-chat').evaluate(el=>{const b=el.getBoundingClientRect(),h=el.querySelector('.ed-chat-heading').getBoundingClientRect(),l=el.querySelector('.ed-log').getBoundingClientRect(),f=el.querySelector('form').getBoundingClientRect(),m=document.querySelector('.ed-machine').getBoundingClientRect(),msg=el.querySelector('.ed-message').getBoundingClientRect();return {header:h.top-b.top,headerHeight:h.height,logHeight:l.height,formHeight:f.height,formBottom:b.bottom-f.bottom,messageVisible:msg.top>=l.top&&msg.bottom<=l.bottom,alignment:Math.abs(m.top-b.top),heightDiff:Math.abs(m.height-b.height)}});
+                const chatBounds=await page.locator('.ed-chat').evaluate(el=>{const b=el.getBoundingClientRect(),h=el.querySelector('.ed-chat-heading').getBoundingClientRect(),l=el.querySelector('.ed-log').getBoundingClientRect(),f=el.querySelector('form').getBoundingClientRect(),m=document.querySelector('.ed-machine').getBoundingClientRect(),msg=el.querySelector('.ed-message').getBoundingClientRect();return {header:h.top-b.top,headerHeight:h.height,logHeight:l.height,formHeight:f.height,formBottom:b.bottom-f.bottom,messageVisible:msg.top>=l.top&&msg.bottom<=l.bottom,alignment:Math.abs(m.top+m.height*.031-b.top),heightDiff:Math.abs(m.height*.9085-b.height)}});
                 console.log('chat layout',chatBounds);
                 assert(chatBounds.header>=0&&chatBounds.header<35&&chatBounds.headerHeight<=40,'header must not inherit hero viewport height');
                 assert(chatBounds.logHeight>60&&chatBounds.formHeight>=46&&chatBounds.formBottom>=0&&chatBounds.formBottom<40&&chatBounds.messageVisible,'visible question and composer');
@@ -115,6 +116,10 @@ jobs:
                 await page.locator('.ed-chat').screenshot({path:'dealer-check/'+engine+'-practice-chat.png'});
                 const layout=await page.locator('.ed-chat').evaluate(el=>{const b=el.getBoundingClientRect(),f=el.querySelector('form').getBoundingClientRect();return f.bottom<=b.bottom&&f.top>=b.top&&b.height<=innerHeight});
                 assert(layout,'composer remains inside viewport');
+                await page.locator('.ed-return').click();
+                await page.waitForFunction(()=>!document.querySelector('.ed-workspace').dataset.edTransition);
+                assert(await page.locator('.ed-chat').isHidden());
+                assert(await page.locator('.ed-vend').isVisible());
               }
               if(width===1648||width===390){
                 await page.goto('http://127.0.0.1:8765/?dealer-test=1#english-dealer',{waitUntil:'domcontentloaded'});

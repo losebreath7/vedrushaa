@@ -59,15 +59,15 @@
   html.hero-mobile-active:not(.menu-open) #site-nav #menu:hover,
   html.hero-mobile-active:not(.menu-open) #site-nav #menu:focus-visible{color:#d01616}
   /* Safari 26 samples body and viewport-edge surfaces; the meta tag alone is insufficient. */
-  html.hero-mobile-active,html.hero-mobile-active body{
+  html.hero-mobile-active:not(.scene-mode),html.hero-mobile-active:not(.scene-mode) body{
     background-color:#060606;color-scheme:dark;
   }
-  html.hero-mobile-active::before,html.hero-mobile-active::after{
+  html.hero-mobile-active:not(.scene-mode)::before,html.hero-mobile-active:not(.scene-mode)::after{
     content:"";position:fixed;inset-inline:0;background:#060606;
     pointer-events:none;z-index:5;
   }
-  html.hero-mobile-active::before{top:0;height:max(1px,env(safe-area-inset-top))}
-  html.hero-mobile-active::after{bottom:0;height:max(1px,env(safe-area-inset-bottom))}
+  html.hero-mobile-active:not(.scene-mode)::before{top:0;height:max(1px,env(safe-area-inset-top))}
+  html.hero-mobile-active:not(.scene-mode)::after{bottom:0;height:max(1px,env(safe-area-inset-bottom))}
   @media(max-height:650px){
     #home{--hero-art-top:max(0px,min(14.53089svh,31.59204vw));--hero-art-width:min(100vw,44svh)}
   }
@@ -78,4 +78,12 @@
   #home .hero-video::-webkit-media-controls-start-playback-button {display:none!important;-webkit-appearance:none;}
   #home .hero-photo {background:#060606 url(hero-mobile-portrait.png) center / cover no-repeat;}
   #home .hero-video[data-autoplay-blocked] {visibility:hidden;}
+}
+
+/* In stationary scene mode, the dark overscan belongs to the hero, not
+   a fixed overlay that stays on top of the incoming paper scene. */
+@media(max-width:700px){
+ html.scene-mode[data-active-scene="home"],html.scene-mode[data-active-scene="home"] body{background-color:#060606;color-scheme:dark;}
+ html.scene-mode[data-active-scene="kate"],html.scene-mode[data-active-scene="kate"] body{background-color:#f4f1e9;color-scheme:light;}
+ html.scene-mode #home[data-scene-state]{box-shadow:0 calc(-1 * var(--scene-overscan)) 0 1px #060606,0 var(--scene-overscan) 0 1px #060606;}
 }

@@ -42,3 +42,8 @@
 }
 
 .journal-turn[hidden]{display:none!important}
+
+/* A loading or failed texture must never leave the magazine area blank. */
+#journal-mount:not([data-journal-ready]) .journal-loading{display:block;position:absolute;z-index:3;pointer-events:none;object-fit:contain;}
+@media(min-width:701px){#journal-mount:not([data-journal-ready]) .journal-loading{inset:0;width:100%;height:100%;}}
+#journal-mount[data-journal-ready] .journal-loading{display:none;}

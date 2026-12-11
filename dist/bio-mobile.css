@@ -1,3 +1,5 @@
+/* Complete static Inter Black, from the official Inter distribution (SIL OFL). */
+@font-face{font-family:"Kate Inter Black";src:url("story-font/inter-black.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap;}
 /* Mobile bio panel only, Figma 173:78, 402 × 874. */
 .bio-picture{display:contents}
 @media(max-width:700px){
@@ -9,8 +11,8 @@
   #kate .bio-panel h2{
     position:absolute;left:var(--bio-inset);right:auto;top:11.32723%;bottom:auto;
     width:81.34328%;margin:0;text-align:left;text-transform:uppercase;
-    font:900 9.45274vw/1.2 "Story Inter",Inter,Arial,sans-serif;
-    font-variation-settings:"wght" 900; font-kerning:normal; font-feature-settings:normal; -webkit-text-stroke:0;
+    font:900 9.45274vw/1.2 "Kate Inter Black",Inter,Arial,sans-serif;
+    font-variation-settings:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%; font-kerning:normal; font-feature-settings:normal; -webkit-text-stroke:0;
     letter-spacing:normal;color:#3b3b3b;font-synthesis:none;font-optical-sizing:none;-webkit-font-smoothing:antialiased;
   }
   #kate .bio-panel .bio-intro{
@@ -71,3 +73,15 @@
   html.scene-mode[data-active-scene="kate"] .mobile-glass-edges{display:none!important;}
  }
 }
+
+/* Keep the outgoing bio bleed attached to its own fading section on reverse navigation. */
+@supports (-webkit-touch-callout:none){@media(max-width:700px){
+ html.scene-mode[data-active-scene="home"]:has(#kate[data-scene-state="leaving"] .bio-panel:not([hidden])){--bio-bleed:max(128px,env(safe-area-inset-bottom,0px));}
+ html.scene-mode[data-active-scene="home"]:has(#kate[data-scene-state="leaving"] .bio-panel:not([hidden])) body{height:calc(var(--scene-height) + var(--scene-overscan) + var(--bio-bleed));}
+ html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"]:has(.bio-panel:not([hidden])){overflow:visible;clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--bio-bleed)) 0);box-shadow:none;background:#f4f1e9;}
+ html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .story-pin,html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .bio-panel{overflow:visible;}
+ html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .bio-panel::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:calc(var(--scene-overscan) + 1px);background:#f4f1e9;pointer-events:none;}
+ html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .bio-panel::after{content:"";position:absolute;top:100%;left:0;right:0;height:var(--bio-bleed);background:#f4f1e9;pointer-events:none;}
+ html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .bio-girl{width:min(100vw,calc((var(--scene-height) + var(--bio-bleed) - var(--bio-art-top)) * 402 / 480));height:calc(var(--scene-height) + var(--bio-bleed) - var(--bio-art-top));}
+ html.scene-mode[data-active-scene="home"]:has(#kate[data-scene-state="leaving"] .bio-panel:not([hidden])) .mobile-glass-edges{display:none!important;}
+}}

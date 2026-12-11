@@ -67,7 +67,9 @@ function syncMobileHeroMenu(){
   const vv=window.visualViewport;
   const y=vv?.offsetTop||0;
   const height=vv?.height||innerHeight;
-  document.documentElement.classList.toggle('hero-mobile-active',heroMobile.matches&&rect.top<=y+4&&rect.bottom>y+height*.65);
+  const root=document.documentElement;
+  const active=root.classList.contains('scene-mode')?root.dataset.activeScene==='home':rect.top<=y+4&&rect.bottom>y+height*.65;
+  root.classList.toggle('hero-mobile-active',heroMobile.matches&&active);
 }
 window.addEventListener('scroll',syncMobileHeroMenu,{passive:true});
 window.addEventListener('resize',syncMobileHeroMenu,{passive:true});

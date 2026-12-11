@@ -339,7 +339,7 @@ if(grid) {
    // Dim only locked objects, not the shelf or their DOM labels.
    const locked=slots[i].classList.contains('is-locked');
    const savedExposure=renderer.toneMappingExposure;
-   if(locked)renderer.toneMappingExposure=savedExposure*.48;
+   if(locked)renderer.toneMappingExposure=savedExposure*.34;
    drawAt(null,box,glassMask);
    renderer.toneMappingExposure=savedExposure;
    scene.remove(spirals[i],shadow,p);

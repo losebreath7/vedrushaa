@@ -1,7 +1,7 @@
 name: English Dealer visual browser check
 on:
   push:
-    branches: [fix/dealer-fluid-practice]
+    branches: [main]
   pull_request:
     paths:
       - 'dist/english-dealer*'

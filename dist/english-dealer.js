@@ -50,7 +50,7 @@ const meter = root.querySelector('.ed-meter');
 const segments = Array.from({length: 30}, () => document.createElement('span'));
 meter.replaceChildren(...segments);
 const vend = root.querySelector('.ed-vend');
-vend.onclick = () => { if(pickupReady) openPickup(); else select(testMode?(tested.size===slots.length?0:slots.findIndex((_,i)=>!tested.has(i))):done); };
+vend.onclick = () => { if(pickupReady) openPickup(); else if(!testMode&&done>0)showAccess('purchase'); else select(testMode?(tested.size===slots.length?0:slots.findIndex((_,i)=>!tested.has(i))):0); };
 
 function updateProgress() {
  progress.textContent = String(done).padStart(2,'0') + ' / ' + slots.length;
@@ -61,8 +61,8 @@ function updateProgress() {
 function render() {
  updateProgress();
  vend.disabled = (busy&&!pickupReady) || done === slots.length;
- status.textContent = busy ? 'УРОК ' + num(selected) : done === slots.length ? 'ГОТОВО' : 'ВЫБЕРИ УРОК';
- if (!busy && done < slots.length) {
+ status.textContent = busy ? 'УРОК ' + num(selected) : done === slots.length ? 'ГОТОВО' : done>0&&!testMode ? 'ОТКРОЙ ВСЁ' : 'ВЫБЕРИ УРОК';
+ if (!busy && done < slots.length && (testMode||done===0)) {
    const arrow = document.createElement('span');
    arrow.className = 'ed-next-arrow';
    arrow.setAttribute('aria-hidden', 'true');
@@ -70,9 +70,9 @@ function render() {
    status.append(arrow);
  }
  slots.forEach((slot, i) => {
-   const available = (!busy || (testMode && pickupReady)) && (testMode || i === done);
+   const available = (!busy || (testMode && pickupReady)) && (testMode || (i === 0 && done === 0));
    slot.disabled = !available;
-   const locked=!testMode&&i>done;
+   const locked=!testMode&&i>0;
    slot.classList.toggle('is-locked',locked);
    slot.querySelector('.ed-lock').hidden=!locked;
    slot.classList.toggle('is-empty', (!testMode && i < done) || i === selected);
@@ -114,6 +114,30 @@ testMessage();
 const pickup=document.createElement('button');pickup.type='button';pickup.className='ed-pickup';pickup.hidden=true;pickup.setAttribute('aria-label','Забрать упаковку и открыть урок');pickup.textContent='';machine.append(pickup);
 const vendLabel=vend.innerHTML;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const access=document.getElementById('ed-access'), accessTitle=access.querySelector('h2'), accessDescription=access.querySelector('.ed-access-description'), accessForm=access.querySelector('form'), emailField=access.querySelector('.ed-email-field'), codeField=access.querySelector('.ed-code-field'), emailInput=emailField.querySelector('input'), codeInput=codeField.querySelector('input'), accessSubmit=access.querySelector('.ed-access-submit'), telegram=access.querySelector('.ed-telegram'), accessNotice=access.querySelector('.ed-access-notice'), accessSwitch=access.querySelector('.ed-access-switch');
+let accessStep='purchase';
+function showAccess(step){
+ accessStep=step;access.dataset.step=step;accessNotice.textContent='';
+ const purchase=step==='purchase',code=step==='code';
+ accessTitle.textContent=purchase?'ОТКРОЙ ВСЁ.':code?'ВВЕДИ КОД.':'С ВОЗВРАЩЕНИЕМ.';
+ accessDescription.textContent=purchase?'30 уроков. Видео и практика. Весь курс в одном автомате.':code?'На этом экране будет ввод одноразового кода из письма.':'Введи почту, которую указал при покупке курса.';
+ accessForm.hidden=purchase;telegram.hidden=!purchase;emailField.hidden=code;codeField.hidden=!code;
+ emailInput.required=!purchase&&!code;codeInput.required=code;
+ accessSubmit.textContent=code?'ВОЙТИ':'ПОЛУЧИТЬ КОД';
+ accessSwitch.textContent=purchase?'Уже купил? Войти':code?'Изменить почту':'Ещё нет доступа? Открыть всё';
+ if(!access.open)access.showModal();
+}
+root.querySelector('.ed-unlock').onclick=()=>showAccess('purchase');
+root.querySelector('.ed-login').onclick=()=>showAccess('login');
+access.querySelector('.ed-access-close').onclick=()=>access.close();
+accessSwitch.onclick=()=>showAccess(accessStep==='purchase'||accessStep==='code'?'login':'purchase');
+accessForm.onsubmit=e=>{
+ e.preventDefault();
+ if(accessStep==='login'){showAccess('code');accessNotice.textContent='Демо: письмо не отправлено. Авторизация пока не подключена.';}
+ else accessNotice.textContent='Демо: проверка кода пока не подключена. Доступ не выдан.';
+};
+telegram.onclick=()=>{accessNotice.textContent='Переход к оплате пока не подключён.';};
+
 
 // CSS/SVG fallback follows the same release, accelerated descent and landing
 // sequence if the browser cannot initialize WebGL. Each layer clips to its opening.
@@ -176,7 +200,7 @@ function openPickup(){
 pickup.onclick=openPickup;
 async function select(i) {
  if(testMode && pickupReady) leaveLesson();
- if (busy || i<0 || i>=slots.length || (!testMode && i !== done)) return;
+ if (busy || i<0 || i>=slots.length || (!testMode && (i !== 0 || done !== 0))) return;
  busy = true;
  selected = i;
  const run=++dispenseRun;

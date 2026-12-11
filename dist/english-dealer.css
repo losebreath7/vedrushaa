@@ -809,3 +809,60 @@
 @media(max-width:760px) and (orientation:portrait){
  #english-dealer .ed-messages{padding-top:38px}
 }
+
+/* Mobile dealer: gallery / lesson / practice. Existing global menu stays left. */
+#english-dealer .ed-mobile-back{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ html.scene-mode #english-dealer[data-scene-state],#english-dealer{
+  --ed-top:max(76px,calc(env(safe-area-inset-top,0px) + 52px));
+  --ed-bottom:max(12px,env(safe-area-inset-bottom,0px));
+  --ed-room:calc(var(--ed-visible-height,100dvh) - var(--ed-top) - var(--ed-bottom));
+  box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr);
+  place-items:center;padding:var(--ed-top) 12px var(--ed-bottom);
+  height:var(--ed-visible-height,100dvh);min-height:0;overflow:hidden;
+  background:#1b1918;box-shadow:0 calc(-1 * var(--scene-overscan,0px)) 0 #1b1918,0 var(--scene-overscan,0px) 0 #1b1918;
+ }
+ html.scene-mode #english-dealer[data-scene-state]{height:var(--ed-visible-height,100dvh)!important}
+ #english-dealer .ed-mobile-back:not([hidden]){
+  position:absolute;z-index:8;top:max(18px,calc(env(safe-area-inset-top,0px) + 8px));right:16px;
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;
+  border:1px solid #ffffff20;border-radius:999px;padding:0 15px;
+  color:#f4efeb;background:#44403d;font:600 12px/1 Arial,sans-serif;cursor:pointer;
+ }
+ #english-dealer .ed-workspace{height:100%;min-height:0;width:100%;padding:0;align-items:center;justify-content:center}
+ #english-dealer .ed-machine{
+  width:min(100%,calc(var(--ed-room) * 390 / 680));height:auto;
+  aspect-ratio:390/680;max-width:none;flex:none;
+ }
+ #english-dealer .ed-machine::before{inset:0 0 2%;border-radius:4cqw;background:linear-gradient(107deg,#9a8b81,#cdbfb5 19%,#b5a49a 54%,#c2b0a5 74%,#9f8c82)}
+ #english-dealer .ed-metal-grain{height:98%}
+ #english-dealer .ed-glass{left:5%;top:10%;width:90%;height:57%}
+ #english-dealer .ed-window{left:5%;top:5%;width:90%;height:88%;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));row-gap:2.8cqw}
+ #english-dealer .ed-window .ed-slot:nth-child(n){grid-row:auto}
+ #english-dealer .ed-panel{left:5%;top:69%;width:90%;height:7.7%}
+ #english-dealer .ed-display small{top:12%;left:5%;width:40%;text-align:left;font-size:2.4cqw}
+ #english-dealer .ed-progress{top:34%;left:5%;width:40%;text-align:left;font-size:4.7cqw}
+ #english-dealer .ed-meter{top:32%;left:48%;width:47%;height:18%}
+ #english-dealer .ed-next{top:57%;left:48%;width:47%;font-size:2.4cqw;text-align:left}
+ #english-dealer .ed-tray,#english-dealer .ed-pickup{left:5%;top:92%;width:90%;height:5%}
+ #english-dealer:not(.ed-playing) .ed-vend{left:5%;top:78%;width:90%;height:4%}
+ #english-dealer:not(.ed-playing) .ed-access-actions{left:5%;top:83%;width:90%;gap:1cqw}
+ #english-dealer .ed-access-actions button{height:5.9cqw;font-size:3.1cqw}
+ #english-dealer .ed-vend-label{font-size:3.3cqw}
+ #english-dealer.ed-playing .ed-glass{top:12%;height:62%}
+ #english-dealer.ed-playing .ed-glass video{inset:3%;width:94%;height:94%;object-fit:contain}
+ #english-dealer.ed-playing .ed-panel{top:76%;height:9%}
+ #english-dealer.ed-playing .ed-controls{left:5%;top:87%;width:90%;height:auto}
+ #english-dealer.ed-playing .ed-homework{height:12cqw;min-height:40px}
+ #english-dealer.ed-playing .ed-return,#english-dealer.ed-playing .ed-tray{display:none}
+ #english-dealer .ed-review{height:100%;width:100%;min-height:0;padding:0}
+ #english-dealer .ed-review .ed-machine{display:none}
+ #english-dealer .ed-review .ed-chat{width:100%;height:100%;max-height:100%;min-height:0;flex:1;margin:0;padding:16px;border-radius:24px}
+ #english-dealer .ed-chat .ed-back{display:none}
+ #english-dealer .ed-messages{padding-top:14px}
+ #english-dealer .ed-log{min-height:0}
+ #english-dealer .ed-chat form{margin-top:12px}
+ #english-dealer .ed-chat textarea{font-size:16px}
+ #english-dealer.ed-keyboard{--ed-top:max(56px,calc(env(safe-area-inset-top,0px) + 38px));--ed-bottom:8px}
+ #english-dealer.ed-keyboard .ed-mobile-back:not([hidden]){top:max(8px,env(safe-area-inset-top,0px));min-height:32px}
+}

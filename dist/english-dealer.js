@@ -8,7 +8,8 @@ function pack(i, className) {
  image.alt = '';
  image.className = className;
  image.src = 'dealer-art/product' + num(i) + '.webp';
- image.loading = 'lazy';
+ image.loading = 'eager';
+ image.decoding = 'async';
  return image;
 }
 const slots = names.map((name, i) => {
@@ -22,19 +23,29 @@ const slots = names.map((name, i) => {
  grid.append(button);
  return button;
 });
+const meter = root.querySelector('.ed-meter');
+const segments = Array.from({length: 30}, () => document.createElement('span'));
+meter.replaceChildren(...segments);
 const vend = root.querySelector('.ed-vend');
 vend.onclick = () => select(done);
 
 function updateProgress() {
  progress.textContent = String(done).padStart(2,'0') + ' / ' + slots.length;
  root.querySelector('.ed-count').textContent = progress.textContent;
- root.querySelector('.ed-meter').style.setProperty('--completed', (100 * done / slots.length) + '%');
+ segments.forEach((segment, i) => segment.classList.toggle('is-complete', i < done));
 }
 
 function render() {
  updateProgress();
  vend.disabled = busy || done === slots.length;
- status.textContent = busy ? 'УРОК ' + num(selected) : done === slots.length ? 'ГОТОВО' : 'ВЫБЕРИ УРОК ↗';
+ status.textContent = busy ? 'УРОК ' + num(selected) : done === slots.length ? 'ГОТОВО' : 'ВЫБЕРИ УРОК';
+ if (!busy && done < slots.length) {
+   const arrow = document.createElement('span');
+   arrow.className = 'ed-next-arrow';
+   arrow.setAttribute('aria-hidden', 'true');
+   arrow.textContent = '↗';
+   status.append(arrow);
+ }
  slots.forEach((slot, i) => {
    const available = !busy && i === done;
    slot.disabled = !available;

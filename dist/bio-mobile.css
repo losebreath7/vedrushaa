@@ -10,7 +10,7 @@
     position:absolute;left:var(--bio-inset);right:auto;top:11.32723%;bottom:auto;
     width:81.34328%;margin:0;text-align:left;text-transform:uppercase;
     font:900 9.45274vw/1.2 "Story Inter",Inter,Arial,sans-serif;
-    letter-spacing:normal;color:#3b3b3b;
+    letter-spacing:normal;color:#3b3b3b;font-synthesis:none;font-optical-sizing:none;-webkit-font-smoothing:antialiased;
   }
   #kate .bio-panel .bio-intro{
     position:absolute;left:var(--bio-inset);right:auto;top:26.54462%;width:66.41791%;
@@ -54,4 +54,18 @@
   }
   html.bio-mobile-active:not(.menu-open) #site-nav #menu:hover,
   html.bio-mobile-active:not(.menu-open) #site-nav #menu:focus-visible{color:#d01616}
+}
+
+/* Use the genuine mobile illustration in the iOS overscan, not a reflected copy. */
+@supports (-webkit-touch-callout:none){
+ @media(max-width:700px){
+  html.scene-mode[data-active-scene="kate"]{--bio-bleed:max(128px,env(safe-area-inset-bottom,0px));}
+  html.scene-mode[data-active-scene="kate"] body{height:calc(var(--scene-height) + var(--scene-overscan) + var(--bio-bleed));}
+  html.scene-mode[data-active-scene="kate"] #kate[data-scene-state="active"]{overflow:visible;clip-path:inset(0 0 calc(-1 * var(--bio-bleed)) 0);}
+  html.scene-mode[data-active-scene="kate"] #kate.story-ready .story-pin,
+  html.scene-mode[data-active-scene="kate"] #kate .bio-panel{overflow:visible;}
+  html.scene-mode[data-active-scene="kate"] #kate .bio-panel::after{content:"";position:absolute;top:100%;left:0;right:0;height:var(--bio-bleed);background:#f4f1e9;pointer-events:none;z-index:0;}
+  html.scene-mode[data-active-scene="kate"] #kate .bio-panel .bio-girl{width:min(100vw,calc((var(--scene-height) + var(--bio-bleed) - var(--bio-art-top)) * 402 / 480));}
+  html.scene-mode[data-active-scene="kate"] .mobile-glass-edges{display:none!important;}
+ }
 }

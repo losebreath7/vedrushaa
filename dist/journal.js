@@ -17,33 +17,52 @@ const mobile = matchMedia('(max-width:700px)');
 const section = document.querySelector('#journal');
 let book, pending = false;
 function ready() { mount.dataset.journalReady = ''; }
+function addMobileInput() {
+  const zones = ['prev','next'].map(dir => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'journal-turn journal-' + dir;
+    button.setAttribute('aria-label', dir === 'prev' ? 'Предыдущая страница' : 'Следующая страница');
+    mount.append(button);
+    let start, suppressClick = false;
+    button.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      start = {id:e.pointerId,x:e.clientX,y:e.clientY};
+      suppressClick = false;
+      try { button.setPointerCapture(e.pointerId); } catch {}
+    });
+    button.addEventListener('pointerup', e => {
+      if (!start || start.id !== e.pointerId) return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      start=null;
+      if(Math.abs(dx)>25 && Math.abs(dx)>Math.abs(dy)*1.2){
+        suppressClick=true;
+        if(!book.turning) dx<0 ? book.next() : book.prev();
+      } else if(Math.abs(dy)>18) suppressClick=true;
+    });
+    button.addEventListener('pointercancel',()=>{start=null;suppressClick=true;});
+    button.addEventListener('click', e => {
+      if(suppressClick){suppressClick=false;return;}
+      if(!book.turning) dir==='prev' ? book.prev() : book.next();
+    });
+    return button;
+  });
+  const sync=()=>zones.forEach(z=>z.hidden=!mobile.matches);
+  mobile.addEventListener('change',sync);sync();
+}
 async function openJournal() {
   if (pending || book) return;
   pending = true;
   try {
-    const { LeafThrough } = await import('./vendor/leafthrough-0.1.8.js?v=tight-single1');
-    const small = mobile.matches;
+    const { LeafThrough } = await import('./vendor/leafthrough-0.1.8.js?v=original2');
     book = new LeafThrough(mount, {
       pages, label: 'Vedrushaa — The Method Issue',
-      layout: small ? 'single' : 'auto',
-      tightSingle: small, pageAspect: 1377 / 1000,
-      loop: false, preload: 2, paper: { showThrough: 0.015 },
-      onReady: ready
+      layout: mobile.matches ? 'single' : 'auto',
+      pageAspect: 1377 / 1000, loop: false, preload: 2,
+      paper: { showThrough: 0.015 }, onReady: ready
     });
-    let fallbackTimer;
-    function checkReady() {
-      clearTimeout(fallbackTimer);
-      if (!mobile.matches || section.dataset.sceneState === 'inactive' || mount.hasAttribute('data-journal-ready')) return;
-      fallbackTimer = setTimeout(() => {
-        if (section.dataset.sceneState !== 'inactive' && !mount.hasAttribute('data-journal-ready')) book.update({plain:true});
-      }, 5000);
-    }
-    window.addEventListener('vedrushaa:scene-change', checkReady);
-    mobile.addEventListener('change', () => {
-      book.update({layout: mobile.matches ? 'single' : 'auto', tightSingle: mobile.matches});
-      checkReady();
-    });
-    checkReady();
+    addMobileInput();
+    mobile.addEventListener('change',()=>book.update({layout:mobile.matches?'single':'auto'}));
   } catch (error) {
     console.error('Journal initialization failed', error);
   } finally { pending = false; }

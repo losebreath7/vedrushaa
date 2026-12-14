@@ -74,12 +74,16 @@
       if(mobile.matches){
         // Scale the composition as a unit so hands, props and furniture stay aligned.
         const ground = data.kind !== 'actor' && l && r && b;
-        const k = ground ? sx : artScale;
+        const facade = step===10 && l && r;
+        const k = ground || facade ? sx : artScale;
         width=w*k; height=h*k;
         left=(W-dw*k)/2+x*k;
         top=floor-(dh-y)*artScale;
-        if(l&&!r)left=0;
+        if(l && (!r || step===2))left=0;
         if(r&&!l)left=W-width;
+        // Both café layers have a 20px offset in the 400×800 design.
+        // Keep that offset in CSS pixels on shorter screens too.
+        if(step===10)top+=20*(1-artScale);
         if(b)top=floor-height;
         if(t)top=-bleed;
         if(t && (b || step===9)){
@@ -111,6 +115,10 @@
 
     }
   }
+  // Keep short connectors with the next word, even across bold spans.
+  function bindWords(text) {
+    return text.replace(/(?<!\p{L})(а|и|но|да|или|либо|что|как|когда|чтобы|пока|если|в|во|к|ко|на|по|о|об|от|до|за|из|у|с|со|без|для|под|над|про|при|через|перед|не|to|in|of|by|and|a|the)(?: |\n(?!\n))/giu, '$1\u00a0');
+  }
   function populate(article, scene) {
     if (article.firstChild) return;
     const board = document.createElement('div');
@@ -122,7 +130,7 @@
       const image = new Image();
       image.alt = '';
       image.decoding = 'async';
-      image.src = 'story-art/'+layer.src+(mobile.matches?'?v=story800':'');
+      image.src = 'story-art/'+layer.src+(mobile.matches?'?v=story801':'');
       const [x,y,w,h] = layer.box;
       const width = mobile.matches ? 400 : 1920;
       const height = mobile.matches ? 800 : 900;
@@ -147,7 +155,7 @@
     place(caption, layout.caption.box, 'caption', layout.caption.size);
     for (const [words, style] of layout.caption.runs) {
       const span = document.createElement('span');
-      span.textContent = words.replace(/^\n\n/, '');
+      span.textContent = bindWords(words).replace(/^\n\n/, '');
       if(words.startsWith('\n\n')){
         const gap = document.createElement('span');
         gap.style.cssText='display:block;height:.4em';

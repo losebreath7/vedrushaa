@@ -105,6 +105,9 @@ jobs:
                   assert(Math.abs(actual.box[2]*h/w-actual.box[3])<1,'no distortion');
                   if(engine==='figma')assert(actual.box.every((v,j)=>Math.abs(v-src.box[j])<2),'Figma coordinates');
                   assert(actual.pixels[0]>=w*2.95&&actual.pixels[1]>=h*2.95,'mobile assets have 3x resolution');
+                  if(step===2&&i===0)assert(Math.abs(actual.box[0])<1,'rug touches left edge');
+                  if(step===5)assert.equal(result.layers.length,4,'graduate and tourist');
+                  if(step===10&&i===0)assert(Math.abs(actual.box[0])<1&&Math.abs(actual.box[2]-result.W)<1,'entire facade spans viewport');
                   if(step===4&&src.from){
                     assert(actual.box[0]>=14*sx-1&&actual.box[0]+actual.box[2]<=result.W-6*sx+1,'whole rug fits horizontally');
                     assert(actual.box[1]+actual.box[3]<=result.H-(ios?24:0)+1,'whole rug above toolbar');

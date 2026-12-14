@@ -148,5 +148,6 @@
   window.addEventListener('resize',schedulePin,{passive:true});
   window.addEventListener('pageshow',schedulePin);
   window.visualViewport?.addEventListener('resize',schedulePin);
+  new ResizeObserver(schedulePin).observe(document.body);
   schedulePin();
 })();

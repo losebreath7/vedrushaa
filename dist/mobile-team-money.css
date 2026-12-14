@@ -68,7 +68,7 @@
  #gallery .team-profile .team-mobile-video-button,#gallery .team-profile .team-book{position:absolute;top:calc(195 * var(--team-u));width:calc(124.56 * var(--team-u));height:calc(29.52 * var(--team-u));margin:0;padding:0;font:700 calc(14.866 * var(--team-u))/1 "Story Inter",Inter,Arial,sans-serif;gap:.4em;display:flex;align-items:center;justify-content:center}
  #gallery .team-mobile-video-button{left:0;background:#b0b3ad}
  #gallery .team-book{left:calc(143.28 * var(--team-u))}
- #gallery .team-profile .team-figure{left:50%;top:auto;bottom:calc(80 * var(--team-u));width:calc(358 * var(--team-u));height:calc(440 * var(--team-u));object-fit:contain;object-position:center bottom;transform:translateX(-50%)}
+ #gallery .team-profile .team-figure{left:50%;top:auto;bottom:calc(80 * var(--team-u));width:calc(358 * var(--team-u));height:calc(440 * var(--team-u));max-height:calc(100% - 80 * var(--team-u));object-fit:contain;object-position:center bottom;transform:translateX(-50%)}
  #gallery .team-profile[data-person="1"] .team-figure{left:calc(50% - 11 * var(--team-u));transform:translateX(-50%) scaleX(-1)}
  #gallery .team-profile[data-person="4"] .team-figure{transform:translateX(-50%) scaleX(-1)}
  #gallery .team-controls{bottom:calc(42 * var(--team-u));left:4.478%;right:4.478%;font:700 calc(14 * var(--team-u))/1.2 "Story Inter",Inter,Arial,sans-serif;color:#3b3b3b}

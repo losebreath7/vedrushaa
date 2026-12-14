@@ -773,7 +773,7 @@
 }
 /* Practice — compact bubbles, independent transcript and fixed composer. */
 #english-dealer .ed-chat{padding:clamp(16px,1.45vw,24px);gap:0;border-color:#81746b80;border-radius:26px;background:linear-gradient(145deg,#322e2b 0%,#24211f 85%);}
-#english-dealer .ed-chat-heading{height:42px;min-height:42px;max-height:42px;flex:0 0 42px;padding:0 0 12px;border-bottom:1px solid #ffffff19}
+#english-dealer .ed-chat-heading{height:40px;min-height:40px;max-height:40px;flex:0 0 40px;padding:0 0 10px;border-bottom:1px solid #ffffff19}
 #english-dealer .ed-chat h3{font-size:clamp(17px,1.32vw,22px);letter-spacing:-.025em}
 #english-dealer .ed-chat-index{font-size:clamp(10px,.8vw,13px);letter-spacing:.015em}
 #english-dealer .ed-log{padding:14px 5px 16px 0;scrollbar-width:thin;scrollbar-color:#746b6255 transparent}

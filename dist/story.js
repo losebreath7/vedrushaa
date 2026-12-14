@@ -49,16 +49,17 @@
     // and backgrounds extend to the bottom of the document.
     const floor = H + ([5,8,9,11,12].includes(step) ? lower : 0);
     const artScale = Math.min(sx,floor/dh);
+    const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
+    const mobileFont = Math.max(12, Math.min(geometry.get(board.querySelector('.story-copy')).size*sx, 17*sy));
     for (const node of board.children) {
       const data = geometry.get(node);
       if (!data) continue;
       const [x,y,w,h] = data.box;
       let left,top,width,height;
       if (data.kind === 'caption') {
-        const font = mobile.matches ? Math.max(12, Math.min(data.size*sx, 17*sy)) : Math.max(16, data.size*contain);
+        const font = mobile.matches ? mobileFont : Math.max(16, data.size*contain);
         width = Math.min(W-24, Math.max(w*sx, w*contain));
         left = Math.max(12, Math.min(x*sx,W-width-12));
-        const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
         top = Math.max(header,y*sy);
         if(mobile.matches){
           width = Math.min(w*sx, W-16);
@@ -74,12 +75,19 @@
       if(mobile.matches){
         // Scale the composition as a unit so hands, props and furniture stay aligned.
         const ground = data.kind !== 'actor' && l && r && b;
-        const k = ground ? sx : artScale;
+        const facade = step===10 && l && r;
+        const k = ground || facade ? sx : artScale;
         width=w*k; height=h*k;
         left=(W-dw*k)/2+x*k;
         top=floor-(dh-y)*artScale;
-        if(l&&!r)left=0;
+        if(l && (!r || step===2))left=0;
         if(r&&!l)left=W-width;
+        // Both café layers have a 20px offset in the 400×800 design.
+        // Keep that offset in CSS pixels on shorter screens too.
+        if(step===10)top+=20*(1-artScale);
+        // The first palm leaf under the six lines of copy starts 75px
+        // inside its transparent image. Leave room below the last line.
+        if(step===8 && l && !r)top=Math.max(top,header+6*1.25*mobileFont-75*artScale+10);
         if(b)top=floor-height;
         if(t)top=-bleed;
         if(t && (b || step===9)){
@@ -111,6 +119,10 @@
 
     }
   }
+  // Keep short connectors with the next word, even across bold spans.
+  function bindWords(text) {
+    return text.replace(/(?<!\p{L})(а|и|но|да|или|либо|что|как|когда|чтобы|пока|если|в|во|к|ко|на|по|о|об|от|до|за|из|у|с|со|без|для|под|над|про|при|через|перед|не|to|in|of|by|and|a|the)(?: |\n(?!\n))/giu, '$1\u00a0');
+  }
   function populate(article, scene) {
     if (article.firstChild) return;
     const board = document.createElement('div');
@@ -122,7 +134,7 @@
       const image = new Image();
       image.alt = '';
       image.decoding = 'async';
-      image.src = 'story-art/'+layer.src+(mobile.matches?'?v=story800':'');
+      image.src = 'story-art/'+layer.src+(mobile.matches?'?v=story801':'');
       const [x,y,w,h] = layer.box;
       const width = mobile.matches ? 400 : 1920;
       const height = mobile.matches ? 800 : 900;
@@ -147,7 +159,7 @@
     place(caption, layout.caption.box, 'caption', layout.caption.size);
     for (const [words, style] of layout.caption.runs) {
       const span = document.createElement('span');
-      span.textContent = words.replace(/^\n\n/, '');
+      span.textContent = bindWords(words).replace(/^\n\n/, '');
       if(words.startsWith('\n\n')){
         const gap = document.createElement('span');
         gap.style.cssText='display:block;height:.4em';

@@ -160,6 +160,8 @@
       el.className='eq-'+role;
       if(tag==='button')el.type='button';
       if(text)el.textContent=text;
+      // Centre wrapped text on its design baseline, leaving space for extra lines.
+      if(['note','prompt','status','time'].includes(role))y+=height/2;
       Object.assign(el.style,{left:x/w*100+'%',top:y/h*100+'%',width:width/w*100+'%',height:height/h*100+'%'});
       fragment.append(el);
       return el;

@@ -2,7 +2,7 @@ import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 fs.mkdirSync('screens',{recursive:true});
-for(const [type,viewports] of [[chromium,[[1920,1080],[1440,900],[1280,720],[360,800]]],[webkit,[[440,956],[402,874],[390,844],[375,667]]]]){
+for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,1080]]],[webkit,[[440,956],[402,874],[390,844],[375,667]]]]){
  const browser=await type.launch();
  for(const [width,height] of viewports){
   console.log('Viewport',width,height);

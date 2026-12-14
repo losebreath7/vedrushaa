@@ -148,8 +148,8 @@
     sound.onloadedmetadata=sound.onplay=sound.onpause=sound.ontimeupdate=update;
     sound.onended=()=>{sound.currentTime=0;update();};
     button.onclick=async()=>{
-      if(!sound.paused){sound.pause();return;}
-      try { await sound.play(); }
+      if(!sound.paused){sound.pause();update();return;}
+      try { await sound.play();update(); }
       catch { if(audio===sound){duration.textContent='↻';button.setAttribute('aria-label','Повторить загрузку');sound.load();} }
     };
     update();

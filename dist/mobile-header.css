@@ -1,0 +1,19 @@
+/* Shared mobile header geometry: fixed viewport coordinates, independent of scene. */
+@media(max-width:700px){
+  html{--mobile-header-inset:20px;--mobile-header-center:max(70px,calc(env(safe-area-inset-top,0px) + 22px));}
+  html #site-nav #menu,html.bio-mobile-active:not(.menu-open) #site-nav #menu,html.hero-mobile-active:not(.menu-open) #site-nav #menu{
+    position:fixed;left:max(var(--mobile-header-inset),env(safe-area-inset-left,0px));right:auto;
+    top:calc(var(--mobile-header-center) - 22px);height:44px;min-height:44px;
+    padding:0;display:flex;align-items:center;justify-content:flex-start;
+    font:500 14px/1.2 Inter,Arial,sans-serif;letter-spacing:normal;text-size-adjust:100%;-webkit-text-size-adjust:100%;
+  }
+  #kate .story-skip-control,#kate .story-skip-control.is-return{
+    right:max(var(--mobile-header-inset),env(safe-area-inset-right,0px));
+    top:calc(var(--mobile-header-center) - 15px);bottom:auto;
+    width:auto;min-width:0;height:30px;padding:0 14px;
+    font:700 14px/1 Inter,Arial,sans-serif;
+    display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  }
+  #kate .story-skip-control[hidden]{display:none!important}
+  #kate .story-skip-control::after{content:"";position:absolute;inset:-7px 0;}
+}

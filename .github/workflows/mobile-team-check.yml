@@ -16,7 +16,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-ci-${{ runner.os }}-${{ runner.arch }}-playwright-v1
       - run: npm install --no-save playwright
+      - name: Identify installed Playwright
+        id: pw
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache matching Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}-chromium-webkit
       - run: npx playwright install --with-deps chromium webkit
       - name: Verify all eight profiles and video screen edges
         run: |
@@ -28,9 +41,14 @@ jobs:
           fs.mkdirSync('team-check',{recursive:true});
           for(const [engine,type] of [['chromium',chromium],['webkit',webkit]]){
             const browser=await type.launch();
-            const page=await browser.newPage({viewport:{width:402,height:874},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
+            for(const height of [715,874]){
+            const page=await browser.newPage({viewport:{width:402,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
+            if(engine==='webkit'){
+              await page.addInitScript(()=>{const original=CSS.supports.bind(CSS);CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:original(...args);});
+            }
             await page.goto('http://127.0.0.1:8765/#gallery',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.vedrushaaScenes?.id==='gallery');
+            if(engine==='webkit')await page.addStyleTag({content:'html.scene-mode{--scene-overscan:72px}'});
             await page.locator('.team-person[data-person="1"]').click();
             const profile=page.locator('.team-profile');
             for(let i=0;i<8;i++){
@@ -40,8 +58,8 @@ jobs:
               assert(await page.locator('.team-next').isVisible());
               await page.locator('.team-figure').evaluate(img=>img.decode());
               const bounds=await page.locator('.team-figure').boundingBox();
-              assert(bounds.y>=0&&bounds.y+bounds.height<=874);
-              if(i===0)await page.screenshot({path:'team-check/'+engine+'-profile.png'});
+              assert(bounds.y>=0&&bounds.y+bounds.height<=height+1);
+              if(i===0)await page.screenshot({path:'team-check/'+engine+'-'+height+'-profile.png'});
               await page.locator('.team-mobile-video-button').click();
               await page.waitForFunction(()=>document.querySelector('.team-profile').dataset.mobileMode==='video');
               assert(await page.locator('.team-copy').isHidden());
@@ -49,13 +67,26 @@ jobs:
               assert(await page.locator('.team-mobile-return').isVisible());
               const rect=await page.evaluate(()=>({phone:document.querySelector('.team-phone-art').getBoundingClientRect().toJSON(),section:document.querySelector('#gallery').getBoundingClientRect().toJSON()}));
               assert(rect.phone.bottom>=rect.section.bottom-1,'phone must reach bottom edge');
-              if(i===0)await page.screenshot({path:'team-check/'+engine+'-video.png'});
+              const geometry=await page.evaluate(()=>{
+                const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect().toJSON();
+                return {profile:b('.team-profile'),phone:b('.team-phone'),screen:b('.team-phone-screen'),actions:b('.team-mobile-actions'),gallery:b('#gallery'),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,clip:getComputedStyle(q('#gallery')).clipPath,overflow:getComputedStyle(q('.team-profile')).overflow,bleed:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scene-overscan'))||0};
+              });
+              assert(geometry.scrollWidth<=geometry.width+1,'no horizontal scroll or right-side blank strip');
+              assert(Math.abs(geometry.profile.width-geometry.width)<=1,'profile covers entire width');
+              assert(geometry.actions.bottom+12<=geometry.screen.top,'buttons above phone with clear spacing');
+              assert(Math.abs(geometry.phone.width/geometry.phone.height-800/900)<.005,'preserve original phone aspect ratio');
+              assert(geometry.phone.bottom>=geometry.gallery.bottom+geometry.bleed-1,'real artwork reaches bottom overscan');
+              assert.equal(geometry.clip,'none','top paper overscan must not be clipped');
+              assert.equal(geometry.overflow,'hidden','wide artwork must not expand the document');
+              if(i===0)await page.screenshot({path:'team-check/'+engine+'-'+height+'-video.png'});
               await page.locator('.team-mobile-return').click();
               assert.equal(await profile.getAttribute('data-mobile-mode'),'card');
               await page.locator('.team-next').click();
             }
             await page.locator('.team-overview').click();
             assert(await page.locator('.people').isVisible());
+            await page.close();
+            }
             await browser.close();
           }
           JS

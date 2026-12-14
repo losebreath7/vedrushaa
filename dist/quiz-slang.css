@@ -1,54 +1,85 @@
-/* Third answer only: Figma 242:36. */
-#slang-scene{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#0b0b0e;font-family:Inter,Arial,sans-serif;overflow:hidden}
-#slang-scene:not([open]){display:none}
-#slang-scene[open]{display:flex;align-items:center;justify-content:center;animation:slang-in .24s ease both}
-#slang-scene::backdrop{background:transparent}
-#slang-scene .slang-space{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:transparent}
-#slang-scene .slang-menu{position:absolute;top:max(6.67%,env(safe-area-inset-top));left:2.6%;color:#fff;font-size:clamp(12px,1.04vw,20px)}
-#slang-scene .slang-card{position:relative;width:min(74.6354vw,159.22dvh);aspect-ratio:1433/726;background:#f2f0e8;border-radius:clamp(12px,1.25vw,24px);overflow:hidden;container-type:inline-size;transform:translate(1.15%,3.6%);}
-#slang-scene .slang-close{position:absolute;z-index:5;right:1.2%;top:1%;width:44px;height:44px;color:#0b0b0e;font:400 clamp(24px,2.8cqw,40px)/1 Arial,sans-serif;display:grid;place-items:center}
-#slang-scene .slang-art{position:absolute;left:0;bottom:0;width:48%;height:67.49%;overflow:visible;pointer-events:none}
-#slang-scene .slang-girl{position:absolute;left:-9.45%;bottom:0;height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left bottom;animation:slang-girl-in .42s .05s ease both}
-#slang-scene .slang-bubble{position:absolute;left:27%;top:2.9%;width:26.45%;height:39.12%;object-fit:contain;animation:slang-in .35s .16s ease both}
-#slang-scene .slang-question{position:absolute;left:57.36%;top:10.6%;width:39.78%;font-size:clamp(13px,1.675cqw,28px);font-weight:700;line-height:1.2;letter-spacing:normal;text-align:center;margin:0}
-#slang-scene .slang-answers{position:absolute;left:57.36%;top:19.15%;width:39.78%;height:71.07%;display:grid;grid-template-rows:200fr 180fr 80fr;gap:5.426%;min-height:0}
-#slang-scene .slang-answer{background:#fff;border:0;border-radius:1.535cqw;padding:1.4cqw 1.8cqw;color:#0b0b0e;font-size:clamp(11px,1.675cqw,28px);font-weight:500;line-height:1.2;text-align:center;transition:background .18s ease,color .18s ease;overflow-wrap:break-word}
-@media(hover:hover){#slang-scene .slang-answer:hover{background:#e5e5e5;color:#0b0b0e}}
-#slang-scene .slang-answer[aria-pressed=true]{background:#c9c9c9;color:#0b0b0e}
-#slang-scene .slang-result{position:absolute;z-index:4;left:12%;bottom:4%;width:32%;max-height:34%;object-fit:contain;pointer-events:none;animation:slang-result-in .28s ease both}
-#slang-scene .slang-result[hidden]{display:none}
-#slang-scene :focus-visible{outline:2px solid #d11516;outline-offset:3px}
-@keyframes slang-in{from{opacity:0}to{opacity:1}}
-@keyframes slang-girl-in{from{opacity:0;transform:translateX(-4%)}to{opacity:1;transform:translateX(0)}}
-@keyframes slang-result-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
-@media(max-width:760px),(max-aspect-ratio:1/1){
-#slang-scene[open]{align-items:flex-start;overflow-y:auto;overscroll-behavior:contain;padding:max(56px,calc(env(safe-area-inset-top) + 35px)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-#slang-scene .slang-space{position:fixed}
-#slang-scene .slang-menu{top:max(16px,env(safe-area-inset-top));left:16px}
-#slang-scene .slang-card{width:100%;max-width:560px;aspect-ratio:auto;min-height:0;overflow:hidden;transform:none;padding:0 12px 16px}
-#slang-scene .slang-art{position:relative;left:auto;bottom:auto;width:100%;height:auto;aspect-ratio:1.45;margin:0 auto}
-#slang-scene .slang-girl{height:78%;width:82%;left:-9%;bottom:0;object-fit:contain;object-position:left bottom}
-#slang-scene .slang-bubble{left:auto;right:3%;top:10%;width:48%;height:29%;max-height:190px}
-#slang-scene .slang-close{right:4px;top:3px}
-#slang-scene .slang-question{position:static;width:auto;margin:8px 0 14px;font-size:17px}
-#slang-scene .slang-answers{position:static;width:auto;height:auto;display:flex;flex-direction:column;gap:10px}
-#slang-scene .slang-answer{font-size:14px;line-height:1.28;padding:14px 12px;min-height:48px;border-radius:14px}
-#slang-scene .slang-result{left:10%;top:18%;bottom:auto;width:37%;max-height:24%}
+#english-quiz {
+  position:fixed; inset:0; margin:0; padding:0; border:0;
+  width:100%; height:100%; height:100dvh; max-width:none; max-height:none;
+  color:#0b0b0e; background:#060606 url(quiz/space.webp) center/cover;
+  font:500 24px/1.21 "Story Inter",Inter,Arial,sans-serif;
+  text-align:center; overscroll-behavior:contain; overflow:auto;
 }
-@media(prefers-reduced-motion:reduce){#slang-scene *,#slang-scene[open]{animation:none!important;transition:none!important}}
-html.slang-open,html.slang-open body{overflow:hidden;overscroll-behavior:none}
-
-/* Keep the existing animated #stars canvas visible through the top-layer dialog. */
-html.slang-open #check > h2,html.slang-open #check > .honest,html.slang-open #check > .chip{visibility:hidden}
-#slang-scene .slang-menu{display:none}
-@media(min-width:761px) and (min-aspect-ratio:1/1){#slang-scene .slang-card{transform:translate(1.15%,3.6%)}#slang-scene .slang-art{left:0;width:48%;height:67.49%}#slang-scene .slang-girl{left:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:left bottom}#slang-scene .slang-bubble{left:27%;top:2.9%;width:26.45%;height:39.12%}}
-
-/* Refine Figma composition and center temporary answer feedback. */
-#slang-scene .slang-close{padding:0;border:0;background:transparent;box-shadow:none;appearance:none;-webkit-appearance:none;outline-offset:-3px}
-#slang-scene .slang-close:focus:not(:focus-visible){outline:none}
-#slang-scene .slang-answer{padding-inline:3cqw}
-#slang-scene .slang-result{position:fixed;left:50%;top:50%;bottom:auto;width:min(48vw,560px);height:auto;max-height:58dvh;max-width:none;transform:translate(-50%,-50%);z-index:20;object-fit:contain;animation:slang-feedback-pop .22s ease both}
-@keyframes slang-feedback-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@media(min-width:761px) and (min-aspect-ratio:1/1){#slang-scene .slang-art{left:-2%}#slang-scene .slang-bubble{left:27%;top:.8%}}
-@media(max-width:760px),(max-aspect-ratio:1/1){#slang-scene .slang-bubble{top:8%}#slang-scene .slang-result{width:min(78vw,420px);max-height:50dvh}#slang-scene .slang-answer{padding-inline:16px}}
-@media(prefers-reduced-motion:reduce){#slang-scene .slang-result{animation:none!important}}
+#english-quiz::backdrop {background:#000}
+#english-quiz:not([open]) {display:none}
+#english-quiz[open] {display:flex;animation:eq-in .18s ease-out}
+#english-quiz * {box-sizing:border-box}
+#english-quiz :is(button,h3,p) {
+  display:flex;align-items:center;justify-content:center;
+  font:inherit;letter-spacing:normal;text-align:center;text-transform:none;
+  color:inherit;background:none;border:none;padding:0;margin:0;
+}
+#english-quiz button {cursor:pointer;touch-action:manipulation;border-radius:50px}
+#english-quiz button:focus-visible {outline:3px solid #ca4738;outline-offset:2px}
+#english-quiz .eq-menu {position:absolute;top:6.67%;left:2.6%;font-size:20px;color:white}
+#english-quiz .eq-card {
+  position:relative; flex:none; margin:auto; background:#f2f0e8;
+  width:min(var(--width),91vw); height:min(var(--height),max(630px,92dvh));
+  border-radius:24px;overflow:hidden;isolation:isolate;
+}
+#english-quiz .eq-close {position:absolute;right:1.2%;top:1.5%;width:48px;height:48px;z-index:5;font-size:40px}
+#english-quiz .eq-content>* {position:absolute}
+#english-quiz img {object-fit:contain;pointer-events:none;user-select:none;max-width:none;display:block}
+#english-quiz .eq-actor {object-position:center bottom;transition:opacity .2s ease}
+#english-quiz :is(.eq-bubble,.eq-player,.eq-stamp,.eq-sign) {z-index:1}
+#english-quiz .eq-sign {object-position:center top}
+#english-quiz .eq-desk {background:#875646;clip-path:polygon(0 0,100% 100%,0 100%)}
+#english-quiz .eq-prompt {font-weight:700;white-space:pre-line}
+#english-quiz .eq-answer {background:white;padding:2px 4%;transition:background .15s}
+#english-quiz .eq-action {color:#301f1a;background:#faebdb;border:2px solid currentColor}
+#english-quiz :is(.eq-action,.eq-note,.eq-status) {animation:eq-in .18s ease}
+#english-quiz .eq-stamp {animation:eq-print .23s ease-out}
+#english-quiz .eq-status {font-size:48px;font-weight:700;color:#301f1a}
+#english-quiz[data-state=recording] .eq-status {color:#a63330}
+#english-quiz[data-state=recording] .eq-status::before {
+  content:'';border-radius:50%;width:.72em;height:.72em;background:currentColor;
+  margin-right:.45em;animation:eq-pulse 1.1s ease-in-out infinite alternate;
+}
+#english-quiz[data-state=recording] .eq-action::before {content:'';height:.68em;width:.68em;background:currentColor;margin-right:.5em}
+#english-quiz .eq-wave {display:flex;align-items:center;justify-content:space-between}
+#english-quiz .eq-wave i {width:3.4%;background:#a63330;border-radius:20px;animation:eq-wave .55s infinite alternate ease-in-out}
+#english-quiz .eq-wave.stopped i {animation:none}
+#english-quiz .eq-time {display:grid;place-items:center;font-variant-numeric:tabular-nums}
+#english-quiz .eq-player {
+  background:url(quiz/player.webp) center/contain no-repeat;container-type:inline-size;
+  height:auto!important;aspect-ratio:3;isolation:isolate;
+}
+.eq-duration,.eq-progress,.eq-player.playing::before,.eq-player.playing::after {position:absolute}
+.eq-duration {background:#f9e6d7;color:#441f15;font-size:5.5cqw;left:77%;width:15%;top:40%;line-height:1.25}
+.eq-progress {left:32%;top:28%;height:44%;width:44%;background:#db625855;transform-origin:left;border-radius:12px}
+.eq-player.playing::before {content:'';left:13%;top:34%;width:10%;height:32%;background:#914839;border-radius:50%}
+.eq-player.playing::after {content:'';left:15.5%;width:3%;height:17%;border-inline:1.3cqw solid #faebdb}
+@media (hover:hover) {
+  #english-quiz .eq-answer:hover {background:#faebdb}
+  #english-quiz .eq-action:hover {background:#301f1a;color:white;border-color:#301f1a}
+  #english-quiz :is(.eq-close,.eq-menu):hover {color:#d01616}
+}
+@media (min-width:901px) and (max-width:1640px) and (orientation:landscape) {
+  #english-quiz .eq-menu {top:4px;left:12px;font-size:16px}
+}
+@media (max-width:900px),(orientation:portrait) {
+  #english-quiz {background:#000;font-size:15px;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+  #english-quiz .eq-menu {display:none}
+  #english-quiz .eq-card {
+    width:min(calc(var(--width) + 32px),max(var(--width),81.25vw),96vw);
+    height:min(calc(var(--height) + 50px),max(var(--height),82.25dvh),100%);
+    min-height:600px;
+  }
+  #english-quiz .eq-close {width:44px;height:44px;right:2px;top:2px;font-size:32px}
+  #english-quiz .eq-status {font-size:24px}
+  #english-quiz .eq-answer {min-height:44px;padding:1px 3%}
+  #english-quiz .eq-action {min-height:44px}
+  #english-quiz .eq-actor {object-position:center bottom}
+}
+@keyframes eq-in {from {opacity:0}}
+@keyframes eq-print {from {opacity:0;transform:scale(1.35) rotate(-6deg)} 75% {transform:scale(.94)}}
+@keyframes eq-wave {from {transform:scaleY(.28)} to {transform:scaleY(1.05)}}
+@keyframes eq-pulse {to {opacity:.4}}
+@media (prefers-reduced-motion:reduce) {
+  #english-quiz,#english-quiz *,#english-quiz *::before {animation:none!important;transition:none!important}
+}

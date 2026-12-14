@@ -33,7 +33,9 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}-chromium-webkit
-      - run: npx playwright install --with-deps chromium webkit
+      - name: Install browsers with bounded dependency retries
+        run: |
+          timeout 150s npx playwright install --with-deps chromium webkit || npx playwright install --with-deps chromium webkit
       - name: Exercise all quiz states
         run: |
           python3 -m http.server 8765 --directory dist >/tmp/quiz-server.log 2>&1 &

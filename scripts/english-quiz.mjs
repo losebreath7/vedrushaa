@@ -26,6 +26,22 @@ for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,
   const open=i=>page.locator('#check .chip').nth(i).click();
   const click=name=>dialog.locator('.eq-'+name).click();
   const expect=async state=>assert.equal(await dialog.getAttribute('data-state'),state);
+  async function gesture(dir){
+    if(!mobile){
+      await page.evaluate(d=>{
+        for(let j=0;j<12;j++)document.body.dispatchEvent(new WheelEvent('wheel',{deltaY:d*(120-j*8),cancelable:true,bubbles:true}));
+      },dir);
+      return;
+    }
+    await page.evaluate(d=>{
+      const target=document.querySelector('dialog[open] .eq-card')||document.body;
+      for(let i=0;i<=10;i++){
+        const event=new Event(i===0?'touchstart':i===10?'touchend':'touchmove',{bubbles:true,cancelable:true});
+        Object.defineProperty(event,'touches',{value:i===10?[]:[{clientX:150,clientY:360-d*20*i}]});
+        target.dispatchEvent(event);
+      }
+    },dir);
+  }
   const seen=new Set();
   async function check(i,state){
     await expect(state);
@@ -52,7 +68,7 @@ for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,
   for(const [i,correct] of [0,1,2,1].entries()){
     await open(i);
     await check(i,'question');
-    await page.mouse.wheel(0,600);
+    await gesture(1);
     await page.keyboard.press('PageDown');
     assert.equal(await page.evaluate(()=>window.vedrushaaScenes.id),'check');
     if(i===3){
@@ -103,9 +119,7 @@ for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,
   assert.equal(seen.size,15);
   for(const dir of [-1,1]){
     await page.waitForTimeout(300);
-    await page.evaluate(d=>{
-      for(let j=0;j<12;j++)document.body.dispatchEvent(new WheelEvent('wheel',{deltaY:d*(120-j*8),cancelable:true,bubbles:true}));
-    },dir);
+    await gesture(dir);
     await page.waitForTimeout(450);
     assert.equal(await page.evaluate(()=>window.vedrushaaScenes.id),dir===1?'check':'kate:12');
   }

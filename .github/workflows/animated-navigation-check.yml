@@ -38,11 +38,32 @@ jobs:
             const page=await browser.newPage({viewport:{width:402,height:715},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'no-preference'});
             if(engine==='webkit'){
               await page.addInitScript(()=>{const supports=CSS.supports.bind(CSS);CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:supports(...args);});
-              await page.route(/(?:scene-navigation\.css|ios-safe-area\.css|story\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{const response=await route.fetch();const body=(await response.text()).replace(/@supports\s*\(\s*-webkit-touch-callout\s*:\s*none\s*\)/g,'@supports (display: block)');await route.fulfill({response,body});});
+              await page.route(/(?:bio-mobile\.css|scene-navigation\.css|ios-safe-area\.css|story\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{const response=await route.fetch();const body=(await response.text()).replace(/@supports\s*\(\s*-webkit-touch-callout\s*:\s*none\s*\)/g,'@supports (display: block)');await route.fulfill({response,body});});
             }
             await page.goto('http://127.0.0.1:8765/#check',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.vedrushaaScenes?.id==='check');
             const baseline=await page.evaluate(()=>({w:document.documentElement.clientWidth,h:document.body.clientHeight,y:scrollY}));
+            await page.evaluate(()=>window.vedrushaaScenes.go('kate',{animate:false}));
+            await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.bio-girl img').decode()});
+            for(const target of ['kate:1','kate']){
+              await page.evaluate(id=>window.vedrushaaScenes.go(id),target);
+              await page.waitForTimeout(180);
+              const motion=await page.evaluate(()=>{
+                const moving=el=>el.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.translate && k.translate!=='none'));
+                const bio=[...document.querySelectorAll('.bio-panel h2,.bio-intro,.bio-note,.bio-girl')];
+                const art=[...document.querySelectorAll('.story-page:not([hidden]) .story-board > *')];
+                return {bio:bio.filter(moving).length,art:art.filter(moving).length,
+                  h:document.body.clientHeight,y:scrollY,sw:document.documentElement.scrollWidth};
+              });
+              console.log(engine,target,motion);
+              assert.equal(motion.bio,4,'heading, paragraphs and Kate slide independently');
+              assert.equal(motion.art,4,'caption, kiosk, background and character slide independently');
+              assert.equal(motion.h,baseline.h);
+              assert(Math.abs(motion.y-baseline.y)<=1 && motion.sw<=baseline.w+1);
+              await page.screenshot({path:'nav-check/'+engine+'-'+target.replace(':','-')+'-moving.png'});
+              await page.waitForFunction(()=>!document.querySelector('#kate .story-leaving'));
+              assert.equal(await page.locator('#kate .story-page:not([hidden])').count(),1);
+            }
             const storyCount=await page.evaluate(()=>window.vedrushaaStory.count);
             const ids=['home','kate',...Array.from({length:storyCount-1},(_,i)=>'kate:'+(i+1)),'check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer'];
             await page.evaluate(()=>window.vedrushaaScenes.go('home',{animate:false}));

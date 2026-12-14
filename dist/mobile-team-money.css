@@ -90,7 +90,7 @@
     The original artwork and video share the same 800:900 geometry. */
  #gallery .team-profile[data-mobile-mode="video"]{
    /* Allow for the lower Safari toolbar as well as the home indicator. */
-   --team-bleed:max(var(--scene-overscan,0px),env(safe-area-inset-bottom,0px),min(110px,calc(100lvh - 100svh - env(safe-area-inset-top,0px))));
+   --team-bleed:max(var(--scene-bottom,0px),env(safe-area-inset-bottom,0px));
    --team-art-height:min(calc(178.63vw * 1.125),calc((var(--scene-height,100dvh) + var(--team-bleed) - 169 * var(--team-u)) / .94));
    height:calc(100% + var(--team-bleed));overflow:hidden;
  }

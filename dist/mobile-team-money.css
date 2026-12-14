@@ -36,3 +36,21 @@
 #money-talks .mt-payment-book{position:absolute;bottom:0;top:auto;left:0;z-index:3;opacity:1;width:100%;min-height:44px}
 #money-talks .mt-payment-book:focus-visible{opacity:1}
 }
+
+.ui-arrow{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.12em;color:inherit}
+@media(max-width:700px){
+ #money-talks .mt-payment{--mt-u:min(calc(100vw / 402),calc(var(--scene-height,100dvh) / 874));top:calc(109 * var(--mt-u));height:auto;width:calc(354 * var(--mt-u))}
+ #money-talks .mt-payment .mt-payment-title{font-size:calc(32 * var(--mt-u));line-height:1.2;margin:0 0 calc(21 * var(--mt-u))}
+ #money-talks .mt-payment-details{display:block}
+ #money-talks .mt-payment-details>div{margin:0 0 calc(16 * var(--mt-u))}
+ #money-talks .mt-payment-details>div:nth-child(1){min-height:calc(109 * var(--mt-u))}
+ #money-talks .mt-payment-details>div:nth-child(2){min-height:calc(91 * var(--mt-u))}
+ #money-talks .mt-payment-details dt{font-size:calc(13 * var(--mt-u));line-height:1.2;margin:0 0 calc(7 * var(--mt-u))}
+ #money-talks .mt-payment-details dd{font-size:calc(15 * var(--mt-u));line-height:1.2}
+ #money-talks .mt-payment-book{display:none}
+ #money-talks .mt-drawer .mt-wallet{left:2.985%;top:63.501%;width:94.527%;height:32.494%;object-fit:contain;scale:1.38}
+ #money-talks .mt-drawer .mt-wallet{cursor:pointer;pointer-events:auto}
+}
+
+#money-talks .mt-wallet-link{display:contents}
+@media(max-width:700px){#money-talks .mt-drawer .mt-wallet{pointer-events:auto}}

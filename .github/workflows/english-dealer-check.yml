@@ -44,7 +44,7 @@ jobs:
                 const slots=[...document.querySelectorAll('.ed-slot')];
                 if(slots.some(s=>!s.querySelector('svg.ed-pack path'))) throw Error('Missing procedural vector product');
                 if(slots.some(s=>s.querySelector('img'))) throw Error('Imported product image found');
-                const materials=['.ed-machine','.ed-glass','.ed-panel','.ed-vend','.ed-tray'].map(s=>{const bg=getComputedStyle(q(s)).backgroundImage;return bg.includes('gradient')&&!bg.includes('url(');});
+                const materials=['.ed-machine','.ed-glass','.ed-panel','.ed-vend','.ed-tray'].map(s=>{const element=q(s);const surface=getComputedStyle(element,s==='.ed-machine'?'::before':null);const bg=surface.backgroundImage;return bg.includes('gradient')&&!bg.includes('url(')&&(s!=='.ed-machine'||(surface.content!=='none'&&surface.content!=='normal'&&surface.display!=='none'&&Number(surface.opacity)>0));});
                 return {machine:m.toJSON(),slots:slots.map(s=>{const r=b(s);return [(r.x-m.x)/m.width,(r.y-m.y)/m.height,r.width/m.width,r.height/m.height]}),materials,segments:q('.ed-meter').children.length,section:b(q('#english-dealer')).toJSON()};
               });
               console.log(engine,width,height,JSON.stringify(metrics));

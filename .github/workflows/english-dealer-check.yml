@@ -7,17 +7,39 @@ on:
       - 'dist/english-dealer*'
       - 'dist/index.html'
       - '.github/workflows/english-dealer-check.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      TEST_ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-ci-${{ runner.os }}-${{ runner.arch }}-playwright-v1
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium webkit
+      - name: Identify installed Playwright
+        id: pw
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache matching Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}-${{ matrix.engine }}
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Validate actual storefront in browser
         run: |
           python3 -m http.server 8765 --directory dist >/tmp/dealer-server.log 2>&1 &
@@ -26,7 +48,7 @@ jobs:
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           fs.mkdirSync('dealer-check',{recursive:true});
-          for(const [engine,browserType] of [['chromium',chromium],['webkit',webkit]]){
+          for(const [engine,browserType] of [['chromium',chromium],['webkit',webkit]].filter(([name])=>name===process.env.TEST_ENGINE)){
             const browser=await browserType.launch();
             for(const [width,height] of [[1648,928],[1440,900],[1920,1080],[390,844],[844,390]]){
               const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'});
@@ -152,5 +174,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dealer-screenshots
+          name: dealer-screenshots-${{ matrix.engine }}
           path: dealer-check/

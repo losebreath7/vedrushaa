@@ -8,6 +8,9 @@ on:
       - 'dist/kate-mobile-hd.png'
       - 'dist/index.html'
       - '.github/workflows/mobile-bio-check.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -17,7 +20,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-ci-${{ runner.os }}-${{ runner.arch }}-playwright-v1
       - run: npm install --no-save playwright
+      - name: Identify installed Playwright
+        id: pw
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache matching Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}-chromium-webkit
       - run: npx playwright install --with-deps chromium webkit
       - name: Validate mobile composition and desktop isolation
         shell: bash

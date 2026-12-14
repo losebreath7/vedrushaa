@@ -41,20 +41,29 @@
   function layoutBoard(board) {
     const W = pin.clientWidth, H = pin.clientHeight;
     if (!W || !H) return;
-    const dw = mobile.matches ? 400 : 1920, dh = mobile.matches ? 700 : 900;
+    const dw = mobile.matches ? 400 : 1920, dh = mobile.matches ? 800 : 900;
     const sx = W/dw, sy = H/dh, contain = Math.min(sx,sy);
     const edge = 2, bleed = storyInset(), lower = bleed ? storyBottom() : 0;
+    const step = Number(board.dataset.storyStep);
+    // Keep freestanding figures above Safari's controls. Only continuous ground
+    // and backgrounds extend to the bottom of the document.
+    const floor = H + ([5,8,9,11,12].includes(step) ? lower : 0);
+    const artScale = Math.min(sx,floor/dh);
     for (const node of board.children) {
       const data = geometry.get(node);
       if (!data) continue;
       const [x,y,w,h] = data.box;
       let left,top,width,height;
       if (data.kind === 'caption') {
-        const font = Math.max(mobile.matches ? 14 : 16, data.size*contain);
+        const font = mobile.matches ? Math.max(12, Math.min(16*sx, 17*sy)) : Math.max(16, data.size*contain);
         width = Math.min(W-24, Math.max(w*sx, w*contain));
         left = Math.max(12, Math.min(x*sx,W-width-12));
         const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
         top = Math.max(header,y*sy);
+        if(mobile.matches){
+          width = Math.min(w*sx, W-16);
+          left = Math.max(8, Math.min(x*sx,W-width-8));
+        }
         Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:font+'px',whiteSpace:'pre-line'});
         continue;
       }
@@ -72,25 +81,26 @@
       if(b&&!t)top=H-height;
       if(l&&r)left=(W-width)/2;
       if(t&&b)top=(H-height)/2;
-      // Move existing edge artwork into the stationary Safari overscan.
-      // No new document height, no synthetic pixels and no caption movement.
-      if(bleed>0){
-        const upperOnly=board.dataset.storyStep==='4'||board.dataset.storyStep==='7';
-        if(upperOnly){
-          top-=Math.min(32,H*.045);
-        }else if(t&&b){
-          // A full-height decorative layer covers the extended vertical area
-          // at its original aspect ratio, with its horizontal anchor retained.
-          const extendedScale=Math.max(sx,(H+bleed+lower)/dh);
-          width=w*extendedScale;height=h*extendedScale;
-          left=l&&!r?0:r&&!l?W-width:(x+w/2)*sx-width/2;
-          if(l&&r)left=(W-width)/2;
-          top=(H+lower-bleed-height)/2;
-        }else if(t){
-          top-=bleed;
-        }else{
-          // Keep the entire lower composition together, including scenery.
-          top+=lower;
+      if(mobile.matches){
+        // Scale the composition as a unit so hands, props and furniture stay aligned.
+        const ground = data.kind !== 'actor' && l && r && b;
+        const k = ground ? Math.max(sx,artScale) : artScale;
+        width=w*k; height=h*k;
+        left=(W-dw*k)/2+x*k;
+        top=floor-(dh-y)*artScale;
+        if(l&&!r)left=0;
+        if(r&&!l)left=W-width;
+        if(b)top=floor-height;
+        if(t)top=-bleed;
+        if(t && (b || step===9)){
+          const cover=Math.max(sx,(floor+bleed)/dh);
+          width=w*cover; height=h*cover;
+          left=(x+w/2)*sx-width/2;
+        }
+        if(step===9 && l && r && (bleed || floor>dh*sx)){
+          width=w*Math.max(sx,(floor+bleed)/h);
+          height=width*h/w;
+          left=(W-width)/2; top=floor-height;
         }
       }
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
@@ -108,10 +118,10 @@
       const image = new Image();
       image.alt = '';
       image.decoding = 'async';
-      image.src = 'story-art/'+layer.src+(mobile.matches?'?v=hd168':'');
+      image.src = 'story-art/'+layer.src+(mobile.matches?'?v=story800':'');
       const [x,y,w,h] = layer.box;
       const width = mobile.matches ? 400 : 1920;
-      const height = mobile.matches ? 700 : 900;
+      const height = mobile.matches ? 800 : 900;
       let node = image;
       if(iosIllustration()) {
         node = document.createElement('div');
@@ -133,7 +143,12 @@
     place(caption, layout.caption.box, 'caption', layout.caption.size);
     for (const [words, style] of layout.caption.runs) {
       const span = document.createElement('span');
-      span.textContent = words;
+      span.textContent = words.replace(/^\n\n/, '');
+      if(words.startsWith('\n\n')){
+        const gap = document.createElement('span');
+        gap.style.cssText='display:block;height:.4em';
+        caption.append(gap);
+      }
       if (style.includes('Bold')) span.style.fontWeight = '700';
       if (style.includes('Italic')) span.style.fontStyle = 'italic';
       caption.append(span);
@@ -296,7 +311,7 @@
     layoutWidth=nextWidth;
     layoutMobile=mobile.matches;
     // The scene controller owns viewport height; story pages share one board.
-    const w = mobile.matches ? 400 : 1920, h = mobile.matches ? 700 : 900;
+    const w = mobile.matches ? 400 : 1920, h = mobile.matches ? 800 : 900;
     pin.style.setProperty('--board-width',w+'px');
     pin.style.setProperty('--board-height',h+'px');
     pin.style.setProperty('--board-scale',1);

@@ -76,8 +76,26 @@
  #gallery .team-profile .team-phone,#gallery .team-profile .team-mobile-actions{display:none}
  #gallery .team-profile[data-mobile-mode="video"] .team-profile-layout{display:none}
  #gallery .team-profile[data-mobile-mode="video"] .team-mobile-actions{display:flex;left:50%;right:auto;transform:translateX(-50%);top:calc(109 * var(--team-u));height:calc(30 * var(--team-u));width:calc(289 * var(--team-u));gap:calc(14 * var(--team-u))}
- #gallery .team-profile[data-mobile-mode="video"] .team-phone{display:block;position:absolute;left:auto;right:-7.78%;top:auto;bottom:calc(-1 * max(var(--scene-overscan,0px),env(safe-area-inset-bottom,0px)));width:178.63%;height:auto;aspect-ratio:800/900;overflow:visible}
+ /* Clip the extended artwork at the profile's full-width bounds, not at
+    the visible scene bottom. Keep the scene's top paper shadow un-clipped.
+    The original artwork and video share the same 800:900 geometry. */
+ #gallery .team-profile[data-mobile-mode="video"]{
+   --team-bleed:max(var(--scene-overscan,0px),env(safe-area-inset-bottom,0px));
+   --team-art-height:min(calc(178.63vw * 1.125),calc((var(--scene-height,100dvh) + var(--team-bleed) - 169 * var(--team-u)) / .94));
+   height:calc(100% + var(--team-bleed));overflow:hidden;
+ }
+ #gallery .team-profile[data-mobile-mode="video"] .team-phone{
+   display:block;position:absolute;left:50%;right:auto;top:auto;bottom:0;
+   width:calc(var(--team-art-height) * 800 / 900);height:var(--team-art-height);
+   aspect-ratio:800/900;overflow:visible;
+   translate:calc(-1 * (var(--screen-x) + var(--screen-w) / 2)) 0;
+ }
  #gallery .team-profile[data-mobile-mode="video"] .team-phone-art{object-fit:fill}
- html.scene-mode #gallery:has(.team-profile[data-mobile-mode="video"]:not([hidden])){overflow:visible;clip-path:inset(0 0 calc(-1 * max(var(--scene-overscan,0px),env(safe-area-inset-bottom,0px))) 0)}
- #gallery .team-profile[data-mobile-mode="video"]{overflow:visible}
+ html.scene-mode main #gallery.stage:has(.team-profile[data-mobile-mode="video"]:not([hidden])){
+   overflow:visible;clip-path:none;
+   box-shadow:0 calc(-1 * var(--scene-overscan,0px)) 0 #f4f1e9,0 var(--scene-overscan,0px) 0 #f4f1e9;
+ }
+ html.scene-mode #gallery:has(.team-profile[data-mobile-mode="video"]:not([hidden]))::before{
+   content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--scene-overscan,0px);background:#f4f1e9;pointer-events:none;
+ }
 }

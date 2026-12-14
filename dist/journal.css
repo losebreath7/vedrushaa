@@ -25,7 +25,6 @@
   #journal .journal-book{inset:auto;top:var(--j-book-top);left:50%;width:var(--j-book-width);height:auto;aspect-ratio:1000/1377;transform:translateX(-50%);}
   #journal .journal-loading{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
   #journal-mount[data-journal-ready] .journal-loading{display:none;}
-  html.scene-mode[data-active-scene="journal"] #site-nav{--nav-x:max(4.97512vw,env(safe-area-inset-left));--nav-y:max(calc(env(safe-area-inset-top) - 14px),calc(min(7.09382svh,15.42289vw) - 14px));}
 }
 .journal-loading{display:none}
 @media(max-width:700px){#journal-mount:not([data-journal-ready]) .journal-loading{display:block}}
@@ -57,20 +56,8 @@
  #journal .journal-book{--j-book-width:min(91.04478vw,calc((var(--scene-height,100svh) * .95 - var(--j-book-top)) / 1.377))}
 }
 
-/* Explicit dimensions avoid Safari's auto-height/aspect-ratio containment edge case. */
-#journal .journal-paper-reader{display:none}
+
+/* Explicit size, without containment, keeps the original WebGL canvas measurable in Safari. */
 @media(max-width:700px){
  #journal .journal-book{height:calc(var(--j-book-width) * 1.377);container-type:normal;overflow:visible}
- #journal #journal-mount{display:none}
- #journal .journal-book>.journal-loading{display:block!important;z-index:1}
- #journal .journal-paper-reader{display:block;position:absolute;inset:0;z-index:2;perspective:1100px;pointer-events:auto;touch-action:pan-y;isolation:isolate}
- #journal .journal-paper-reader:not([data-paper-ready]) .journal-paper-base{visibility:hidden}
- #journal .journal-paper-base,#journal .journal-paper-turn>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
- #journal .journal-paper-turn{position:absolute;inset:0;z-index:2;transform-origin:left center;transform-style:preserve-3d;pointer-events:none}
- #journal .journal-paper-turn>img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
- #journal .journal-paper-back{position:absolute;inset:0;background:linear-gradient(90deg,#c8c3b9,#f4f1e9 18%,#e0dbd1);transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
- #journal .journal-paper-reader .journal-turn{position:absolute;top:0;height:100%;width:50%;z-index:4;pointer-events:auto;touch-action:pan-y;padding:0}
- #journal .journal-paper-reader .journal-prev{left:0}
- #journal .journal-paper-reader .journal-next{right:0}
- #journal .journal-paper-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }

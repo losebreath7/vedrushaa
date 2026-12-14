@@ -128,3 +128,8 @@ html.story-overlap {scroll-snap-type: none !important; overflow-anchor: none}
     }
   }
 }
+
+@media(max-width:700px){
+ #kate .story-skip-control{right:var(--mobile-nav-x);top:calc(var(--mobile-nav-y) + (var(--mobile-nav-height) - 28px)/2);bottom:auto;width:108px;height:28px;font:700 12px/1.2 "Story Inter",Inter,Arial,sans-serif}
+ #kate .story-skip-control.is-return{width:108px}
+}

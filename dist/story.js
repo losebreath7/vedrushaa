@@ -49,16 +49,17 @@
     // and backgrounds extend to the bottom of the document.
     const floor = H + ([5,8,9,11,12].includes(step) ? lower : 0);
     const artScale = Math.min(sx,floor/dh);
+    const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
+    const mobileFont = Math.max(12, Math.min(geometry.get(board.querySelector('.story-copy')).size*sx, 17*sy));
     for (const node of board.children) {
       const data = geometry.get(node);
       if (!data) continue;
       const [x,y,w,h] = data.box;
       let left,top,width,height;
       if (data.kind === 'caption') {
-        const font = mobile.matches ? Math.max(12, Math.min(data.size*sx, 17*sy)) : Math.max(16, data.size*contain);
+        const font = mobile.matches ? mobileFont : Math.max(16, data.size*contain);
         width = Math.min(W-24, Math.max(w*sx, w*contain));
         left = Math.max(12, Math.min(x*sx,W-width-12));
-        const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
         top = Math.max(header,y*sy);
         if(mobile.matches){
           width = Math.min(w*sx, W-16);
@@ -84,6 +85,9 @@
         // Both café layers have a 20px offset in the 400×800 design.
         // Keep that offset in CSS pixels on shorter screens too.
         if(step===10)top+=20*(1-artScale);
+        // The first palm leaf under the six lines of copy starts 75px
+        // inside its transparent image. Leave room below the last line.
+        if(step===8 && l && !r)top=Math.max(top,header+6*1.25*mobileFont-75*artScale+10);
         if(b)top=floor-height;
         if(t)top=-bleed;
         if(t && (b || step===9)){

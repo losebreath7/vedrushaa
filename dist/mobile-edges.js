@@ -98,7 +98,8 @@
       matchMedia('(max-width:700px)').matches &&
       (document.querySelector('#kate.story-illustrated[data-scene-state="active"]') || root.dataset.activeScene==='kate') &&
       !document.querySelector('#links:not([hidden]),#intro:not([hidden])');
-    if(storyArt) {
+    const teamArt=nativeIOS && root.classList.contains('scene-mode') && matchMedia('(max-width:700px)').matches && document.querySelector('#gallery[data-scene-state="active"] .team-profile[data-mobile-mode="video"]:not([hidden])') && !document.querySelector('#links:not([hidden]),#intro:not([hidden])');
+    if(storyArt||teamArt) {
       const paper='#f4f1e9';
       edges.style.display='none';
       edges.style.removeProperty('--mobile-edge-bottom');

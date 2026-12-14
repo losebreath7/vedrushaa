@@ -29,8 +29,8 @@
     answers: [{"id":"a","text":"I should go to bed earlier"},{"id":"b","text":"I should have went to bed earlier"},{"id":"c","text":"I should’ve gone to bed earlier"}],
     correct: "c",
     question: {"desktop":{"panel":[1433,726],"art":{"actor":["duke-question",-60,96,945,630],"bubble":["reels",444,51,404,168]},"prompt":[950,121,315,58],"choices":[[822,219,570,135],[822,394,570,85],[822,519,570,85]]},"mobile":{"panel":[325,658],"art":{"actor":["duke-question",-22,98,334,223],"bubble":["reels",138,51,203,85]},"prompt":[64,354,197,36],"choices":[[13,405,298,71],[13,497,298,44],[13,562,298,44]]}},
-    passed: {"note":"Ваше Сиятельство, should’ve gone — это про то, что стоило сделать, но уже поздно.","desktop":{"panel":[1433,726],"art":{"stamp":["passed",887,74,440,205],"actor":["duke-passed",0,154,778,572]},"action":[822,537,570,70],"note":[822,359,570,87]},"mobile":{"panel":[325,658],"art":{"actor":["duke-passed",25,119,275,202],"stamp":["passed",8,329,308,144]},"action":[14,583,296,48],"note":[14,517,296,54]}},
-    failed: {"note":"Ваше Сиятельство, после should have нужна третья форма глагола: gone.","desktop":{"panel":[1433,726],"art":{"stamp":["failed",790,42,634,228],"actor":["duke-failed",0,169,757,557]},"action":[822,537,570,70],"note":[822,370,570,58]},"mobile":{"panel":[325,658],"art":{"actor":["duke-failed",31,127,264,194],"stamp":["failed",-54,321,431,155]},"action":[14,583,296,48],"note":[14,493,296,36]}}
+    passed: {"note":"Ваше Сиятельство, should’ve gone — это про то, что стоило сделать, но уже поздно.","desktop":{"panel":[1433,726],"art":{"stamp":["passed",887,74,440,205],"actor":["duke-passed",0,154,778,572]},"action":[822,537,570,70],"note":[822,359,570,87]},"mobile":{"panel":[325,658],"art":{"actor":["duke-passed",6,91,313,230],"stamp":["passed",8,329,308,144]},"action":[14,583,296,48],"note":[14,517,296,54]}},
+    failed: {"note":"Ваше Сиятельство, после should have нужна третья форма глагола: gone.","desktop":{"panel":[1433,726],"art":{"stamp":["failed",790,42,634,228],"actor":["duke-failed",0,169,757,557]},"action":[822,537,570,70],"note":[822,370,570,58]},"mobile":{"panel":[325,658],"art":{"actor":["duke-failed",12,99,302,222],"stamp":["failed",-54,321,431,155]},"action":[14,583,296,48],"note":[14,493,296,36]}}
   },
   {
     id: 3,
@@ -81,7 +81,7 @@
     return cache.get(name);
   }
   function preload(view) {
-    for(const [name] of Object.values(view[layout()].art)) warm(name);
+    for(const [name] of Object.values(view[layout()].art)) if(name!=='player') warm(name);
   }
   function approach() {
     if(!portrait.matches) warm('space');
@@ -120,17 +120,30 @@
     sound.preload='metadata';
     const duration=document.createElement('span');
     duration.className='eq-duration';
-    const progress=document.createElement('span');
-    progress.className='eq-progress';
-    button.append(progress,duration);
+    // The exported player had Play and a fixed timestamp baked into it.
+    // Draw the two states in the same coordinate system as the message.
+    const bars=[9,15,12,22,10,14,24,32,21,10,15,9,21,29,18,11,16,10,7]
+      .map((h,i)=>`<rect x="${58+i*4.25}" y="${30-h/2}" rx="1.25" width="2.5" height="${h}"/>`).join('');
+    button.innerHTML=`<svg viewBox="0 0 180 60" aria-hidden="true">
+      <path d="M5 52Q13 46 11 39C5 23 14 8 30 8H153C182 8 182 52 153 52H31Q23 52 17 48Q13 52 5 52Z"
+        fill="#f9e6d7" stroke="#441f15" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="32" cy="30" r="15" fill="#914839"/>
+      <path class="eq-symbol" fill="#fff2e5"/>
+      <g fill="#442117">${bars}</g>
+      <clipPath id="eq-played"><rect class="eq-progress" x="58" width="0" height="60"/></clipPath>
+      <g clip-path="url(#eq-played)" fill="#c14c42">${bars}</g>
+    </svg>`;
+    button.append(duration);
+    const symbol=button.querySelector('.eq-symbol');
+    const progress=button.querySelector('.eq-progress');
     function update(){
       const playing=!sound.paused && !sound.ended;
       button.setAttribute('aria-label',playing?'Пауза':'Прослушать сообщение');
-      button.classList.toggle('playing',playing);
+      symbol.setAttribute('d',playing?'M26 23h4v14h-4z M34 23h4v14h-4z':'M28 22L40 30L28 38Z');
       const total=Number.isFinite(sound.duration)?sound.duration:0;
       const seconds=Math.ceil(Math.max(0,total-sound.currentTime));
       duration.textContent='0:'+String(seconds).padStart(2,'0');
-      progress.style.transform='scaleX('+(total?sound.currentTime/total:0)+')';
+      progress.setAttribute("width",total?79*sound.currentTime/total:0);
     }
     sound.onloadedmetadata=sound.onplay=sound.onpause=sound.ontimeupdate=update;
     sound.onended=()=>{sound.currentTime=0;update();};
@@ -245,6 +258,7 @@
       trigger.setAttribute('aria-expanded','true');
       show('question');
       dialog.showModal();
+      card.focus({preventScroll:true});
       preload(scene.passed||scene.recording);
       preload(scene.failed||scene.completed);
     },true);

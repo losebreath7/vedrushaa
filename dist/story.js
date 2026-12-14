@@ -34,12 +34,16 @@
     return iosIllustration() && document.documentElement.classList.contains('scene-mode')
       ? Math.max(0, parseFloat(getComputedStyle(section).top) || 0) : 0;
   }
+  function storyBottom() {
+    // Resolve the independent bottom inset before any layers animate.
+    return Math.max(0, document.body.clientHeight - pin.clientHeight - storyInset());
+  }
   function layoutBoard(board) {
     const W = pin.clientWidth, H = pin.clientHeight;
     if (!W || !H) return;
     const dw = mobile.matches ? 400 : 1920, dh = mobile.matches ? 700 : 900;
     const sx = W/dw, sy = H/dh, contain = Math.min(sx,sy);
-    const edge = 2, bleed = storyInset();
+    const edge = 2, bleed = storyInset(), lower = bleed ? storyBottom() : 0;
     for (const node of board.children) {
       const data = geometry.get(node);
       if (!data) continue;
@@ -77,16 +81,16 @@
         }else if(t&&b){
           // A full-height decorative layer covers the extended vertical area
           // at its original aspect ratio, with its horizontal anchor retained.
-          const extendedScale=Math.max(sx,(H+2*bleed)/dh);
+          const extendedScale=Math.max(sx,(H+bleed+lower)/dh);
           width=w*extendedScale;height=h*extendedScale;
           left=l&&!r?0:r&&!l?W-width:(x+w/2)*sx-width/2;
           if(l&&r)left=(W-width)/2;
-          top=(H-height)/2;
+          top=(H+lower-bleed-height)/2;
         }else if(t){
           top-=bleed;
         }else{
           // Keep the entire lower composition together, including scenery.
-          top+=bleed;
+          top+=lower;
         }
       }
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
@@ -104,7 +108,7 @@
       const image = new Image();
       image.alt = '';
       image.decoding = 'async';
-      image.src = 'story-art/'+layer.src;
+      image.src = 'story-art/'+layer.src+(mobile.matches?'?v=hd168':'');
       const [x,y,w,h] = layer.box;
       const width = mobile.matches ? 400 : 1920;
       const height = mobile.matches ? 700 : 900;
@@ -211,7 +215,7 @@
           item.classList.contains('story-edge-layer');
         const bounds = storyLayer ? pin.getBoundingClientRect() : null;
         const topBleed = storyLayer ? storyInset() : 0;
-        const bottomBleed = topBleed;
+        const bottomBleed = storyLayer ? storyBottom() : 0;
         const paintedTop = rect.top;
         const paintedBottom = rect.bottom;
         const dx = edge==='left' ? (bounds ? bounds.left : 0)-rect.right-3 : edge==='right' ? (bounds ? bounds.right : viewportW)-rect.left+3 : 0;
@@ -271,12 +275,12 @@
       page.classList.remove('story-entering');
     });
   }
-  let layoutInset = -1;
+  let layoutInset = '';
   function resize() {
     const nextHeight=pin.clientHeight;
     if(!nextHeight)return;
     const nextWidth=pin.clientWidth;
-    const inset=storyInset();
+    const inset=storyInset()+':'+document.body.clientHeight;
     if(inset===layoutInset && nextHeight===height && nextWidth===layoutWidth && mobile.matches===layoutMobile)return;
     if(finishMotion)finishMotion();
     layoutInset=inset;

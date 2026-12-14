@@ -46,7 +46,7 @@ jobs:
           import fs from 'node:fs';
           fs.mkdirSync('story-check',{recursive:true});
           for(const [engine,browserType,ios,width,height] of [
-            ['webkit',webkit,true,402,874],['webkit-short',webkit,true,375,667],
+            ['webkit',webkit,true,402,874],['webkit-short',webkit,true,375,667],['webkit-toolbar',webkit,true,402,715],
             ['chromium-mobile',chromium,false,402,874],['desktop',chromium,false,1440,900]
           ]){
             const browser=await browserType.launch();
@@ -80,7 +80,7 @@ jobs:
                 const css=getComputedStyle(section);
                 return {step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,theme:q('meta[name="theme-color"]').content,bodyBackground:getComputedStyle(document.body).backgroundColor,bottomRoom:document.body.getBoundingClientRect().bottom-rect.bottom,copy:box(copy),layers:layers.map(el=>{
                   const image=el.matches('img')?el:el.querySelector('img');
-                  return {box:box(el),image:box(image),top:el.hasAttribute('data-bleed-top'),bottom:el.hasAttribute('data-bleed-bottom'),before:getComputedStyle(el,'::before').content,after:getComputedStyle(el,'::after').content,topTransform:getComputedStyle(el,'::before').transform,bottomTransform:getComputedStyle(el,'::after').transform,topImage:getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/png;base64,'),bottomImage:getComputedStyle(el,'::after').backgroundImage.startsWith('url("data:image/png;base64,')};
+                  return {box:box(el),image:box(image),pixels:[image.naturalWidth,image.naturalHeight],top:el.hasAttribute('data-bleed-top'),bottom:el.hasAttribute('data-bleed-bottom'),before:getComputedStyle(el,'::before').content,after:getComputedStyle(el,'::after').content,topTransform:getComputedStyle(el,'::before').transform,bottomTransform:getComputedStyle(el,'::after').transform,topImage:getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/png;base64,'),bottomImage:getComputedStyle(el,'::after').backgroundImage.startsWith('url("data:image/png;base64,')};
                 }),source:window.kateScenes[Number(pin.dataset.step)-1][matchMedia('(max-width:700px), (orientation:portrait)').matches?'mobile':'desktop'].layers};
               });
               console.log(engine,JSON.stringify(result));
@@ -99,15 +99,22 @@ jobs:
                 if(l&&r)left=(result.W-W)/2;if(t&&b)top=(result.H-H)/2;
                 let expected=[left,top,W,H];
                 if(ios&&width<=700){
-                  const bleed=result.bottomRoom;
+                  const bleed=result.y,lower=result.bottomRoom;
                   if([4,7].includes(step)){expected[1]-=Math.min(32,result.H*.045);}
                   else if(t&&b){
-                    const k=Math.max(sx,(result.H+2*bleed)/dh),ew=w*k,eh=h*k;
+                    const k=Math.max(sx,(result.H+bleed+lower)/dh),ew=w*k,eh=h*k;
                     let ex=l&&!r?0:r&&!l?result.W-ew:(x+w/2)*sx-ew/2;
                     if(l&&r)ex=(result.W-ew)/2;
-                    expected=[ex,(result.H-eh)/2,ew,eh];
+                    expected=[ex,(result.H+lower-bleed-eh)/2,ew,eh];
                   }else if(t){expected[1]-=bleed;}
-                  else{expected[1]+=bleed;}
+                  else{expected[1]+=lower;}
+                }
+                if(width<=700){
+                  assert(actual.pixels[0]>=w*2.95&&actual.pixels[1]>=h*2.95,'mobile assets have 3x resolution');
+                  if(step===4&&src.from){
+                    assert(actual.box[0]>=10&&actual.box[0]+actual.box[2]<=result.W-10,'whole rug fits horizontally');
+                    assert(actual.box[1]+actual.box[3]<=result.H-(ios?24:0)+1,'whole rug above toolbar');
+                  }
                 }
                 assert(actual.box.every((v,j)=>Math.abs(v-expected[j])<2),'original aspect and intentional edge anchors');
                 assert(actual.image.every((v,j)=>Math.abs(v-actual.box[j])<2),'original image fills layer exactly');
@@ -120,13 +127,17 @@ jobs:
                 assert.equal(result.overlay,'none');
                 assert.equal(result.theme,'#f4f1e9');
                 assert.equal(result.bodyBackground,'rgb(244, 241, 233)');
-                assert(result.bottomRoom>=71,'stationary lower overscan is preserved');
-                if([4,7,9,11,12].includes(step)){
+                assert(result.bottomRoom>=105,'toolbar and home indicator are covered');
+                if([1,3,5,6,8,9,10,11,12].includes(step)){
+                  assert(result.layers.some(l=>l.image[1]+l.image[3]>=result.H+result.bottomRoom-1),'art reaches document bottom');
+                  assert(result.clip.includes('-'+result.bottomRoom+'px'),'scene clip covers lower artwork');
+                }
+                if([1,3,4,7,9,11,12].includes(step)){
                   assert(result.layers.every(l=>!l.top&&!l.bottom),'reported scenes use original artwork only');
                   if([4,7].includes(step))assert(result.layers.every(l=>l.box[1]+l.box[3]<=result.H+1),'requested lifted scenes stay inside viewport');
                   if([11,12].includes(step)){assert(result.layers.some(l=>l.box[1]<=-70),'upper artwork enters overscan');assert(result.layers.some(l=>l.box[1]+l.box[3]>=result.H+70),'lower artwork enters overscan');}
                   await page.evaluate(async()=>{await Promise.all([...window.vedrushaaStory.page.querySelectorAll('img')].map(img=>img.decode()));});
-                  await page.screenshot({path:'story-check/'+engine+'-scene-'+step+'.png'});
+                  await page.screenshot({fullPage:true,path:'story-check/'+engine+'-scene-'+step+'.png'});
                 }
               }
             }

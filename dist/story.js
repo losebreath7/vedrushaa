@@ -28,12 +28,18 @@
   function place(node, box, kind, size) {
     geometry.set(node, {box,kind,size});
   }
+  // --scene-overscan is a CSS max() expression. The positioned section's
+  // computed top resolves it to px even before the initial scroll pin.
+  function storyInset() {
+    return iosIllustration() && document.documentElement.classList.contains('scene-mode')
+      ? Math.max(0, parseFloat(getComputedStyle(section).top) || 0) : 0;
+  }
   function layoutBoard(board) {
     const W = pin.clientWidth, H = pin.clientHeight;
     if (!W || !H) return;
     const dw = mobile.matches ? 400 : 1920, dh = mobile.matches ? 700 : 900;
     const sx = W/dw, sy = H/dh, contain = Math.min(sx,sy);
-    const edge = 2;
+    const edge = 2, bleed = storyInset();
     for (const node of board.children) {
       const data = geometry.get(node);
       if (!data) continue;
@@ -64,8 +70,7 @@
       if(t&&b)top=(H-height)/2;
       // Move existing edge artwork into the stationary Safari overscan.
       // No new document height, no synthetic pixels and no caption movement.
-      if(iosIllustration() && document.documentElement.classList.contains('scene-mode')){
-        const bleed=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scene-overscan'))||0;
+      if(bleed>0){
         const upperOnly=board.dataset.storyStep==='4'||board.dataset.storyStep==='7';
         if(upperOnly){
           top-=Math.min(32,H*.045);
@@ -201,15 +206,14 @@
           rect.left+rect.width/2 > viewportW*.6 ? 'right' : 'bottom');
         const scale = 1;
         // On iOS the visible document includes the stationary Safari overscan.
-        // Move the entire painted layer (including its edge strips) beyond it.
+        // Move the entire painted layer (including its overscan) beyond it.
         const storyLayer = iosIllustration() && scene.closest('#kate') &&
           item.classList.contains('story-edge-layer');
         const bounds = storyLayer ? pin.getBoundingClientRect() : null;
-        const style = storyLayer ? getComputedStyle(document.documentElement) : null;
-        const topBleed = style ? Math.max(0, bounds.top + window.scrollY, parseFloat(style.getPropertyValue('--scene-overscan')) || 0) : 0;
+        const topBleed = storyLayer ? storyInset() : 0;
         const bottomBleed = topBleed;
-        const paintedTop = rect.top - (storyLayer && item.hasAttribute('data-bleed-top') ? topBleed : 0);
-        const paintedBottom = rect.bottom + (storyLayer && item.hasAttribute('data-bleed-bottom') ? bottomBleed : 0);
+        const paintedTop = rect.top;
+        const paintedBottom = rect.bottom;
         const dx = edge==='left' ? (bounds ? bounds.left : 0)-rect.right-3 : edge==='right' ? (bounds ? bounds.right : viewportW)-rect.left+3 : 0;
         const dy = edge==='top' ? (bounds ? bounds.top-topBleed : 0)-paintedBottom-3 : edge==='bottom' ? (bounds ? bounds.bottom+bottomBleed : viewportH)-paintedTop+3 : 0;
         const outside = {translate:dx/scale+'px '+dy/scale+'px'};
@@ -267,12 +271,15 @@
       page.classList.remove('story-entering');
     });
   }
+  let layoutInset = -1;
   function resize() {
     const nextHeight=pin.clientHeight;
     if(!nextHeight)return;
     const nextWidth=pin.clientWidth;
-    if(nextHeight===height && nextWidth===layoutWidth && mobile.matches===layoutMobile)return;
+    const inset=storyInset();
+    if(inset===layoutInset && nextHeight===height && nextWidth===layoutWidth && mobile.matches===layoutMobile)return;
     if(finishMotion)finishMotion();
+    layoutInset=inset;
     height=nextHeight;
     layoutWidth=nextWidth;
     layoutMobile=mobile.matches;
@@ -290,7 +297,9 @@
     resize();
   });
   resize();
-  new ResizeObserver(resize).observe(pin);
+  const observer = new ResizeObserver(resize);
+  observer.observe(pin);
+  observer.observe(document.body);
   window.vedrushaaStory = {
     count:pages.length,
     get active(){return active;},

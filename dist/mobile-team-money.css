@@ -17,10 +17,6 @@
 #gallery .team-profile .team-profile-layout{display:none}
 #gallery .team-phone{left:auto;right:-5%;bottom:0;width:177%;height:88%;aspect-ratio:auto}
 #gallery .team-phone-art{object-fit:fill}
-#gallery .team-mobile-actions{position:absolute;top:12.47%;left:14.18%;right:14.18%;height:clamp(30px,7.46vw,44px);z-index:5;display:flex;gap:3.48vw;align-items:stretch}
-#gallery .team-mobile-actions button,#gallery .team-mobile-actions a{display:flex;align-items:center;justify-content:center;gap:.45em;border-radius:100px;color:#fff;text-decoration:none;font:700 clamp(12px,3.7vw,20px)/1 Inter,Arial,sans-serif;white-space:nowrap;padding:0}
-#gallery .team-mobile-actions button{background:#b0b3ad;flex:150}
-#gallery .team-mobile-actions a{background:#d01616;flex:125}
 #money-talks .mt-scene,#money-talks .mt-drawer{height:var(--scene-height,100dvh);min-height:0;background:#fff}
 #money-talks .mt-heading{display:none}
 #money-talks .mt-mobile-heading{display:block;position:absolute;left:4.975%;top:12.815%;margin:0;color:#d01616;font:900 clamp(24px,7.96vw,48px)/.9375 "Kate Inter Black",Inter,Arial,sans-serif;z-index:2}
@@ -75,12 +71,26 @@
  #gallery .team-controls button{padding:10px 0}
  #gallery .team-profile .team-phone,#gallery .team-profile .team-mobile-actions{display:none}
  #gallery .team-profile[data-mobile-mode="video"] .team-profile-layout{display:none}
- #gallery .team-profile[data-mobile-mode="video"] .team-mobile-actions{display:flex;left:50%;right:auto;transform:translateX(-50%);top:calc(109 * var(--team-u));height:calc(30 * var(--team-u));width:calc(289 * var(--team-u));gap:calc(14 * var(--team-u))}
+ #gallery .team-profile[data-mobile-mode="video"] .team-mobile-actions{
+   --button-u:min(1px,calc(100vw / 402));
+   display:flex;position:absolute;z-index:5;align-items:center;
+   left:50%;transform:translateX(-50%);top:calc(109 * var(--team-u));
+   gap:calc(14 * var(--button-u));width:max-content;
+ }
+ #gallery .team-mobile-actions :is(button,a){
+   display:flex;align-items:center;justify-content:center;gap:.45em;
+   padding:0;border:0;border-radius:100px;color:#fff;text-decoration:none;
+   font:700 calc(14.866 * var(--button-u))/1 "Story Inter",Inter,Arial,sans-serif;
+   white-space:nowrap;box-sizing:border-box;
+ }
+ #gallery .team-mobile-actions button{background:#b0b3ad;width:calc(150 * var(--button-u));height:calc(30 * var(--button-u))}
+ #gallery .team-mobile-actions a{background:#d01616;width:calc(124.56 * var(--button-u));height:calc(29.52 * var(--button-u))}
  /* Clip the extended artwork at the profile's full-width bounds, not at
     the visible scene bottom. Keep the scene's top paper shadow un-clipped.
     The original artwork and video share the same 800:900 geometry. */
  #gallery .team-profile[data-mobile-mode="video"]{
-   --team-bleed:max(var(--scene-overscan,0px),env(safe-area-inset-bottom,0px));
+   /* Allow for the lower Safari toolbar as well as the home indicator. */
+   --team-bleed:max(var(--scene-overscan,0px),env(safe-area-inset-bottom,0px),min(110px,calc(100lvh - 100svh - env(safe-area-inset-top,0px))));
    --team-art-height:min(calc(178.63vw * 1.125),calc((var(--scene-height,100dvh) + var(--team-bleed) - 169 * var(--team-u)) / .94));
    height:calc(100% + var(--team-bleed));overflow:hidden;
  }

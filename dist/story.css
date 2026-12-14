@@ -61,8 +61,16 @@ html.story-overlap {scroll-snap-type: none !important; overflow-anchor: none}
  html.scene-mode #kate.story-illustrated{background:#f4f1e9;overflow:visible;clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--scene-bottom)) 0);box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #f4f1e9,0 var(--scene-bottom) 0 #f4f1e9}
  #kate .story-edge-layer{position:absolute;overflow:hidden;pointer-events:none}
  #kate .story-edge-layer>img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}
- html.scene-mode #kate.story-illustrated .story-pin,html.scene-mode #kate.story-illustrated .story-page:not(.bio-panel){overflow:visible}
- html.scene-mode #kate.story-illustrated .story-page:not(.bio-panel){clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--scene-bottom)) 0)}
+ html.scene-mode #kate.story-illustrated .story-pin{overflow:visible}
+ /* Clip the artwork at actual document edges. A clip-path alone can
+    leave the scaled scenery in WebKit's horizontal scroll bounds. */
+ html.scene-mode #kate.story-illustrated .story-page:not(.bio-panel){
+   top:calc(-1 * var(--scene-overscan));bottom:calc(-1 * var(--scene-bottom));
+   height:auto;overflow:hidden;
+ }
+ html.scene-mode #kate.story-illustrated .story-page .story-board{
+   top:var(--scene-overscan);bottom:var(--scene-bottom);height:auto;
+ }
 }
 @media(max-width:700px){
  #kate .story-skip-control{right:var(--mobile-nav-x);top:calc(var(--mobile-nav-y) + (var(--mobile-nav-height) - 30px)/2);bottom:auto;width:108px;height:30px;font:700 14px/1.2 "Story Inter",Inter,Arial,sans-serif}

@@ -78,13 +78,14 @@ jobs:
                 const layers=[...board.children].filter(el=>el!==copy);
                 const box=el=>{const r=el.getBoundingClientRect();return [r.left-rect.left,r.top-rect.top,r.width,r.height]};
                 const css=getComputedStyle(section);
-                return {step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,theme:q('meta[name="theme-color"]').content,bodyBackground:getComputedStyle(document.body).backgroundColor,bottomRoom:document.body.getBoundingClientRect().bottom-rect.bottom,copy:box(copy),layers:layers.map(el=>{
+                return {scrollWidth:document.documentElement.scrollWidth,step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,theme:q('meta[name="theme-color"]').content,bodyBackground:getComputedStyle(document.body).backgroundColor,bottomRoom:document.body.getBoundingClientRect().bottom-rect.bottom,copy:box(copy),layers:layers.map(el=>{
                   const image=el.matches('img')?el:el.querySelector('img');
                   return {box:box(el),image:box(image),pixels:[image.naturalWidth,image.naturalHeight],top:el.hasAttribute('data-bleed-top'),bottom:el.hasAttribute('data-bleed-bottom'),before:getComputedStyle(el,'::before').content,after:getComputedStyle(el,'::after').content,topTransform:getComputedStyle(el,'::before').transform,bottomTransform:getComputedStyle(el,'::after').transform,topImage:getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/png;base64,'),bottomImage:getComputedStyle(el,'::after').backgroundImage.startsWith('url("data:image/png;base64,')};
                 }),source:window.kateScenes[Number(pin.dataset.step)-1][matchMedia('(max-width:700px), (orientation:portrait)').matches?'mobile':'desktop'].layers};
               });
               console.log(engine,JSON.stringify(result));
               assert(Math.abs(result.y-origin)<=2);
+              if(width<=700)assert(result.scrollWidth<=result.W+1,'wide scenery stays inside the page');
               const dw=width<=700?400:1920,dh=width<=700?700:900;
               const sx=result.W/dw,sy=result.H/dh,contain=Math.min(sx,sy);
               assert.equal(result.layers.length,result.source.length);

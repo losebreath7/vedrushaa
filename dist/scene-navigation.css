@@ -1,8 +1,9 @@
 /* A single stationary viewport. No section is reached by document scrolling.
-   On iOS keep a constant, non-interactive 72px document overscan above/below
+   On iOS keep a constant top origin and separate space for the bottom toolbar below
    the viewport, so the existing pricing video can reach native Safari chrome. */
 html.scene-mode {
   --scene-overscan:0px;
+  --scene-bottom:var(--scene-overscan);
   --scene-height:100svh;
   overflow:hidden!important;
   overscroll-behavior:none;
@@ -12,12 +13,17 @@ html.scene-mode {
 }
 @supports (-webkit-touch-callout:none) {
   @media(max-width:700px) {
-    html.scene-mode {--scene-overscan:max(72px,env(safe-area-inset-top,0px))}
+    html.scene-mode {
+      --scene-overscan:max(72px,env(safe-area-inset-top,0px));
+      /* Keep the scroll origin unchanged. Reserve the toolbar and the home
+         indicator together, independently of the current story step. */
+      --scene-bottom:max(106px,env(safe-area-inset-bottom,0px),min(128px,calc(100lvh - 100svh - env(safe-area-inset-top,0px))));
+    }
   }
 }
 html.scene-mode body {
   position:relative;
-  height:calc(var(--scene-height) + 2 * var(--scene-overscan));
+  height:calc(var(--scene-height) + var(--scene-overscan) + var(--scene-bottom));
   min-height:0;
   overflow-x:clip!important;
   overflow-y:visible!important;

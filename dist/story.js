@@ -62,6 +62,28 @@
       if(b&&!t)top=H-height;
       if(l&&r)left=(W-width)/2;
       if(t&&b)top=(H-height)/2;
+      // Move existing edge artwork into the stationary Safari overscan.
+      // No new document height, no synthetic pixels and no caption movement.
+      if(iosIllustration() && document.documentElement.classList.contains('scene-mode')){
+        const bleed=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scene-overscan'))||0;
+        const upperOnly=board.dataset.storyStep==='4'||board.dataset.storyStep==='7';
+        if(upperOnly){
+          top-=Math.min(32,H*.045);
+        }else if(t&&b){
+          // A full-height decorative layer covers the extended vertical area
+          // at its original aspect ratio, with its horizontal anchor retained.
+          const extendedScale=Math.max(sx,(H+2*bleed)/dh);
+          width=w*extendedScale;height=h*extendedScale;
+          left=l&&!r?0:r&&!l?W-width:(x+w/2)*sx-width/2;
+          if(l&&r)left=(W-width)/2;
+          top=(H-height)/2;
+        }else if(t){
+          top-=bleed;
+        }else{
+          // Keep the entire lower composition together, including scenery.
+          top+=bleed;
+        }
+      }
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
 
     }
@@ -70,6 +92,7 @@
     if (article.firstChild) return;
     const board = document.createElement('div');
     board.className = 'story-board';
+    board.dataset.storyStep=String(scenes.indexOf(scene)+1);
     board.style.isolation = 'isolate';
     const layout = sceneLayout(scene);
     for (const layer of layout.layers) {

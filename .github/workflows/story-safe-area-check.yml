@@ -97,8 +97,19 @@ jobs:
                 if(l&&!r)left=0;if(r&&!l)left=result.W-W;
                 if(t&&!b)top=0;if(b&&!t)top=result.H-H;
                 if(l&&r)left=(result.W-W)/2;if(t&&b)top=(result.H-H)/2;
-                const expected=[left,top,W,H];
-                assert(actual.box.every((v,j)=>Math.abs(v-expected[j])<2),'original layer geometry unchanged');
+                let expected=[left,top,W,H];
+                if(ios&&width<=700){
+                  const bleed=result.bottomRoom;
+                  if([4,7].includes(step)){expected[1]-=Math.min(32,result.H*.045);}
+                  else if(t&&b){
+                    const k=Math.max(sx,(result.H+2*bleed)/dh),ew=w*k,eh=h*k;
+                    let ex=l&&!r?0:r&&!l?result.W-ew:(x+w/2)*sx-ew/2;
+                    if(l&&r)ex=(result.W-ew)/2;
+                    expected=[ex,(result.H-eh)/2,ew,eh];
+                  }else if(t){expected[1]-=bleed;}
+                  else{expected[1]+=bleed;}
+                }
+                assert(actual.box.every((v,j)=>Math.abs(v-expected[j])<2),'original aspect and intentional edge anchors');
                 assert(actual.image.every((v,j)=>Math.abs(v-actual.box[j])<2),'original image fills layer exactly');
                 assert(!actual.top&&!actual.bottom,'no synthetic stretched edge pixels');
                 assert(!actual.topImage&&!actual.bottomImage);
@@ -110,8 +121,10 @@ jobs:
                 assert.equal(result.theme,'#f4f1e9');
                 assert.equal(result.bodyBackground,'rgb(244, 241, 233)');
                 assert(result.bottomRoom>=71,'stationary lower overscan is preserved');
-                if([9,11,12].includes(step)){
+                if([4,7,9,11,12].includes(step)){
                   assert(result.layers.every(l=>!l.top&&!l.bottom),'reported scenes use original artwork only');
+                  if([4,7].includes(step))assert(result.layers.every(l=>l.box[1]+l.box[3]<=result.H+1),'requested lifted scenes stay inside viewport');
+                  if([11,12].includes(step)){assert(result.layers.some(l=>l.box[1]<=-70),'upper artwork enters overscan');assert(result.layers.some(l=>l.box[1]+l.box[3]>=result.H+70),'lower artwork enters overscan');}
                   await page.evaluate(async()=>{await Promise.all([...window.vedrushaaStory.page.querySelectorAll('img')].map(img=>img.decode()));});
                   await page.screenshot({path:'story-check/'+engine+'-scene-'+step+'.png'});
                 }

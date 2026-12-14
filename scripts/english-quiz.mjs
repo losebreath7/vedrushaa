@@ -67,6 +67,7 @@ for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,
   }
   for(const [i,correct] of [0,1,2,1].entries()){
     await open(i);
+    assert(!await page.locator('.eq-close').evaluate(el=>el===document.activeElement));
     await check(i,'question');
     await gesture(1);
     await page.keyboard.press('PageDown');
@@ -74,10 +75,15 @@ for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,
     if(i===3){
       assert(!/make it till/i.test(await dialog.innerText()));
       if(width===1920||width===402){
+        const icon=dialog.locator('.eq-symbol');
+        const play=await icon.getAttribute('d');
         await click('player');
-        await page.waitForFunction(()=>window.clips.at(-1).currentTime>0.1);
+        await page.waitForFunction(()=>window.clips.at(-1).currentTime>0.5);
+        assert.notEqual(await icon.getAttribute('d'),play);
+        await dialog.locator('.eq-player').screenshot({path:'screens/'+width+'-pause.png'});
         await click('player');
         assert(await page.evaluate(()=>window.clips.at(-1).paused));
+        assert.equal(await icon.getAttribute('d'),play);
         await click('player');
         await page.waitForFunction(()=>{const a=window.clips.at(-1);return a.paused&&a.currentTime===0});
         await click('player');

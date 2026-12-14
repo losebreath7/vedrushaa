@@ -24,7 +24,7 @@
     }
     pinned=true;
   }
-  function schedulePin(){if(!frame)frame=requestAnimationFrame(pinViewport);}
+  function schedulePin(){if(Math.abs(scrollX)<=1&&Math.abs(scrollY-origin())<=1)return;if(!frame)frame=requestAnimationFrame(pinViewport);}
   function emit(){
     const scene=active();
     window.dispatchEvent(new CustomEvent('vedrushaa:scene-change',{detail:{target:scene.el,id:scene.id,index}}));
@@ -54,7 +54,7 @@
       previous.el.inert=true;
     }
     const newPage=destination.el.id==='kate'?story.page:destination.el;
-    if(!pinned)pinViewport();
+    if(!pinned||Math.abs(scrollX)>1||Math.abs(scrollY-origin())>1)pinViewport();
     emit();
     const done=()=>{
       if(previous&&previous.el!==active()?.el)previous.el.dataset.sceneState='inactive';

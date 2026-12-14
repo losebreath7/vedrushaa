@@ -3,7 +3,7 @@
    the viewport, so the existing pricing video can reach native Safari chrome. */
 html.scene-mode {
   --scene-overscan:0px;
-  --scene-height:100dvh;
+  --scene-height:100svh;
   overflow:hidden!important;
   overscroll-behavior:none;
   scroll-behavior:auto!important;
@@ -19,7 +19,8 @@ html.scene-mode body {
   position:relative;
   height:calc(var(--scene-height) + 2 * var(--scene-overscan));
   min-height:0;
-  overflow:visible!important;
+  overflow-x:clip!important;
+  overflow-y:visible!important;
   overscroll-behavior:none;
 }
 html.scene-mode main,html.scene-mode .journal-hold {
@@ -35,6 +36,7 @@ html.scene-mode [data-scene-state] {
   margin:0!important;
   scroll-snap-align:none!important;
   isolation:isolate;
+  overflow-anchor:none;
 }
 html.scene-mode [data-scene-state="inactive"] {display:none!important}
 html.scene-mode [data-scene-state="active"] {z-index:1}
@@ -69,4 +71,11 @@ html.scene-mode #check #stars {pointer-events:none}
 @media(max-width:700px){
  html.scene-mode #gallery[data-scene-state],html.scene-mode #journal[data-scene-state]{--ios-top-background:#f4f1e9;box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #f4f1e9,0 var(--scene-overscan) 0 #f4f1e9}
  html.scene-mode #money-talks[data-scene-state]{--ios-top-background:#fff;box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #fff,0 var(--scene-overscan) 0 #fff}
+}
+
+/* Bound translated layers horizontally while preserving native Safari vertical bleed. */
+html.scene-mode body {width:100%;max-width:100%;overflow-x:clip!important;overflow-anchor:none}
+@media(max-width:700px){
+ html.scene-mode [data-scene-state]{clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--scene-overscan)) 0)}
+ html.scene-mode #money[data-scene-state].mp-ready{clip-path:inset(0 0 calc(-1 * var(--scene-overscan)) 0)}
 }

@@ -1,0 +1,78 @@
+name: Animated navigation stability
+on:
+  pull_request:
+    paths:
+      - 'dist/**'
+      - '.github/workflows/animated-navigation-check.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - name: Identify installed Playwright
+        id: pw
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}-chromium-webkit
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Sample actual animated transitions in both directions
+        run: |
+          python3 -m http.server 8765 --directory dist >/tmp/nav-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium,webkit} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          fs.mkdirSync('nav-check',{recursive:true});
+          for(const [engine,type] of [['chromium',chromium],['webkit',webkit]]){
+            const browser=await type.launch();
+            const page=await browser.newPage({viewport:{width:402,height:715},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'no-preference'});
+            if(engine==='webkit'){
+              await page.addInitScript(()=>{const supports=CSS.supports.bind(CSS);CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:supports(...args);});
+              await page.route(/(?:scene-navigation\.css|ios-safe-area\.css|story\.css|pricing-mobile\.js)(?:\?|$)/,async route=>{const response=await route.fetch();const body=(await response.text()).replace(/@supports\s*\(\s*-webkit-touch-callout\s*:\s*none\s*\)/g,'@supports (display: block)');await route.fulfill({response,body});});
+            }
+            await page.goto('http://127.0.0.1:8765/#check',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>window.vedrushaaScenes?.id==='check');
+            const baseline=await page.evaluate(()=>({w:document.documentElement.clientWidth,h:document.body.clientHeight,y:scrollY}));
+            const storyCount=await page.evaluate(()=>window.vedrushaaStory.count);
+            const ids=['home','kate',...Array.from({length:storyCount-1},(_,i)=>'kate:'+(i+1)),'check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer'];
+            await page.evaluate(()=>window.vedrushaaScenes.go('home',{animate:false}));
+            for(const sequence of [ids.slice(1),ids.slice(0,-1).reverse()]){
+              for(const target of sequence){
+                await page.evaluate(target=>window.vedrushaaScenes.go(target),target);
+                const frames=await page.evaluate(async()=>{
+                  const list=[];
+                  for(let i=0;i<8;i++){
+                    await new Promise(r=>setTimeout(r,80));
+                    const active=document.querySelector('[data-scene-state="active"]'),b=active.getBoundingClientRect();
+                    list.push({w:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth,x:scrollX,y:scrollY,h:document.body.clientHeight,sceneWidth:b.width,sceneLeft:b.left,active:document.querySelectorAll('[data-scene-state="active"]').length});
+                  }
+                  return list;
+                });
+                for(const f of frames){
+                  assert.equal(f.active,1,'one active scene');
+                  assert(Math.abs(f.w-baseline.w)<=1&&f.sw<=f.w+1,'no horizontal expansion during motion');
+                  assert(Math.abs(f.sceneWidth-f.w)<=1&&Math.abs(f.sceneLeft)<=1,'scene retains viewport width');
+                  assert(Math.abs(f.x)<=1&&Math.abs(f.y-baseline.y)<=2,'document remains pinned');
+                  assert(Math.abs(f.h-baseline.h)<=2,'stable document height');
+                }
+                if(target==='check'||target==='journal')await page.screenshot({path:'nav-check/'+engine+'-'+target+'-'+sequence[0].replace(':','-')+'.png'});
+              }
+            }
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: animated-navigation-screenshots
+          path: nav-check/

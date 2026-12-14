@@ -32,7 +32,9 @@
     const W = pin.clientWidth, H = pin.clientHeight;
     if (!W || !H) return;
     const dw = mobile.matches ? 400 : 1920, dh = mobile.matches ? 700 : 900;
-    const sx = W/dw, sy = H/dh, contain = Math.min(sx,sy);
+    const lowerInset = mobile.matches ? Math.min(48,H*.065) : 0;
+    const artH=H-lowerInset;
+    const sx = W/dw, sy = artH/dh, contain = Math.min(sx,sy);
     const edge = 2;
     for (const node of board.children) {
       const data = geometry.get(node);
@@ -43,7 +45,8 @@
         const font = Math.max(mobile.matches ? 14 : 16, data.size*contain);
         width = Math.min(W-24, Math.max(w*sx, w*contain));
         left = Math.max(12, Math.min(x*sx,W-width-12));
-        top = Math.max(mobile.matches ? 56 : 24,y*sy);
+        const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
+        top = Math.max(header,y*sy);
         Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:font+'px',whiteSpace:'pre-line'});
         continue;
       }
@@ -51,47 +54,19 @@
       // Preserve aspect ratio. Edge-spanning scenery covers its allocated region;
       // interior actors retain contain scale and their relative ground/contact point.
       const spanning = data.kind !== 'actor' && ((l&&r)||(t&&b));
-      const scale = spanning ? Math.max(sx,sy) : contain;
+      const scale = spanning && !mobile.matches ? Math.max(sx,sy) : contain;
       width=w*scale; height=h*scale;
       left=(x+w/2)*sx-width/2;
       top=(y+h)*sy-height;
       if(l&&!r)left=0;
       if(r&&!l)left=W-width;
       if(t&&!b)top=0;
-      if(b&&!t)top=H-height;
+      if(b&&!t)top=artH-height;
       if(l&&r)left=(W-width)/2;
-      if(t&&b)top=(H-height)/2;
+      if(t&&b)top=(artH-height)/2;
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
-      if(node.classList.contains('story-edge-layer')) {
-        // Preserve the actual artwork and extend only its cut edge pixels.
-        node.toggleAttribute('data-bleed-top', t && top <= 2);
-        node.toggleAttribute('data-bleed-bottom', b && top+height >= H-2);
-      }
+
     }
-  }
-  function prepareEdgePixels(node, image, box) {
-    // The exported cutouts have no pixels outside the artboard. Clamp the
-    // missing area to the actual edge row, not another strip of the picture.
-    // Keep alpha, so overlapping scenery and actors retain their silhouettes.
-    const [x,y,w,h]=box;
-    const top=y<=2, bottom=y+h>=698;
-    if(!top&&!bottom)return;
-    const draw=()=>{
-      if(!image.naturalWidth||!image.naturalHeight)return;
-      const canvas=document.createElement('canvas');
-      canvas.width=image.naturalWidth;
-      canvas.height=1;
-      const ctx=canvas.getContext('2d');
-      if(!ctx)return;
-      for(const [enabled,name,sourceY] of [[top,'top',0],[bottom,'bottom',image.naturalHeight-1]]){
-        if(!enabled)continue;
-        ctx.clearRect(0,0,canvas.width,1);
-        ctx.drawImage(image,0,sourceY,image.naturalWidth,1,0,0,canvas.width,1);
-        node.style.setProperty('--story-edge-'+name+'-image','url("'+canvas.toDataURL('image/png')+'")');
-      }
-    };
-    if(image.complete&&image.naturalWidth)draw();
-    else image.addEventListener('load',draw,{once:true});
   }
   function populate(article, scene) {
     if (article.firstChild) return;
@@ -112,7 +87,7 @@
         node = document.createElement('div');
         node.className = 'story-edge-layer';
         node.append(image);
-        prepareEdgePixels(node,image,layer.box);
+
       }
       node.dataset.from = layer.from || (y+h < height*.4 ? 'top' :
         x+w/2 < width*.48 ? 'left' : x+w/2 > width*.52 ? 'right' : 'bottom');
@@ -180,7 +155,8 @@
   function layers(page) {
     if (page.id === 'gallery') return Array.from(page.querySelectorAll('.team-person,.team-copy,.team-figure,.team-controls,.team-phone')).filter(el=>el.getClientRects().length);
     if (page.id === 'money-talks') return Array.from(page.querySelectorAll('.mt-scene > *, .mt-drawer:not([inert]) > *')).filter(el=>!el.closest('[inert]') && el.getClientRects().length);
-    if (page === panel || page.matches('#home,#check,#journal,#feedback,#money'))
+    if(page.id==='journal')return Array.from(page.children).filter(el=>!el.hidden&&el.getClientRects().length);
+    if (page === panel || page.matches('#home,#check,#feedback,#money'))
       return Array.from(page.children).filter(el => !el.hidden &&
         !el.matches('.hero-photo,#stars,.services-video') && el.getClientRects().length);
     if(page.id==='english-dealer')return Array.from(page.querySelectorAll('.ed-workspace > :not([hidden])')).filter(el=>el.getClientRects().length);
@@ -198,9 +174,10 @@
       const stagger = Math.min(65,180/Math.max(1,items.length-1));
       items.forEach((item,i) => {
         const rect = item.getBoundingClientRect();
-        const edge = item.dataset.from || (rect.top+rect.height/2 < height*.25 ? 'top' :
-          rect.left+rect.width/2 < pin.clientWidth*.4 ? 'left' :
-          rect.left+rect.width/2 > pin.clientWidth*.6 ? 'right' : 'bottom');
+        const viewportW=document.documentElement.clientWidth, viewportH=window.visualViewport?.height||innerHeight;
+        const edge = item.dataset.from || (rect.top+rect.height/2 < viewportH*.25 ? 'top' :
+          rect.left+rect.width/2 < viewportW*.4 ? 'left' :
+          rect.left+rect.width/2 > viewportW*.6 ? 'right' : 'bottom');
         const scale = 1;
         // On iOS the visible document includes the stationary Safari overscan.
         // Move the entire painted layer (including its edge strips) beyond it.
@@ -209,12 +186,11 @@
         const bounds = storyLayer ? pin.getBoundingClientRect() : null;
         const style = storyLayer ? getComputedStyle(document.documentElement) : null;
         const topBleed = style ? Math.max(0, bounds.top + window.scrollY, parseFloat(style.getPropertyValue('--scene-overscan')) || 0) : 0;
-        const bottomBleed = style ? Math.max(topBleed, 128,
-          parseFloat(getComputedStyle(item,'::after').height) || 0) : 0;
+        const bottomBleed = topBleed;
         const paintedTop = rect.top - (storyLayer && item.hasAttribute('data-bleed-top') ? topBleed : 0);
         const paintedBottom = rect.bottom + (storyLayer && item.hasAttribute('data-bleed-bottom') ? bottomBleed : 0);
-        const dx = edge==='left' ? (bounds ? bounds.left : 0)-rect.right-3 : edge==='right' ? (bounds ? bounds.right : innerWidth)-rect.left+3 : 0;
-        const dy = edge==='top' ? (bounds ? bounds.top-topBleed : 0)-paintedBottom-3 : edge==='bottom' ? (bounds ? bounds.bottom+bottomBleed : innerHeight)-paintedTop+3 : 0;
+        const dx = edge==='left' ? (bounds ? bounds.left : 0)-rect.right-3 : edge==='right' ? (bounds ? bounds.right : viewportW)-rect.left+3 : 0;
+        const dy = edge==='top' ? (bounds ? bounds.top-topBleed : 0)-paintedBottom-3 : edge==='bottom' ? (bounds ? bounds.bottom+bottomBleed : viewportH)-paintedTop+3 : 0;
         const outside = {translate:dx/scale+'px '+dy/scale+'px'};
         const rest = {translate:'0px 0px'};
         move(item,entering?[outside,rest]:[rest,outside],delay+i*stagger,

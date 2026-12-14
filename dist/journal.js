@@ -10,7 +10,7 @@ const titles = [
 const mount = document.querySelector('#journal-mount');
 const pages = titles.map((alt, index) => ({
   alt,
-  src: new URL('journal-v2-' + String(index + 1).padStart(2, '0') + '.png', import.meta.url).href
+  src: new URL('journal-v2-' + String(index + 1).padStart(2, '0') + '.webp', import.meta.url).href
 }));
 
 const mobile = matchMedia('(max-width:700px)');
@@ -18,8 +18,19 @@ const section = document.querySelector('#journal');
 let book, pending = false, importPromise, importAttempt = 0;
 let readySignal = false, coverLoaded = false, retryTimer;
 const cover = mount.querySelector('.journal-loading');
+// Keep the cover outside the library-owned mount; initialization may replace its children.
+mount.parentElement.append(cover);cover.loading='eager';cover.fetchPriority='high';
+let readyFrame=0;
+function showFallback(){delete mount.dataset.journalReady;cancelAnimationFrame(readyFrame);}
+
 function syncReady() {
-  if (readySignal && coverLoaded) mount.dataset.journalReady = '';
+  if (readySignal && coverLoaded) {
+    cancelAnimationFrame(readyFrame);
+    readyFrame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const rendered=mount.querySelector('[data-leafthrough][data-state="ready"]');
+      if(rendered && rendered.getBoundingClientRect().width>0 && rendered.getBoundingClientRect().height>0) mount.dataset.journalReady='';
+    }));
+  }
 }
 function ready() { readySignal = true; syncReady(); }
 function loadReader() {
@@ -87,13 +98,13 @@ async function openJournal() {
     book = new LeafThrough(mount, {
       pages, label: 'Vedrushaa — The Method Issue',
       layout: mobile.matches ? 'single' : 'auto',
-      pageAspect: 1377 / 1000, loop: false, preload: 2,
+      pageAspect: 1377 / 1000, loop: false, preload: 1, maxPixelRatio: 1.75,
       paper: { showThrough: 0.015 }, onReady: ready,
       onPageLoad: index => { if (index === 0) { coverLoaded = true; syncReady(); } },
-      onError: () => { if (!mount.hasAttribute('data-journal-ready')) retryJournal(); }
+      onError: () => { showFallback(); retryJournal(); }
     });
     book.canvas?.addEventListener('webglcontextlost', () => {
-      delete mount.dataset.journalReady;
+      showFallback();
       readySignal = false;
     });
     book.canvas?.addEventListener('webglcontextrestored', () => {

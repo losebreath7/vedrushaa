@@ -16,7 +16,8 @@
     #kate { --ios-top-background: #f4f1e9; }
     #journal { --ios-top-background: #f4f1e9; }
     #feedback { --ios-top-background: #000; }
-    #gallery, #money-talks { --ios-top-background: #fff; }
+    #gallery { --ios-top-background: #f4f1e9; }
+    #money-talks { --ios-top-background: #fff; }
     #english-dealer { --ios-top-background: #171416; }
     #site-footer { --ios-top-background: #000; }
     #kate, #kate .story-pin, #journal, #feedback, #gallery,

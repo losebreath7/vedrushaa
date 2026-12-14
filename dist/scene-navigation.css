@@ -64,3 +64,9 @@ html.scene-mode #site-footer {background:#000}
 html.scene-mode #site-footer .footer-art {bottom:0}
 html.scene-mode #check {box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #040406}
 html.scene-mode #check #stars {pointer-events:none}
+
+/* Match solid scene overscan to the actual scene background; leave live video and story artwork untouched. */
+@media(max-width:700px){
+ html.scene-mode #gallery[data-scene-state],html.scene-mode #journal[data-scene-state]{--ios-top-background:#f4f1e9;box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #f4f1e9,0 var(--scene-overscan) 0 #f4f1e9}
+ html.scene-mode #money-talks[data-scene-state]{--ios-top-background:#fff;box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #fff,0 var(--scene-overscan) 0 #fff}
+}

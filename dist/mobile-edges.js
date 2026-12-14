@@ -111,8 +111,11 @@
     }
     edges.style.removeProperty('display');
     edges.style.removeProperty('--mobile-edge-bottom');
-    const top = edgeColor(x, y + 1);
-    const bottom = edgeColor(x, y + (viewport?.height || innerHeight) - 1);
+    const activeScene=document.querySelector('[data-scene-state="active"]');
+    const solidScene=activeScene&&['gallery','journal','money-talks','english-dealer','site-footer'].includes(activeScene.id)&&!document.querySelector('#links:not([hidden]),#intro:not([hidden])');
+    const solidColor=solidScene?getComputedStyle(activeScene).backgroundColor:null;
+    const top = solidColor||edgeColor(x, y + 1);
+    const bottom = solidColor||edgeColor(x, y + (viewport?.height || innerHeight) - 1);
     if (nativeIOS && matchMedia('(max-width:700px)').matches) {
       // Keep the lower color local instead of tinting the document body.
       edges.style.setProperty('--mobile-edge-bottom', bottom);

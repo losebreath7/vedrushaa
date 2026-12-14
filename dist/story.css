@@ -65,6 +65,6 @@ html.story-overlap {scroll-snap-type: none !important; overflow-anchor: none}
  html.scene-mode #kate.story-illustrated .story-page:not(.bio-panel){clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--scene-overscan)) 0)}
 }
 @media(max-width:700px){
- #kate .story-skip-control{right:var(--mobile-nav-x);top:calc(var(--mobile-nav-y) + (var(--mobile-nav-height) - 28px)/2);bottom:auto;width:108px;height:28px;font:700 12px/1.2 "Story Inter",Inter,Arial,sans-serif}
+ #kate .story-skip-control{right:var(--mobile-nav-x);top:calc(var(--mobile-nav-y) + (var(--mobile-nav-height) - 30px)/2);bottom:auto;width:108px;height:30px;font:700 14px/1.2 "Story Inter",Inter,Arial,sans-serif}
  #kate .story-skip-control.is-return{width:108px}
 }

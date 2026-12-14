@@ -32,9 +32,7 @@
     const W = pin.clientWidth, H = pin.clientHeight;
     if (!W || !H) return;
     const dw = mobile.matches ? 400 : 1920, dh = mobile.matches ? 700 : 900;
-    const lowerInset = mobile.matches ? Math.min(48,H*.065) : 0;
-    const artH=H-lowerInset;
-    const sx = W/dw, sy = artH/dh, contain = Math.min(sx,sy);
+    const sx = W/dw, sy = H/dh, contain = Math.min(sx,sy);
     const edge = 2;
     for (const node of board.children) {
       const data = geometry.get(node);
@@ -54,16 +52,16 @@
       // Preserve aspect ratio. Edge-spanning scenery covers its allocated region;
       // interior actors retain contain scale and their relative ground/contact point.
       const spanning = data.kind !== 'actor' && ((l&&r)||(t&&b));
-      const scale = spanning && !mobile.matches ? Math.max(sx,sy) : contain;
+      const scale = spanning ? Math.max(sx,sy) : contain;
       width=w*scale; height=h*scale;
       left=(x+w/2)*sx-width/2;
       top=(y+h)*sy-height;
       if(l&&!r)left=0;
       if(r&&!l)left=W-width;
       if(t&&!b)top=0;
-      if(b&&!t)top=artH-height;
+      if(b&&!t)top=H-height;
       if(l&&r)left=(W-width)/2;
-      if(t&&b)top=(artH-height)/2;
+      if(t&&b)top=(H-height)/2;
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
 
     }

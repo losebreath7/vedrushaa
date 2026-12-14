@@ -86,18 +86,17 @@ jobs:
               console.log(engine,JSON.stringify(result));
               assert(Math.abs(result.y-origin)<=2);
               const dw=width<=700?400:1920,dh=width<=700?700:900;
-              const artH=result.H-(width<=700?Math.min(48,result.H*.065):0);
-              const sx=result.W/dw,sy=artH/dh,contain=Math.min(sx,sy);
+              const sx=result.W/dw,sy=result.H/dh,contain=Math.min(sx,sy);
               assert.equal(result.layers.length,result.source.length);
               for(let i=0;i<result.layers.length;i++){
                 const actual=result.layers[i],src=result.source[i], [x,y,w,h]=src.box;
                 const l=x<=2,r=x+w>=dw-2,t=y<=2,b=y+h>=dh-2;
-                const scale=width>700&&!src.from&&((l&&r)||(t&&b))?Math.max(sx,sy):contain;
+                const scale=!src.from&&((l&&r)||(t&&b))?Math.max(sx,sy):contain;
                 const W=w*scale,H=h*scale;
                 let left=(x+w/2)*sx-W/2,top=(y+h)*sy-H;
                 if(l&&!r)left=0;if(r&&!l)left=result.W-W;
-                if(t&&!b)top=0;if(b&&!t)top=artH-H;
-                if(l&&r)left=(result.W-W)/2;if(t&&b)top=(artH-H)/2;
+                if(t&&!b)top=0;if(b&&!t)top=result.H-H;
+                if(l&&r)left=(result.W-W)/2;if(t&&b)top=(result.H-H)/2;
                 const expected=[left,top,W,H];
                 assert(actual.box.every((v,j)=>Math.abs(v-expected[j])<2),'original layer geometry unchanged');
                 assert(actual.image.every((v,j)=>Math.abs(v-actual.box[j])<2),'original image fills layer exactly');
@@ -105,7 +104,7 @@ jobs:
                 assert(!actual.topImage&&!actual.bottomImage);
               }
               if(ios){
-                assert.equal(result.overflow,'hidden');
+                assert.equal(result.overflow,'visible');
                 assert(result.clip.includes('inset('));
                 assert.equal(result.overlay,'none');
                 assert.equal(result.theme,'#f4f1e9');

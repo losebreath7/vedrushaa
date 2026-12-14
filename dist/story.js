@@ -55,7 +55,7 @@
       const [x,y,w,h] = data.box;
       let left,top,width,height;
       if (data.kind === 'caption') {
-        const font = mobile.matches ? Math.max(12, Math.min(16*sx, 17*sy)) : Math.max(16, data.size*contain);
+        const font = mobile.matches ? Math.max(12, Math.min(data.size*sx, 17*sy)) : Math.max(16, data.size*contain);
         width = Math.min(W-24, Math.max(w*sx, w*contain));
         left = Math.max(12, Math.min(x*sx,W-width-12));
         const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
@@ -64,27 +64,17 @@
           width = Math.min(w*sx, W-16);
           left = Math.max(8, Math.min(x*sx,W-width-8));
         }
-        Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:font+'px',whiteSpace:'pre-line'});
+        // The airport paragraph sits immediately above the traveller's head.
+        const size = mobile.matches && step===9
+          ? Math.max(12, Math.min(font, (floor-473*artScale-top-10)/15)) : font;
+        Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:size+'px',whiteSpace:'pre-line'});
         continue;
       }
       const l = x<=edge, r = x+w>=dw-edge, t = y<=edge, b = y+h>=dh-edge;
-      // Preserve aspect ratio. Edge-spanning scenery covers its allocated region;
-      // interior actors retain contain scale and their relative ground/contact point.
-      const spanning = data.kind !== 'actor' && ((l&&r)||(t&&b));
-      const scale = spanning ? Math.max(sx,sy) : contain;
-      width=w*scale; height=h*scale;
-      left=(x+w/2)*sx-width/2;
-      top=(y+h)*sy-height;
-      if(l&&!r)left=0;
-      if(r&&!l)left=W-width;
-      if(t&&!b)top=0;
-      if(b&&!t)top=H-height;
-      if(l&&r)left=(W-width)/2;
-      if(t&&b)top=(H-height)/2;
       if(mobile.matches){
         // Scale the composition as a unit so hands, props and furniture stay aligned.
         const ground = data.kind !== 'actor' && l && r && b;
-        const k = ground ? Math.max(sx,artScale) : artScale;
+        const k = ground ? sx : artScale;
         width=w*k; height=h*k;
         left=(W-dw*k)/2+x*k;
         top=floor-(dh-y)*artScale;
@@ -102,6 +92,20 @@
           height=width*h/w;
           left=(W-width)/2; top=floor-height;
         }
+      }else{
+        // Preserve aspect ratio. Edge-spanning scenery covers its allocated region;
+        // interior actors retain contain scale and their relative ground/contact point.
+        const spanning = data.kind !== 'actor' && ((l&&r)||(t&&b));
+        const scale = spanning ? Math.max(sx,sy) : contain;
+        width=w*scale; height=h*scale;
+        left=(x+w/2)*sx-width/2;
+        top=(y+h)*sy-height;
+        if(l&&!r)left=0;
+        if(r&&!l)left=W-width;
+        if(t&&!b)top=0;
+        if(b&&!t)top=H-height;
+        if(l&&r)left=(W-width)/2;
+        if(t&&b)top=(H-height)/2;
       }
       Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
 

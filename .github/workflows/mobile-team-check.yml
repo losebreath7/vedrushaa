@@ -48,7 +48,7 @@ jobs:
             }
             await page.goto('http://127.0.0.1:8765/#gallery',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.vedrushaaScenes?.id==='gallery');
-            if(engine==='webkit')await page.addStyleTag({content:'html.scene-mode{--scene-overscan:72px}'});
+            if(engine==='webkit')await page.addStyleTag({content:'html.scene-mode{--scene-overscan:72px;--scene-bottom:106px}'});
             await page.locator('.team-person[data-person="1"]').click();
             const profile=page.locator('.team-profile');
             for(let i=0;i<8;i++){
@@ -69,16 +69,17 @@ jobs:
               assert(rect.phone.bottom>=rect.section.bottom-1,'phone must reach bottom edge');
               const geometry=await page.evaluate(()=>{
                 const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect().toJSON();
-                return {profile:b('.team-profile'),phone:b('.team-phone'),screen:b('.team-phone-screen'),actions:b('.team-mobile-actions'),gallery:b('#gallery'),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,clip:getComputedStyle(q('#gallery')).clipPath,overflow:getComputedStyle(q('.team-profile')).overflow,bleed:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scene-overscan'))||0};
+                return {profile:b('.team-profile'),phone:b('.team-phone'),screen:b('.team-phone-screen'),actions:b('.team-mobile-actions'),gallery:b('#gallery'),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,clip:getComputedStyle(q('#gallery')).clipPath,overflow:getComputedStyle(q('.team-profile')).overflow,bleed:document.body.clientHeight-b('#gallery').height-scrollY};
               });
               assert(geometry.scrollWidth<=geometry.width+1,'no horizontal scroll or right-side blank strip');
               assert(Math.abs(geometry.profile.width-geometry.width)<=1,'profile covers entire width');
               assert(geometry.actions.bottom+12<=geometry.screen.top,'buttons above phone with clear spacing');
               assert(Math.abs(geometry.phone.width/geometry.phone.height-800/900)<.005,'preserve original phone aspect ratio');
+              if(engine==='webkit')assert(geometry.bleed>=105);
               assert(geometry.phone.bottom>=geometry.gallery.bottom+geometry.bleed-1,'real artwork reaches bottom overscan');
               assert.equal(geometry.clip,'none','top paper overscan must not be clipped');
               assert.equal(geometry.overflow,'hidden','wide artwork must not expand the document');
-              if(i===0)await page.screenshot({path:'team-check/'+engine+'-'+height+'-video.png'});
+              await page.screenshot({fullPage:true,path:'team-check/'+engine+'-'+height+'-video-'+i+'.png'});
               await page.locator('.team-mobile-return').click();
               assert.equal(await profile.getAttribute('data-mobile-mode'),'card');
               await page.locator('.team-next').click();

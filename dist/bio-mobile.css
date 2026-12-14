@@ -56,11 +56,23 @@
   html.bio-mobile-active:not(.menu-open) #site-nav #menu:focus-visible{color:#d01616}
 }
 
+/* The bio and its first illustration share the same stationary document.
+   Keep the outgoing character visible down to the lower toolbar. */
+@media(max-width:700px){
+ html.scene-mode #kate.story-illustrated .bio-panel:is(.story-entering,.story-leaving){
+   overflow-x:clip;overflow-y:visible;
+ }
+ html.scene-mode #kate.story-illustrated .bio-panel:is(.story-entering,.story-leaving) .bio-girl{
+   width:min(100vw,calc((var(--scene-height) + var(--scene-bottom) - var(--bio-art-top)) * 402 / 480));
+   height:calc(var(--scene-height) + var(--scene-bottom) - var(--bio-art-top));
+ }
+ html.scene-mode #kate.story-illustrated .bio-panel.story-entering::before,
+ html.scene-mode #kate.story-illustrated .bio-panel.story-entering::after{content:none}
+}
 /* Use the genuine mobile illustration in the iOS overscan, not a reflected copy. */
 @supports (-webkit-touch-callout:none){
  @media(max-width:700px){
-  html.scene-mode[data-active-scene="kate"]{--bio-bleed:max(128px,env(safe-area-inset-bottom,0px));}
-  html.scene-mode[data-active-scene="kate"] body{height:calc(var(--scene-height) + var(--scene-overscan) + var(--bio-bleed));}
+  html.scene-mode[data-active-scene="kate"]{--bio-bleed:var(--scene-bottom);}
   html.scene-mode[data-active-scene="kate"] #kate[data-scene-state="active"]{overflow:visible;clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--bio-bleed)) 0);box-shadow:none;background:#f4f1e9;}
   html.scene-mode[data-active-scene="kate"] #kate.story-ready .story-pin,
   html.scene-mode[data-active-scene="kate"] #kate .bio-panel{overflow:visible;}
@@ -73,8 +85,7 @@
 
 /* Keep the outgoing bio bleed attached to its own fading section on reverse navigation. */
 @supports (-webkit-touch-callout:none){@media(max-width:700px){
- html.scene-mode[data-active-scene="home"]:has(#kate[data-scene-state="leaving"] .bio-panel:not([hidden])){--bio-bleed:max(128px,env(safe-area-inset-bottom,0px));}
- html.scene-mode[data-active-scene="home"]:has(#kate[data-scene-state="leaving"] .bio-panel:not([hidden])) body{height:calc(var(--scene-height) + var(--scene-overscan) + var(--bio-bleed));}
+ html.scene-mode[data-active-scene="home"]:has(#kate[data-scene-state="leaving"] .bio-panel:not([hidden])){--bio-bleed:var(--scene-bottom);}
  html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"]:has(.bio-panel:not([hidden])){overflow:visible;clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--bio-bleed)) 0);box-shadow:none;background:#f4f1e9;}
  html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .story-pin,html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .bio-panel{overflow:visible;}
  html.scene-mode[data-active-scene="home"] #kate[data-scene-state="leaving"] .bio-panel::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:calc(var(--scene-overscan) + 1px);background:#f4f1e9;pointer-events:none;}

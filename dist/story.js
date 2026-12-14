@@ -195,24 +195,30 @@
   }
   function animateChange(old, page, external, cleanup) {
     const animations = [];
+    const bioTransition = !external && mobile.matches && (old === panel || page === panel);
+
     function move(node, frames, delay, duration, easing) {
       animations.push(node.animate(frames,{delay,duration,easing,fill:'both'}));
     }
     function slide(scene, entering, delay) {
       const items = layers(scene);
+      if (bioTransition && scene !== panel) items.push(scene.querySelector('.story-copy'));
       if (!entering) items.reverse();
       const stagger = Math.min(65,180/Math.max(1,items.length-1));
       items.forEach((item,i) => {
         const rect = item.getBoundingClientRect();
         const viewportW=document.documentElement.clientWidth, viewportH=window.visualViewport?.height||innerHeight;
-        const edge = item.dataset.from || (rect.top+rect.height/2 < viewportH*.25 ? 'top' :
+        const direction = bioTransition && (scene === panel
+          ? item === trigger ? 'bottom' : item.matches('.bio-note') ? 'right' : 'left'
+          : item.matches('.story-copy') ? 'left' : null);
+        const edge = direction || item.dataset.from || (rect.top+rect.height/2 < viewportH*.25 ? 'top' :
           rect.left+rect.width/2 < viewportW*.4 ? 'left' :
           rect.left+rect.width/2 > viewportW*.6 ? 'right' : 'bottom');
         const scale = 1;
         // On iOS the visible document includes the stationary Safari overscan.
         // Move the entire painted layer (including its overscan) beyond it.
         const storyLayer = iosIllustration() && scene.closest('#kate') &&
-          item.classList.contains('story-edge-layer');
+          (bioTransition || item.classList.contains('story-edge-layer'));
         const bounds = storyLayer ? pin.getBoundingClientRect() : null;
         const topBleed = storyLayer ? storyInset() : 0;
         const bottomBleed = storyLayer ? storyBottom() : 0;
@@ -227,8 +233,8 @@
       });
       return delay+Math.max(0,items.length-1)*stagger+(entering?520:430);
     }
-    const before = old?.querySelector('.story-copy,.caption');
-    const after = page.querySelector('.story-copy,.caption');
+    const before = !bioTransition && old?.querySelector('.story-copy,.caption');
+    const after = !bioTransition && page.querySelector('.story-copy,.caption');
     if (before) move(before,[{opacity:1},{opacity:0}],0,120,'ease-out');
     const departed = old ? slide(old,false,before?90:0) : 0;
     const arrived = slide(page,true,old ? departed-160 : 0);
@@ -258,7 +264,8 @@
     speech(false);
     active=next;
     pin.dataset.step=next;
-    section.classList.toggle('story-illustrated',next>0);
+    const returning = next===0 && old && animate && !reduced.matches && mobile.matches;
+    section.classList.toggle('story-illustrated',next>0 || !!returning);
     updateStoryControl();
     for(let i=Math.max(1,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-1]);
     page.hidden=false;
@@ -272,6 +279,7 @@
     animateChange(old,page,null,()=>{
       old.hidden=true;
       old.classList.remove('story-leaving');
+      if(returning)section.classList.remove('story-illustrated');
       page.classList.remove('story-entering');
     });
   }

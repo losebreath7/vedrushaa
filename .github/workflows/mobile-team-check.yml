@@ -64,6 +64,14 @@ jobs:
               await page.waitForFunction(()=>document.querySelector('.team-profile').dataset.mobileMode==='video');
               assert(await page.locator('.team-copy').isHidden());
               assert(await page.locator('.team-phone').isVisible());
+              if(i===1){
+                await page.waitForFunction(()=>document.querySelector('.team-phone-video').getAttribute('src')==='team-video-02-neo.mp4');
+                const clip=page.locator('.team-phone-video');
+                if(await clip.evaluate(v=>!!v.canPlayType('video/mp4; codecs="avc1.64001f"'))){
+                  await page.waitForFunction(()=>document.querySelector('.team-phone-video').readyState>=2);
+                  assert(await clip.evaluate(v=>v.duration>66 && v.duration<68 && v.videoHeight>v.videoWidth));
+                }
+              }
               assert(await page.locator('.team-mobile-return').isVisible());
               const rect=await page.evaluate(()=>({phone:document.querySelector('.team-phone-art').getBoundingClientRect().toJSON(),section:document.querySelector('#gallery').getBoundingClientRect().toJSON()}));
               assert(rect.phone.bottom>=rect.section.bottom-1,'phone must reach bottom edge');

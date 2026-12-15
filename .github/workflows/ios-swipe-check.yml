@@ -40,7 +40,7 @@ jobs:
           node --input-type=module <<'JS'
           import {chromium,webkit} from 'playwright';
           import assert from 'node:assert/strict';
-          const targets=['home','kate','check','journal','feedback','gallery','money','english-dealer','money-talks','site-footer'];
+          const targets=['home','kate','check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer'];
           for(const [engine,browserType,mobile] of [['webkit',webkit,true],['chromium',chromium,true],['chromium desktop',chromium,false]]){
             const browser=await browserType.launch();
             const page=await browser.newPage({viewport:mobile?{width:402,height:874}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
@@ -128,14 +128,15 @@ jobs:
             }
             if(mobile)await touch(-1);
             else await page.keyboard.press('PageUp');
-            await expect('money-talks');
-            for(const [direction,id] of [[-1,'english-dealer'],[1,'money-talks']]){
+            await expect('english-dealer');
+            for(const [direction,id] of [[-1,'money-talks'],[1,'english-dealer']]){
               await page.waitForTimeout(900);
               if(mobile)await touch(direction);else await wheel(direction);
               await page.waitForFunction(()=>!document.querySelector('[data-scene-state="leaving"]'));
               await page.waitForTimeout(300);
               await expect(id,true);
             }
+            await page.evaluate(()=>window.vedrushaaScenes.go('money-talks',{animate:false}));
             await page.locator('#menu').click();
             const advent=page.locator('#links .menu-items a').nth(8);
             assert.equal(await advent.getAttribute('href'),'#english-dealer');

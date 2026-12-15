@@ -84,6 +84,7 @@
   }
   async function videoSource(index){
     const url='team-video-'+slugs[index]+'.mp4';
+    if(slugs[index]==='02-neo')return url;
     if(availableVideos.has(url))return availableVideos.get(url);
     try{
       const response=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(2500)});
@@ -174,7 +175,8 @@
       const nextArt=await prepareImage(art,phoneImages[index]);
       if(token!==mobileVideoRequest||profile.hidden||active!==index)return;
       art.replaceWith(nextArt);art=nextArt;
-      video.pause();video.hidden=true;play.hidden=false;status.hidden=true;
+      video.pause();video.hidden=true;play.hidden=true;
+      status.textContent='Загрузка…';status.hidden=false;
       setMobileMode('video');
       const player=await prepareVideo(index);
       if(token!==mobileVideoRequest||profile.hidden||active!==index||profile.dataset.mobileMode!=='video')return;

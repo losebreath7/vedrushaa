@@ -69,7 +69,7 @@
   const layout = () => portrait.matches ? 'mobile' : 'desktop';
   let scene, opener, audio, timer, start, state='closed', revision=0;
 
-  const url = name => 'quiz/'+name+'.webp';
+  const url = name => 'quiz/'+name+'.webp'+(name.startsWith('host-')?'?v=176':'');
   const cache = new Map();
   function warm(name) {
     if (!cache.has(name)) {

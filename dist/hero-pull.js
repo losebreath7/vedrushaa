@@ -382,7 +382,7 @@ window.createHeroPull=function(root){
       let start;
       function draw(now){
         start??=now;
-        const ms=now-start;
+        const ms=(now-start)*1800/2100; // Stretch both V8 tracks together without moving the grip.
         if(ms>=1800||Math.abs(root.clientWidth-W)>2)return done();
         try{
           const a=pose(motionTime(ms),w,h,k);

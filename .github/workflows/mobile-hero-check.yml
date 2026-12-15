@@ -69,12 +69,16 @@ jobs:
                 await page.waitForFunction(()=>window.pullFrame!==undefined,null,{timeout:12000});
                 assert(await page.evaluate(()=>window.hasMesh),'baked paper data loaded');
                 for(const ms of [0,555,820,1100,1370,1630]){
-                  await page.evaluate(t=>window.pullFrame(t),ms);
+                  await page.evaluate(t=>window.pullFrame(t),ms*2100/1800);
                   assert.equal(await page.locator('#intro canvas').count(),3);
                   await page.screenshot({path:'hero-check/pull-'+engine+'-'+width+'-'+ms+'.png'});
                 }
                 if(mobile)await skip.click();
-                else await page.evaluate(()=>window.pullFrame(1800));
+                else {
+                  await page.evaluate(()=>window.pullFrame(2000));
+                  assert.equal(await page.locator("#intro canvas").count(),3);
+                  await page.evaluate(()=>window.pullFrame(2100));
+                }
                 assert.equal(await page.locator('#intro canvas').count(),0);
               }else if(width===375){
                 await page.waitForFunction(()=>document.querySelectorAll('#intro canvas').length===3);

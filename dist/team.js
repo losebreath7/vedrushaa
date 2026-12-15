@@ -142,13 +142,22 @@
     if(video.error)video.load();
     playVideo(video);
   });
-  function slideCard(entering){
+  // Animate the common parent so the video and frame move together.
+  // Leave the mobile centering translate untouched.
+  function revealPhone(){
+    return phone.animate([
+      {transform:'translateY(14%)',opacity:0},
+      {transform:'translateY(0)',opacity:1}
+    ],{duration:540,easing:'cubic-bezier(.22,.75,.22,1)',id:'team-phone-entry'});
+  }
+  function slideCard(entering,first=false){
     if(reduced.matches)return Promise.resolve();
     const bounds=section.getBoundingClientRect();
     const left=Math.max(phone.getBoundingClientRect().right,copy.getBoundingClientRect().right)-bounds.left;
     const right=bounds.right-figure.getBoundingClientRect().left;
     const center={translate:'0px 0px'};
     const animations=[phone,copy,figure].map(node=>{
+      if(first && node===phone)return revealPhone();
       const offset=node===figure?right:-left;
       const outside={translate:offset+'px 0px'};
       return node.animate(entering?[outside,center]:[center,outside],{
@@ -165,6 +174,7 @@
   const mobileVideoButton=profile.querySelector('.team-video-toggle');
   let mobileVideoRequest=0;
   function setMobileMode(mode){
+    if(mode==='card')phone.getAnimations().filter(a=>a.id==='team-phone-entry').forEach(a=>a.cancel());
     profile.dataset.mobileMode=mode;
     window.dispatchEvent(new Event('vedrushaa:edge-settled'));
   }
@@ -178,6 +188,7 @@
       video.pause();video.hidden=true;play.hidden=true;
       status.textContent='Загрузка…';status.hidden=false;
       setMobileMode('video');
+      if(!reduced.matches)revealPhone();
       const player=await prepareVideo(index);
       if(token!==mobileVideoRequest||profile.hidden||active!==index||profile.dataset.mobileMode!=='video')return;
       displayVideo(player);
@@ -237,7 +248,7 @@
       count.textContent=String(active+1).padStart(2,'0')+'/08';
       people.hidden=true;profile.hidden=false;
       cancel();
-      const incoming=slideCard(true);
+      const incoming=slideCard(true,first);
       displayVideo(player);
       await incoming;
       if(request!==profileRequest)return;

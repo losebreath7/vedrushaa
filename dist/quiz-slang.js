@@ -198,11 +198,6 @@
         }).catch(()=>{if(revision===id){img.remove();before.style.opacity='1';}});
       }
     }
-    if(scene.id===4 && (next==='question'||!mobile)){
-      const [x,y,width,height]=spec.art.actor.slice(1);
-      const tail=mobile?20:44;
-      add('span','desk',[x+width-2,y+height-(mobile?15:33),tail,mobile?15:33]);
-    }
     if(next==='question'){
       const [x,y,width,height]=spec.prompt;
       const available=spec.choices[0][2];

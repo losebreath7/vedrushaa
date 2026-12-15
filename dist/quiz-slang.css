@@ -28,7 +28,6 @@
 #english-quiz .eq-actor {object-position:center bottom;transition:opacity .2s ease}
 #english-quiz :is(.eq-bubble,.eq-player,.eq-stamp,.eq-sign) {z-index:1}
 #english-quiz .eq-sign {object-position:center top}
-#english-quiz .eq-desk {background:#875646;clip-path:polygon(0 0,100% 100%,0 100%)}
 #english-quiz :is(.eq-note,.eq-prompt,.eq-status,.eq-time) {height:auto!important;transform:translateY(-50%)}
 #english-quiz .eq-prompt {font-weight:700;white-space:pre-line}
 #english-quiz .eq-answer {background:white;padding:4px 24px;min-height:max-content;transition:background .15s}

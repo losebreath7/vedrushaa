@@ -89,9 +89,22 @@ jobs:
                 menuRects.push(menu);
               }
               for(const rect of menuRects)assert.deepEqual(rect,menuRects[0],'Mobile menu geometry and typography must remain identical');
-              await page.evaluate(()=>window.vedrushaaScenes.go('kate:1',{animate:false}));
-              const aligned=await page.evaluate(()=>{const a=document.querySelector('#menu').getBoundingClientRect(),b=document.querySelector('.story-skip-control').getBoundingClientRect();return Math.abs(a.top+a.height/2-b.top-b.height/2);});
-              assert(aligned<=1,'Skip button must align with menu center');
+              await page.evaluate(()=>window.vedrushaaScenes.go('english-dealer',{animate:false}));
+              const gap=await page.evaluate(()=>document.querySelector('#english-dealer .ed-machine').getBoundingClientRect().top-document.querySelector('#menu').getBoundingClientRect().bottom);
+              assert(gap>=3,'Menu overlaps machine, gap '+gap);
+              const vector=await page.locator('.ed-next-arrow').evaluate(el=>{
+                const css=getComputedStyle(el);
+                return css.fontSize==='0px'&&css.maskImage.includes('svg')&&el.offsetWidth>0;
+              });
+              assert(vector,'Expected a vector lesson arrow');
+              await page.screenshot({path:'journal-check/'+engine+'-'+width+'x'+height+'-dealer.png'});
+              for(const last of [false,true]){
+                await page.evaluate(last=>window.vedrushaaScenes.go('kate:'+(last?window.kateScenes.length:1),{animate:false}),last);
+                const button=page.locator('.story-skip-control');
+                assert.equal(await button.evaluate(el=>el.classList.contains('is-return')),last);
+                const aligned=await page.evaluate(()=>{const a=document.querySelector('#menu').getBoundingClientRect(),b=document.querySelector('.story-skip-control').getBoundingClientRect();return Math.abs(a.top+a.height/2-b.top-b.height/2);});
+                assert(aligned<=1,'Story control must align with menu center');
+              }
               await page.close();
             }
             await browser.close();

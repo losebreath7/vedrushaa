@@ -60,8 +60,22 @@ jobs:
               const bounds=await page.locator('.team-figure').boundingBox();
               assert(bounds.y>=0&&bounds.y+bounds.height<=height+1);
               if(i===0)await page.screenshot({path:'team-check/'+engine+'-'+height+'-profile.png'});
+              const animate=i===0 && height===874;
+              if(animate)await page.emulateMedia({reducedMotion:'no-preference'});
               await page.locator('.team-mobile-video-button').click();
               await page.waitForFunction(()=>document.querySelector('.team-profile').dataset.mobileMode==='video');
+              const entry=await page.locator('.team-phone').evaluate(async phone=>{
+                const animation=phone.getAnimations().find(a=>a.id==='team-phone-entry');
+                if(!animation)return null;
+                const start=phone.getBoundingClientRect();
+                await animation.finished;
+                const end=phone.getBoundingClientRect();
+                return {dy:start.y-end.y,dx:start.x-end.x,opacity:getComputedStyle(phone).opacity};
+              });
+              if(animate){
+                assert(entry && entry.dy>0 && Math.abs(entry.dx)<1 && entry.opacity==='1');
+                await page.emulateMedia({reducedMotion:'reduce'});
+              }else assert.equal(entry,null);
               assert(await page.locator('.team-copy').isHidden());
               assert(await page.locator('.team-phone').isVisible());
               if(await profile.getAttribute('data-person')==='1'){

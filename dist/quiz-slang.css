@@ -86,3 +86,4 @@
 @media (prefers-reduced-motion:reduce) {
   #english-quiz,#english-quiz *,#english-quiz *::before {animation:none!important;transition:none!important}
 }
+#english-quiz :is(.eq-answer,.eq-note,.eq-prompt) {text-wrap:balance}

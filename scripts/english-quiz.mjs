@@ -2,7 +2,7 @@ import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 fs.mkdirSync('screens',{recursive:true});
-for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,1080]]],[webkit,[[440,956],[402,874],[390,844],[375,667]]]]){
+for(const [type,viewports] of [[chromium,[[1536,736],[1280,720],[360,800],[1440,900],[1920,1080]]],[webkit,[[440,956],[402,874],[390,844],[375,667]]]]){
  const browser=await type.launch();
  for(const [width,height] of viewports){
   console.log('Viewport',width,height);
@@ -56,13 +56,25 @@ for(const [type,viewports] of [[chromium,[[1280,720],[360,800],[1440,900],[1920,
       const issues=[];
       if(el.scrollWidth>el.clientWidth+1 || el.scrollHeight>el.clientHeight+1)issues.push('scroll');
       for(const node of el.querySelectorAll('.eq-answer,.eq-action,.eq-note,.eq-prompt,.eq-status,.eq-time,.eq-close')){
+        // Check real line breaks after font loading, not just the source strings.
+        const text=node.firstChild;
+        if(text?.nodeType===Node.TEXT_NODE){
+          const range=document.createRange();
+          for(const match of text.data.matchAll(/(?<!\p{L})(?:с|на|не|для|к|из|по|за|и|в|а|но|у|как|что|после|или)\s+(?=\S)/giu)){
+            const end=match.index+match[0].length;
+            range.setStart(text,match.index);
+            range.setEnd(text,end+1);
+            const lines=range.getClientRects();
+            if(lines.length && Math.abs(lines[0].top-lines[lines.length-1].top)>2)issues.push(['dangling',match[0],text.data]);
+          }
+        }
         const r=node.getBoundingClientRect();
         if(r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1||node.scrollWidth>node.clientWidth+2||node.scrollHeight>node.clientHeight+3)issues.push([node.className,node.textContent,node.scrollHeight,node.clientHeight]);
         if(node.tagName==='BUTTON'&&getComputedStyle(node).borderRadius!=='50px')issues.push('radius');
       }
       return issues;
     });
-    if([1920,402,375,1280].includes(width))await page.screenshot({path:'screens/'+width+'-'+key+'.png'});
+    if([1536,1920,402,375,1280].includes(width))await page.screenshot({path:'screens/'+width+'-'+key+'.png'});
     assert.deepEqual(problems,[],key);
   }
   for(const [i,correct] of [0,1,2,1].entries()){

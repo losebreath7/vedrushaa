@@ -65,7 +65,7 @@ jobs:
               assert.equal(await page.locator('#kate .story-page:not([hidden])').count(),1);
             }
             const storyCount=await page.evaluate(()=>window.vedrushaaStory.count);
-            const ids=['home','kate',...Array.from({length:storyCount-1},(_,i)=>'kate:'+(i+1)),'check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer'];
+            const ids=['home','kate',...Array.from({length:storyCount-1},(_,i)=>'kate:'+(i+1)),'check','journal','feedback','gallery','money','english-dealer','money-talks','site-footer'];
             await page.evaluate(()=>window.vedrushaaScenes.go('home',{animate:false}));
             for(const sequence of [ids.slice(1),ids.slice(0,-1).reverse()]){
               for(const target of sequence){

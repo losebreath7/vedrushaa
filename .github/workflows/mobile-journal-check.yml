@@ -83,7 +83,7 @@ jobs:
               await page.waitForFunction(old=>document.querySelector('#journal-mount [aria-live="polite"]').textContent===old,before,{timeout:10000});
               assert.equal(await page.evaluate(()=>window.vedrushaaScenes.id),'journal');
               const menuRects=[];
-              for(const id of ['home','kate','check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer']){
+              for(const id of ['home','kate','check','journal','feedback','gallery','money','english-dealer','money-talks','site-footer']){
                 await page.evaluate(id=>window.vedrushaaScenes.go(id,{animate:false}),id);
                 const menu=await page.locator('#menu').evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.x,r.y,r.height,s.fontSize,s.fontWeight,s.lineHeight];});
                 menuRects.push(menu);

@@ -26,8 +26,10 @@ const colorSettings = {
 scene.background = null;
 
 // カメラ — 斜め前方から見る (GUI で調整できる)
-const mobileScene = matchMedia("(max-width:700px) and (orientation:portrait)").matches;
-const cameraSettings = mobileScene ? { x:0, y:2.8, z:5.2, targetY:0.72 } : { x: 0, y: 2.2, z: 3.6, targetY: 0.35 };
+const phone = matchMedia("(max-width:700px) and (orientation:portrait)");
+const mobileScene = phone.matches;
+const preset = () => phone.matches ? { x:0, y:2.8, z:5.2, targetY:0.72 } : { x: 0, y: 2.2, z: 3.6, targetY: 0.35 };
+const cameraSettings = preset();
 const camera = new THREE.PerspectiveCamera(
   40,
   width() / height(),
@@ -40,7 +42,6 @@ camera.lookAt(0, cameraSettings.targetY, 0);
 function applyCameraSettings() {
   camera.position.set(cameraSettings.x, cameraSettings.y, cameraSettings.z);
   camera.lookAt(0, cameraSettings.targetY, 0);
-  syncFloorHorizon();
   updateOpenPose();
 }
 
@@ -56,14 +57,11 @@ app.appendChild(renderer.domElement);
 // 床と背面の壁
 const FLOOR_VISUAL_Y = -0.1;
 const WALL_Z = -1.1;
-// Align the CSS floor with the projected rear edge of the physical stage.
-function syncFloorHorizon() {
-  camera.updateMatrixWorld(true);
-  const edge = new THREE.Vector3(0, FLOOR_VISUAL_Y, WALL_Z).project(camera);
-  const percent = THREE.MathUtils.clamp((1 - edge.y) * 50, 0, 100);
-  app.closest('#feedback').style.setProperty('--feedback-floor-line', `${percent}%`);
-}
-syncFloorHorizon();
+// CSS owns the horizon from first paint. Keep the camera in sync on rotation.
+phone.addEventListener("change", () => {
+  Object.assign(cameraSettings, preset());
+  applyCameraSettings();
+});
 
 const floorMat = new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.24, depthWrite: false });
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), floorMat);
@@ -1206,7 +1204,6 @@ function updatePaperMotion(paper, dt) {
 new ResizeObserver(() => {
   camera.aspect = width() / height();
   camera.updateProjectionMatrix();
-  syncFloorHorizon();
   renderer.setSize(width(), height());
   composer.setSize(width(), height());
   updateOpenPose();

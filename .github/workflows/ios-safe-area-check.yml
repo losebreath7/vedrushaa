@@ -62,7 +62,7 @@ jobs:
               await page.waitForFunction(()=>window.vedrushaaScenes?.id==='home');
               const origin=await page.evaluate(()=>scrollY);
               assert(Math.abs(origin-(ios?72:0))<=2,'stationary document origin');
-              for(const id of ['home','kate','check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer']){
+              for(const id of ['home','kate','check','journal','feedback','gallery','money','english-dealer','money-talks','site-footer']){
                 await page.evaluate(id=>window.vedrushaaScenes.go(id,{animate:false}),id);
                 await page.waitForFunction(id=>document.querySelector('[data-scene-state="active"]')?.id===id,id);
                 if(id==='money'&&mobile)await page.waitForFunction(()=>parseFloat(document.querySelector('#money').style.getPropertyValue('--mp-video-height'))>0);

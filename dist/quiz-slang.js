@@ -69,7 +69,7 @@
   const layout = () => portrait.matches ? 'mobile' : 'desktop';
   let scene, opener, audio, timer, start, state='closed', revision=0;
 
-  const url = name => 'quiz/'+name+'.webp';
+  const url = name => 'quiz/'+name+'.webp'+(name.startsWith('host-')?'?v=176':'');
   const cache = new Map();
   function warm(name) {
     if (!cache.has(name)) {
@@ -197,11 +197,6 @@
           before.getAnimations().length ? Promise.allSettled(before.getAnimations().map(a=>a.finished)).then(()=>before.remove()) : before.remove();
         }).catch(()=>{if(revision===id){img.remove();before.style.opacity='1';}});
       }
-    }
-    if(scene.id===4 && (next==='question'||!mobile)){
-      const [x,y,width,height]=spec.art.actor.slice(1);
-      const tail=mobile?20:44;
-      add('span','desk',[x+width-2,y+height-(mobile?15:33),tail,mobile?15:33]);
     }
     if(next==='question'){
       const [x,y,width,height]=spec.prompt;

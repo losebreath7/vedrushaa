@@ -2,7 +2,7 @@
   'use strict';
   const root=document.documentElement;
   const story=window.vedrushaaStory;
-  const ids=['home','kate','check','journal','feedback','gallery','money','english-dealer','money-talks','site-footer'];
+  const ids=['home','kate','check','journal','feedback','gallery','money','money-talks','english-dealer','site-footer'];
   const sections=ids.map(id=>document.getElementById(id)).filter(el=>el&&!el.hidden);
   if(!story||!sections.length)return;
   const scenes=sections.flatMap(el=>el.id==='kate'

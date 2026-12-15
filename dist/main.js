@@ -235,14 +235,14 @@ function playIntro(){
   startPull=setTimeout(()=>{
     if (reduced.matches || !pullEffect) return finish();
     pullEffect.run(finish);
-  },4000);
+  },3000);
 }
 el('skip').onclick=finish;
 el('replay').onclick=playIntro;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if (!el('links').hidden) menu.focus(); finish();closeMenu();}});
 if(!reduced.matches && !location.hash && scrollY<2){
   playIntro();
-  // Keep the four-second intro timer independent of image decoding.
+  // Keep the intro timer independent of image decoding.
 }
 const ring = document.querySelector('.type-ring');
 const canvas = ring.querySelector('canvas');

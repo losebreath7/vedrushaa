@@ -75,7 +75,21 @@ jobs:
                 assert.equal(result.active,1);
                 assert.equal(result.leaving,0);
                 assert(Math.abs(result.y-origin)<=2,'scene switch must not move document');
-                assert(Math.abs(result.top-(ios&&id==='money'?-72:0))<=3,'scene top');
+                const compact=id==='site-footer'&&!mobile;
+                assert(Math.abs(result.top-(compact?height-200:ios&&id==='money'?-72:0))<=3,'scene top');
+                if(id==='site-footer'){
+                  if(mobile){
+                    await page.locator('.footer-mobile img').evaluate(img=>img.decode());
+                    const art=await page.locator('.footer-mobile').boundingBox();
+                    const buttons=await page.locator('.footer-actions').boundingBox();
+                    assert(art.y+art.height<buttons.y && buttons.y+buttons.height<height);
+                  }else{
+                    const machine=await page.locator('#english-dealer').boundingBox();
+                    assert(Math.abs(machine.y+machine.height-result.top)<1);
+                    assert.equal(result.height,200);
+                  }
+                  await page.screenshot({path:'footers/'+engine+'-'+width+'.png'});
+                }
                 assert(Math.abs(result.bottom-height)<=3,'scene bottom');
                 assert(Math.abs(result.width-width)<=2);
                 assert(result.scrollWidth<=result.rootWidth+1);
@@ -95,3 +109,9 @@ jobs:
             await browser.close();
           }
           JS
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: footer-layouts
+          path: footers/

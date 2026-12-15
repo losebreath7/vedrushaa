@@ -230,7 +230,7 @@
       return Array.from(page.children).filter(el => !el.hidden &&
         !el.matches('.hero-photo,#stars,.services-video,#feedback-paper-scene') && el.getClientRects().length);
     if(page.id==='english-dealer')return Array.from(page.querySelectorAll('.ed-workspace > :not([hidden])')).filter(el=>el.getClientRects().length);
-    if(page.id==='site-footer')return Array.from(page.querySelectorAll('.footer-art,.footer-actions,.footer-privacy'));
+    if(page.id==='site-footer')return Array.from(page.querySelectorAll('.footer-art,.footer-mobile,.footer-actions,.footer-privacy')).filter(el=>el.getClientRects().length);
     return Array.from(page.querySelectorAll('[data-from]'));
   }
   function animateChange(old, page, external, cleanup) {

@@ -97,16 +97,29 @@
 #gallery .team-profile[data-person="4"] .team-figure{left:49%;width:51%}
 }
 
-/* Screen bounds follow the corrected artwork assignment. Slight overlap covers the original white display. */
-#gallery .team-phone-screen{left:var(--screen-x);top:var(--screen-y);width:var(--screen-w);height:var(--screen-h);border-radius:14% / 6.5%;background:#171717}
-#gallery .team-profile[data-person="0"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36.25%;--screen-h:66.9%}
-#gallery .team-profile[data-person="1"]{--screen-x:50.25%;--screen-y:8.9%;--screen-w:36.5%;--screen-h:67.1%}
-#gallery .team-profile[data-person="2"]{--screen-x:51%;--screen-y:8.7%;--screen-w:36%;--screen-h:66.9%}
-#gallery .team-profile[data-person="3"]{--screen-x:47.5%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
-#gallery .team-profile[data-person="4"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
-#gallery .team-profile[data-person="5"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
-#gallery .team-profile[data-person="6"]{--screen-x:51%;--screen-y:8.9%;--screen-w:36%;--screen-h:66.9%}
-#gallery .team-profile[data-person="7"]{--screen-x:51%;--screen-y:8.7%;--screen-w:36.25%;--screen-h:67.1%}
+/* Measured on the 800 x 900 artwork, including a small bleed over the stock display.
+   The entire screen (video, island and controls) shares the same tilt. */
+#gallery .team-phone-screen{
+  left:var(--screen-x);top:var(--screen-y);width:var(--screen-w);height:var(--screen-h);
+  border-radius:14.5% / 6.9%;background:#101010;isolation:isolate;
+}
+#gallery .team-profile[data-person="1"] .team-phone-screen{
+  transform:skew(.55deg,-.12deg);
+  border-radius:15% / 7.15%;
+}
+#gallery .team-phone-screen::after{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(122deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 31%,transparent 48%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.24),inset 0 0 4px rgba(0,0,0,.16);
+}
+#gallery .team-profile[data-person="0"]{--screen-x:51.3125%;--screen-y:8.8889%;--screen-w:35.75%;--screen-h:66.7778%}
+#gallery .team-profile[data-person="1"]{--screen-x:50.8125%;--screen-y:8.7778%;--screen-w:36.0%;--screen-h:67.0556%}
+#gallery .team-profile[data-person="2"]{--screen-x:51.25%;--screen-y:8.8333%;--screen-w:35.5%;--screen-h:66.5556%}
+#gallery .team-profile[data-person="3"]{--screen-x:47.6875%;--screen-y:8.8889%;--screen-w:35.875%;--screen-h:66.6667%}
+#gallery .team-profile[data-person="4"]{--screen-x:51.1875%;--screen-y:8.8889%;--screen-w:35.6875%;--screen-h:66.7778%}
+#gallery .team-profile[data-person="5"]{--screen-x:51.1875%;--screen-y:8.8889%;--screen-w:35.75%;--screen-h:66.7778%}
+#gallery .team-profile[data-person="6"]{--screen-x:51.125%;--screen-y:8.7778%;--screen-w:35.6875%;--screen-h:67.0%}
+#gallery .team-profile[data-person="7"]{--screen-x:51.25%;--screen-y:8.7778%;--screen-w:35.75%;--screen-h:67.0%}
 #gallery .team-phone-island{z-index:2;top:1.75%;left:35%;width:30%;height:4.1%}
 #gallery .team-phone-video{display:block;object-position:center}
 #gallery .team-phone-play{z-index:1;cursor:pointer}

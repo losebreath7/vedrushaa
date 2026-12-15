@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - 'dist/hero-mobile*'
+      - 'dist/hero-pull.js'
+      - 'dist/pull-*.bin'
+      - 'dist/academy-intro.css'
       - 'dist/index.html'
       - 'dist/main.js'
       - 'dist/mobile-edges.js'
@@ -50,9 +53,32 @@ jobs:
             for(const [width,height] of [[320,568],[375,667],[402,715],[402,760],[402,874],[430,790],[430,932],[1440,900]]){
               const mobile=width<=700;
               const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+              const sample=(width===402&&height===874)||width===1440;
+              if(sample){
+                // Stop only the pull clock at repeatable poses for visual inspection.
+                await page.route('**/hero-pull.js*',async route=>{
+                  const response=await route.fetch();
+                  const body=(await response.text()).replaceAll('frame=requestAnimationFrame(draw);','window.pullFrame=draw;')
+                    .replace('paper=poster(sheet','window.hasMesh=!!frames;paper=poster(sheet');
+                  await route.fulfill({response,body});
+                });
+              }
               await page.goto('http://127.0.0.1:8765',{waitUntil:'domcontentloaded'});
               const skip=page.locator('#skip');
-              if(await skip.isVisible())await skip.click();
+              if(sample){
+                await page.waitForFunction(()=>window.pullFrame!==undefined,null,{timeout:12000});
+                assert(await page.evaluate(()=>window.hasMesh),'baked paper data loaded');
+                for(const ms of [0,555,820,1100,1370,1630]){
+                  await page.evaluate(t=>window.pullFrame(t),ms);
+                  assert.equal(await page.locator('#intro canvas').count(),3);
+                  await page.screenshot({path:'hero-check/pull-'+engine+'-'+width+'-'+ms+'.png'});
+                }
+                if(mobile)await skip.click();
+                else await page.evaluate(()=>window.pullFrame(1800));
+                assert.equal(await page.locator('#intro canvas').count(),0);
+              }else if(width===375){
+                await page.waitForFunction(()=>document.querySelectorAll('#intro canvas').length===3);
+              }else if(await skip.isVisible())await skip.click();
               await page.waitForFunction(()=>document.querySelector('#intro').hidden,null,{timeout:10000});
               await page.evaluate(()=>document.fonts.ready);
               if(mobile){

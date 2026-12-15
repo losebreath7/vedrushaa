@@ -1,5 +1,6 @@
-/* Academy opening screen — only the temporary tear overlay. */
-#intro .sheet{background:#fff;overflow:hidden}
+/* The hand, sheet and shadow sit below the persistent skip control. */
+#intro canvas{position:absolute;inset:0;pointer-events:none}
+#intro canvas[hidden]{display:none}
 #intro .academy-page{position:absolute;inset:0;overflow:hidden;background:#fff;color:#10285e;font:400 16px/1.2 Inter,Arial,sans-serif;letter-spacing:normal;text-align:left;isolation:isolate;container-type:size}
 #intro .academy-page *{box-sizing:border-box}
 #intro .academy-top{position:absolute;left:4.15%;right:3.2%;top:4.4%;display:flex;align-items:center;justify-content:space-between;gap:2%;z-index:3}

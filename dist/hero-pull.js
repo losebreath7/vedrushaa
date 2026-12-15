@@ -84,7 +84,7 @@ function poster(el,tex,w,h,k,weak,frames){
  let gl=el.getContext('webgl',{alpha:true,antialias:!weak,premultipliedAlpha:true,preserveDrawingBuffer:true});
  if(!gl){el.width=w;el.height=h}
  const mobile=w<h,cx=mobile?54:112,cy=mobile?96:64;
- const factor=1,nx=cx*factor,ny=cy*factor;
+ const factor=gl&&!weak?2:1,nx=cx*factor,ny=cy*factor;
  const coarse=new Float32Array((cx+1)*(cy+1)*3),rows=new Float32Array((nx+1)*(cy+1)*3);
  // Evaluate a separable uniform cubic B-spline. Boundary samples stay fixed.
  function curve(src,srcStep,dest,destStep,count,srcBase,destBase){
@@ -102,9 +102,9 @@ function poster(el,tex,w,h,k,weak,frames){
  }
  const stride=nx+1,n=stride*(ny+1),data=new Float32Array(n*6),idx=[],verts=[];
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
- const u=i/nx,v=j/ny,X=u*w,Y=(v-.5)*h,r=Math.hypot(X,Y),theta=Math.atan2(Y,X);
+ const u=i/nx,v=j/ny,X=u*w,Y=(v-.5)*h,r=Math.hypot(X,Y);
  let m=verts.length;data[m*6+3]=u;data[m*6+4]=v;
- verts.push({X,Y,pressure:exp(-(X*X+Y*Y*1.4)/(6200*k*k))});
+ verts.push({X,Y,delay:Math.min(300,.55*r),pressure:exp(-(X*X+Y*Y*1.4)/(6200*k*k))});
  if(i&&j)idx.push(m-stride-1,m-stride,m,m-stride-1,m,m-1)
  }
  let render,dispose=()=>{};
@@ -215,14 +215,17 @@ function poster(el,tex,w,h,k,weak,frames){
  const anchor=ny/2*stride*6,ox=pinX-data[anchor],oy=pinY-data[anchor+1];
  for(let m=0;m<n;m++){
  let s=m*6;
- const {X,Y,pressure}=verts[m];
+ const {X,Y,pressure,delay}=verts[m];
  // A hand-width contact patch. The outside corners retain their inertia.
  const hold=pressure*pinch;
- data[s]=X+pinX+(data[s]+ox-pinX)*(1-.68*hold);
- data[s+1]=Y*(1-.18*hold)+pinY+(data[s+1]+oy-pinY)*(1-.68*hold);
- data[s+2]=data[s+2]*(1-.45*hold)+hold*abs(Y)*.18;
+ // Spread the tug from the grip. The global pin correction must not expose
+ // a straight strip of the home page along the top at first contact.
+ const response=pressure+(1-pressure)*step(765+delay,970+delay,t);
+ data[s]=X+response*(pinX+(data[s]+ox-pinX)*(1-.68*hold));
+ data[s+1]=Y*(1-.18*hold)+h/2+response*(pinY-h/2+(data[s+1]+oy-pinY)*(1-.68*hold));
+ data[s+2]=response*data[s+2]*(1-.45*hold)+hold*abs(Y)*.18;
  if(!frames){
-   const lag=F*(1-a.pull)*(1-pressure);
+   const lag=F*(1-a.pull)*(1-pressure)*response;
    data[s]-=lag*(X*.17+abs(Y)*.09);
    data[s+2]+=lag*36*(1+sin(.02*X+.014*Y));
  }

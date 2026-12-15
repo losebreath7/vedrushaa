@@ -47,7 +47,7 @@ jobs:
           fs.mkdirSync('story-check',{recursive:true});
           for(const [engine,browserType,ios,width,height] of [
             ['webkit',webkit,true,402,874],['webkit-short',webkit,true,375,667],['webkit-toolbar',webkit,true,402,715],
-            ['figma',chromium,false,400,800],['chromium-mobile',chromium,false,402,874],['desktop',chromium,false,1440,900]
+            ['figma',chromium,false,400,800],['chromium-mobile',chromium,false,402,874],['desktop',chromium,false,1440,900],['wide',chromium,false,1920,900]
           ]){
             const browser=await browserType.launch();
             const page=await browser.newPage({viewport:{width,height},isMobile:width<=700,hasTouch:width<=700,deviceScaleFactor:1,reducedMotion:'reduce'});
@@ -75,10 +75,10 @@ jobs:
               await page.evaluate(async()=>{await Promise.all([...window.vedrushaaStory.page.querySelectorAll('img')].map(img=>img.decode()));});
               const result=await page.evaluate(()=>{
                 const q=s=>document.querySelector(s), section=q('#kate'),pin=q('.story-pin'),board=window.vedrushaaStory.page.querySelector('.story-board'),copy=board.querySelector('.story-copy'),rect=pin.getBoundingClientRect();
-                const layers=[...board.children].filter(el=>el!==copy);
+                const layers=[...board.children].filter(el=>!el.matches('.story-copy'));
                 const box=el=>{const r=el.getBoundingClientRect();return [r.left-rect.left,r.top-rect.top,r.width,r.height]};
                 const css=getComputedStyle(section);
-                return {scrollWidth:document.documentElement.scrollWidth,step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,theme:q('meta[name="theme-color"]').content,bodyBackground:getComputedStyle(document.body).backgroundColor,bottomRoom:document.body.getBoundingClientRect().bottom-rect.bottom,copy:box(copy),layers:layers.map(el=>{
+                return {scrollWidth:document.documentElement.scrollWidth,step:Number(pin.dataset.step),y:scrollY,W:pin.clientWidth,H:pin.clientHeight,overflow:css.overflow,clip:css.clipPath,overlay:q('.mobile-glass-edges').style.display,theme:q('meta[name="theme-color"]').content,bodyBackground:getComputedStyle(document.body).backgroundColor,bottomRoom:document.body.getBoundingClientRect().bottom-rect.bottom,copies:[...board.querySelectorAll(".story-copy")].map(box),copy:box(copy),layers:layers.map(el=>{
                   const image=el.matches('img')?el:el.querySelector('img');
                   return {box:box(el),image:box(image),pixels:[image.naturalWidth,image.naturalHeight],top:el.hasAttribute('data-bleed-top'),bottom:el.hasAttribute('data-bleed-bottom'),before:getComputedStyle(el,'::before').content,after:getComputedStyle(el,'::after').content,topTransform:getComputedStyle(el,'::before').transform,bottomTransform:getComputedStyle(el,'::after').transform,topImage:getComputedStyle(el,'::before').backgroundImage.startsWith('url("data:image/png;base64,'),bottomImage:getComputedStyle(el,'::after').backgroundImage.startsWith('url("data:image/png;base64,')};
                 }),source:window.kateScenes[Number(pin.dataset.step)-1][matchMedia('(max-width:700px), (orientation:portrait)').matches?'mobile':'desktop'].layers};
@@ -88,6 +88,11 @@ jobs:
               if(width<=700)assert(result.scrollWidth<=result.W+1,'wide scenery stays inside the page');
               const dw=width<=700?400:1920,dh=width<=700?800:900;
               const sx=result.W/dw,sy=result.H/dh,contain=Math.min(sx,sy);
+              for(const [x,y,w,h] of result.copies)assert(x>=0&&y>=0&&x+w<=result.W+1&&y+h<=result.H+1,'all paragraphs fit');
+              for(let j=1;j<result.copies.length;j++){
+                const [x,y,w,h]=result.copies[j-1], [xx,yy]=result.copies[j];
+                assert(x+w<=xx+1||y+h<=yy+1,'paragraphs do not overlap');
+              }
               assert.equal(result.layers.length,result.source.length);
               for(let i=0;i<result.layers.length;i++){
                 const actual=result.layers[i],src=result.source[i], [x,y,w,h]=src.box;
@@ -96,7 +101,8 @@ jobs:
                 const W=w*scale,H=h*scale;
                 let left=(x+w/2)*sx-W/2,top=(y+h)*sy-H;
                 if(l&&!r)left=0;if(r&&!l)left=result.W-W;
-                if(t&&!b)top=0;if(b&&!t)top=result.H-H;
+                if(src.visibleRight)left=Math.min(0,src.visibleRight*(sx-scale));
+                if(t&&!b)top=y*scale;if(b&&!t)top=result.H-H;
                 if(l&&r)left=(result.W-W)/2;if(t&&b)top=(result.H-H)/2;
                 let expected=[left,top,W,H];
                 if(width<=700){

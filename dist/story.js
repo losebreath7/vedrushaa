@@ -25,8 +25,8 @@
   const sceneLayout = scene => scene[mobile.matches ? 'mobile' : 'desktop'];
   // Lay out each exported layer in viewport coordinates, not a letterboxed artboard.
   const geometry = new WeakMap();
-  function place(node, box, kind, size) {
-    geometry.set(node, {box,kind,size});
+  function place(node, box, kind, size, visibleRight) {
+    geometry.set(node, {box,kind,size,visibleRight});
   }
   // --scene-overscan is a CSS max() expression. The positioned section's
   // computed top resolves it to px even before the initial scroll pin.
@@ -51,6 +51,7 @@
     const artScale = Math.min(sx,floor/dh);
     const header = mobile.matches ? document.querySelector('#menu').getBoundingClientRect().bottom-pin.getBoundingClientRect().top+12 : 24;
     const mobileFont = Math.max(12, Math.min(geometry.get(board.querySelector('.story-copy')).size*sx, 17*sy));
+    let nextParagraph = header;
     for (const node of board.children) {
       const data = geometry.get(node);
       if (!data) continue;
@@ -69,6 +70,11 @@
         const size = mobile.matches && step===9
           ? Math.max(12, Math.min(font, (floor-473*artScale-top-10)/15)) : font;
         Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:size+'px',whiteSpace:'pre-line'});
+        if (mobile.matches && (step===10 || step===11)) {
+          const gap = step===10 ? 10 : 6;
+          node.style.top = Math.max(top,nextParagraph)+'px';
+          nextParagraph = Math.max(top,nextParagraph)+Math.max(h*size/16,node.offsetHeight)+gap*sy;
+        }
         continue;
       }
       const l = x<=edge, r = x+w>=dw-edge, t = y<=edge, b = y+h>=dh-edge;
@@ -110,7 +116,9 @@
         top=(y+h)*sy-height;
         if(l&&!r)left=0;
         if(r&&!l)left=W-width;
-        if(t&&!b)top=0;
+        // Anchor the visible edge of the foliage, excluding transparent padding.
+        if(data.visibleRight)left=Math.min(0,data.visibleRight*(sx-scale));
+        if(t&&!b)top=y*scale;
         if(b&&!t)top=H-height;
         if(l&&r)left=(W-width)/2;
         if(t&&b)top=(H-height)/2;
@@ -150,26 +158,27 @@
       // Keep scenery behind the main artwork regardless of the export order.
       // Explicit depth overrides are available for intentional foreground details.
       node.style.zIndex = String(layer.depth ?? (layer.from ? 30 : 10));
-      place(node, layer.box, layer.from ? 'actor' : 'scenery');
+      place(node, layer.box, layer.from ? 'actor' : 'scenery', null, layer.visibleRight);
       board.append(node);
     }
-    const caption = document.createElement('p');
-    caption.className = 'story-copy';
-    caption.style.zIndex = '50';
-    place(caption, layout.caption.box, 'caption', layout.caption.size);
-    for (const [words, style] of layout.caption.runs) {
-      const span = document.createElement('span');
-      span.textContent = bindWords(words).replace(/^\n\n/, '');
-      if(words.startsWith('\n\n')){
-        const gap = document.createElement('span');
-        gap.style.cssText='display:block;height:.4em';
-        caption.append(gap);
+    for (const copy of [layout.caption, ...(layout.extraCaptions || [])]) {
+      const caption = document.createElement('p');
+      caption.className = 'story-copy';
+      caption.style.zIndex = '50';
+      place(caption, copy.box, 'caption', copy.size);
+      for (const [words, style] of copy.runs) {
+        const span = document.createElement('span');
+        // Explicit Figma breaks separate lines before automatic word binding.
+        words.split('\n').forEach((line,i) => {
+          if (i) span.append(document.createElement('br'));
+          span.append(bindWords(line));
+        });
+        if (style.includes('Bold')) span.style.fontWeight = '700';
+        if (style.includes('Italic')) span.style.fontStyle = 'italic';
+        caption.append(span);
       }
-      if (style.includes('Bold')) span.style.fontWeight = '700';
-      if (style.includes('Italic')) span.style.fontStyle = 'italic';
-      caption.append(span);
+      board.append(caption);
     }
-    board.append(caption);
     article.append(board);
     layoutBoard(board);
   }
@@ -219,7 +228,7 @@
     if(page.id==='journal')return Array.from(page.children).filter(el=>!el.hidden&&el.getClientRects().length);
     if (page === panel || page.matches('#home,#check,#feedback,#money'))
       return Array.from(page.children).filter(el => !el.hidden &&
-        !el.matches('.hero-photo,#stars,.services-video') && el.getClientRects().length);
+        !el.matches('.hero-photo,#stars,.services-video,#feedback-paper-scene') && el.getClientRects().length);
     if(page.id==='english-dealer')return Array.from(page.querySelectorAll('.ed-workspace > :not([hidden])')).filter(el=>el.getClientRects().length);
     if(page.id==='site-footer')return Array.from(page.querySelectorAll('.footer-art,.footer-actions,.footer-privacy'));
     return Array.from(page.querySelectorAll('[data-from]'));
@@ -233,7 +242,7 @@
     }
     function slide(scene, entering, delay) {
       const items = layers(scene);
-      if (bioTransition && scene !== panel) items.push(scene.querySelector('.story-copy'));
+      if (bioTransition && scene !== panel) items.push(...scene.querySelectorAll('.story-copy'));
       if (!entering) items.reverse();
       const stagger = Math.min(65,180/Math.max(1,items.length-1));
       items.forEach((item,i) => {
@@ -264,12 +273,12 @@
       });
       return delay+Math.max(0,items.length-1)*stagger+(entering?520:430);
     }
-    const before = !bioTransition && old?.querySelector('.story-copy,.caption');
-    const after = !bioTransition && page.querySelector('.story-copy,.caption');
-    if (before) move(before,[{opacity:1},{opacity:0}],0,120,'ease-out');
-    const departed = old ? slide(old,false,before?90:0) : 0;
+    const captions = scene => bioTransition || !scene ? [] : scene.querySelectorAll('.story-copy,.caption');
+    const before = captions(old), after = captions(page);
+    for (const el of before) move(el,[{opacity:1},{opacity:0}],0,120,'ease-out');
+    const departed = old ? slide(old,false,before.length?90:0) : 0;
     const arrived = slide(page,true,old ? departed-160 : 0);
-    if (after) move(after,[{opacity:0},{opacity:1}],arrived,150,'ease-out');
+    for (const el of after) move(el,[{opacity:0},{opacity:1}],arrived,150,'ease-out');
     if (external) {
       const entering = page===external;
       const phoneExit=external.id==='gallery' && page.id==='money' &&
@@ -277,7 +286,7 @@
       move(external,entering?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],
         phoneExit?departed:80,phoneExit?160:departed+100,'ease-in-out');
     }
-    busyUntil = performance.now()+arrived+(after?150:0);
+    busyUntil = performance.now()+arrived+(after.length?150:0);
     function finish() {
       animations.forEach(a=>a.cancel());
       cleanup();
@@ -300,6 +309,8 @@
     updateStoryControl();
     for(let i=Math.max(1,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-1]);
     page.hidden=false;
+    // A preloaded hidden board has no measurable line boxes.
+    if (mobile.matches && (next===10 || next===11)) layoutBoard(page.querySelector('.story-board'));
     page.inert=false;
     if(!old)return;
     old.inert=true;

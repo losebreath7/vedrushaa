@@ -93,6 +93,13 @@ jobs:
                 const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect().toJSON();
                 return {profile:b('.team-profile'),phone:b('.team-phone'),screen:b('.team-phone-screen'),actions:b('.team-mobile-actions'),gallery:b('#gallery'),width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,clip:getComputedStyle(q('#gallery')).clipPath,overflow:getComputedStyle(q('.team-profile')).overflow,bleed:document.body.clientHeight-b('#gallery').height-scrollY};
               });
+              assert(Math.abs(geometry.screen.x+geometry.screen.width/2-geometry.width/2)<1,'screen stays centred');
+              const glass=await page.locator('.team-phone-screen').evaluate(el=>({
+                tilt:getComputedStyle(el).transform,
+                hit:getComputedStyle(el,'::after').pointerEvents
+              }));
+              assert.equal(glass.hit,'none','glass cannot block controls');
+              if(await profile.getAttribute('data-person')==='1')assert.notEqual(glass.tilt,'none');
               assert(geometry.scrollWidth<=geometry.width+1,'no horizontal scroll or right-side blank strip');
               assert(Math.abs(geometry.profile.width-geometry.width)<=1,'profile covers entire width');
               assert(geometry.actions.bottom+12<=geometry.screen.top,'buttons above phone with clear spacing');

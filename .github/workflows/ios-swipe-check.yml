@@ -136,6 +136,16 @@ jobs:
               await page.waitForTimeout(300);
               await expect(id,true);
             }
+            for(const [dir,id] of [[1,'site-footer'],[-1,'english-dealer']]){
+              await page.waitForTimeout(350);
+              if(mobile)await touch(dir);else await wheel(dir,12);
+              await page.waitForTimeout(1500);
+              await expect(id,true);
+              if(!mobile){
+                const machine=await page.locator('#english-dealer').boundingBox();
+                assert.equal(machine.y,dir===1?-200:0);
+              }
+            }
             await page.evaluate(()=>window.vedrushaaScenes.go('money-talks',{animate:false}));
             await page.locator('#menu').click();
             const advent=page.locator('#links .menu-items a').nth(8);

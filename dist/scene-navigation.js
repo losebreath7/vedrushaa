@@ -30,11 +30,55 @@
     window.dispatchEvent(new CustomEvent('vedrushaa:scene-change',{detail:{target:scene.el,id:scene.id,index}}));
     window.dispatchEvent(new Event('vedrushaa:edge-settled'));
   }
+  const desktop=matchMedia('(min-width:701px)');
+  const dealer=document.getElementById('english-dealer');
+  const footer=document.getElementById('site-footer');
+  let footerMotion=[];
+  function finishFooter(){
+    const running=footerMotion;
+    footerMotion=[];
+    running.forEach(a=>a.finish());
+    if(footer.dataset.sceneState==='leaving')footer.dataset.sceneState='inactive';
+  }
+  function syncDealer(){
+    if(active()?.el===dealer)return;
+    const adjacent=desktop.matches && active()?.el===footer;
+    dealer.dataset.sceneState=adjacent?'adjacent':'inactive';
+    dealer.inert=!adjacent;
+  }
+  desktop.addEventListener('change',()=>{
+    if(active()?.el===footer || footerMotion.length){
+      finishFooter();
+      syncDealer();
+    }
+  });
+  // Return the full machine to view when a lesson is selected from the footer.
+  dealer.addEventListener('click',()=>{
+    if(dealer.dataset.sceneState==='adjacent')go(dealer.id);
+  },true);
+  function slideFooter(open,animate,done){
+    syncDealer();
+    if(!animate || motion.matches){done();return;}
+    const distance=footer.offsetHeight;
+    const frames=[0,1].map(t=>open?1-t:t);
+    const options={duration:460,easing:'cubic-bezier(.22,.75,.22,1)'};
+    const pair=[
+      dealer.animate(frames.map(t=>({transform:'translateY('+((t-1)*distance)+'px)'})),options),
+      footer.animate(frames.map(t=>({transform:'translateY('+(t*distance)+'px)'})),options)
+    ];
+    footerMotion=pair;
+    pair[1].onfinish=()=>{
+      if(footerMotion!==pair)return;
+      footerMotion=[];
+      done();
+    };
+  }
   function go(target,{animate=true}={}){
     const next=typeof target==='number'?target:scenes.findIndex(s=>s.id===target);
     if(next<0||next>=scenes.length)return false;
     if(next===index)return true;
     story.finish();
+    if(footerMotion.length)finishFooter();
     const previous=active(), destination=scenes[next];
     const oldPage=previous?.el.id==='kate'?story.page:previous?.el;
     const same=previous?.el===destination.el;
@@ -60,7 +104,15 @@
       if(previous&&previous.el!==active()?.el)previous.el.dataset.sceneState='inactive';
       emit();
     };
-    if(previous&&animate&&!motion.matches)story.transition(oldPage,newPage,previous.el,done);
+    if(desktop.matches && (destination.el===footer || previous?.el===footer)){
+      const open=destination.el===footer;
+      if(open && previous?.el===dealer || !open && destination.el===dealer){
+        slideFooter(open,animate,()=>{if(!open)done();});
+      }else{
+        syncDealer();
+        done();
+      }
+    }else if(previous&&animate&&!motion.matches)story.transition(oldPage,newPage,previous.el,done);
     else done();
     return true;
   }

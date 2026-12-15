@@ -64,12 +64,14 @@ html.scene-mode #english-dealer[data-scene-state] {
   overflow:auto;overscroll-behavior:contain;
 }
 html.scene-mode #english-dealer {align-items:safe center}
-html.scene-mode #site-footer .footer-center {top:auto;height:200px}
-@media(max-width:700px){
-  html.scene-mode #site-footer .footer-center {height:240px}
+/* The desktop footer shares the viewport with the bottom of Advent. */
+@media(min-width:701px){
+  html.scene-mode #site-footer[data-scene-state]{
+    top:auto!important;bottom:0!important;height:200px!important;
+  }
+  html.scene-mode #english-dealer[data-scene-state="adjacent"]{transform:translateY(-200px)}
+  html.scene-mode #site-footer.footer-motion .footer-art{translate:none;transition:none}
 }
-html.scene-mode #site-footer {background:#000}
-html.scene-mode #site-footer .footer-art {bottom:0}
 html.scene-mode #check {box-shadow:0 calc(-1 * var(--scene-overscan)) 0 #040406}
 html.scene-mode #check #stars {pointer-events:none}
 

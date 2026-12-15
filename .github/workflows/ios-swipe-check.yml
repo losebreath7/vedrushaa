@@ -132,7 +132,8 @@ jobs:
             for(const [direction,id] of [[-1,'english-dealer'],[1,'money-talks']]){
               await page.waitForTimeout(900);
               if(mobile)await touch(direction);else await wheel(direction);
-              await page.waitForTimeout(1000);
+              await page.waitForFunction(()=>!document.querySelector('[data-scene-state="leaving"]'));
+              await page.waitForTimeout(300);
               await expect(id,true);
             }
             await page.locator('#menu').click();

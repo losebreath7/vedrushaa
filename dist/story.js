@@ -25,8 +25,8 @@
   const sceneLayout = scene => scene[mobile.matches ? 'mobile' : 'desktop'];
   // Lay out each exported layer in viewport coordinates, not a letterboxed artboard.
   const geometry = new WeakMap();
-  function place(node, box, kind, size) {
-    geometry.set(node, {box,kind,size});
+  function place(node, box, kind, size, visibleRight) {
+    geometry.set(node, {box,kind,size,visibleRight});
   }
   // --scene-overscan is a CSS max() expression. The positioned section's
   // computed top resolves it to px even before the initial scroll pin.
@@ -70,10 +70,10 @@
         const size = mobile.matches && step===9
           ? Math.max(12, Math.min(font, (floor-473*artScale-top-10)/15)) : font;
         Object.assign(node.style,{left:left+'px',top:top+'px',width:width+'px',height:'auto',fontSize:size+'px',whiteSpace:'pre-line'});
-        if (mobile.matches) {
+        if (mobile.matches && (step===10 || step===11)) {
           const gap = step===10 ? 10 : 6;
           node.style.top = Math.max(top,nextParagraph)+'px';
-          nextParagraph = Math.max(top,nextParagraph)+node.offsetHeight+gap*sy;
+          nextParagraph = Math.max(top,nextParagraph)+Math.max(h*size/16,node.offsetHeight)+gap*sy;
         }
         continue;
       }
@@ -116,6 +116,8 @@
         top=(y+h)*sy-height;
         if(l&&!r)left=0;
         if(r&&!l)left=W-width;
+        // Anchor the visible edge of the foliage, excluding transparent padding.
+        if(data.visibleRight)left=Math.min(0,data.visibleRight*(sx-scale));
         if(t&&!b)top=y*scale;
         if(b&&!t)top=H-height;
         if(l&&r)left=(W-width)/2;
@@ -156,7 +158,7 @@
       // Keep scenery behind the main artwork regardless of the export order.
       // Explicit depth overrides are available for intentional foreground details.
       node.style.zIndex = String(layer.depth ?? (layer.from ? 30 : 10));
-      place(node, layer.box, layer.from ? 'actor' : 'scenery');
+      place(node, layer.box, layer.from ? 'actor' : 'scenery', null, layer.visibleRight);
       board.append(node);
     }
     for (const copy of [layout.caption, ...(layout.extraCaptions || [])]) {
@@ -166,7 +168,11 @@
       place(caption, copy.box, 'caption', copy.size);
       for (const [words, style] of copy.runs) {
         const span = document.createElement('span');
-        span.textContent = bindWords(words);
+        // Explicit Figma breaks separate lines before automatic word binding.
+        words.split('\n').forEach((line,i) => {
+          if (i) span.append(document.createElement('br'));
+          span.append(bindWords(line));
+        });
         if (style.includes('Bold')) span.style.fontWeight = '700';
         if (style.includes('Italic')) span.style.fontStyle = 'italic';
         caption.append(span);
@@ -303,6 +309,8 @@
     updateStoryControl();
     for(let i=Math.max(1,next-1);i<=Math.min(pages.length-1,next+1);i++) populate(pages[i],scenes[i-1]);
     page.hidden=false;
+    // A preloaded hidden board has no measurable line boxes.
+    if (mobile.matches && (next===10 || next===11)) layoutBoard(page.querySelector('.story-board'));
     page.inert=false;
     if(!old)return;
     old.inert=true;

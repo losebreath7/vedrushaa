@@ -47,7 +47,7 @@ jobs:
           fs.mkdirSync('story-check',{recursive:true});
           for(const [engine,browserType,ios,width,height] of [
             ['webkit',webkit,true,402,874],['webkit-short',webkit,true,375,667],['webkit-toolbar',webkit,true,402,715],
-            ['figma',chromium,false,400,800],['chromium-mobile',chromium,false,402,874],['desktop',chromium,false,1440,900]
+            ['figma',chromium,false,400,800],['chromium-mobile',chromium,false,402,874],['desktop',chromium,false,1440,900],['wide',chromium,false,1920,900]
           ]){
             const browser=await browserType.launch();
             const page=await browser.newPage({viewport:{width,height},isMobile:width<=700,hasTouch:width<=700,deviceScaleFactor:1,reducedMotion:'reduce'});
@@ -89,6 +89,10 @@ jobs:
               const dw=width<=700?400:1920,dh=width<=700?800:900;
               const sx=result.W/dw,sy=result.H/dh,contain=Math.min(sx,sy);
               for(const [x,y,w,h] of result.copies)assert(x>=0&&y>=0&&x+w<=result.W+1&&y+h<=result.H+1,'all paragraphs fit');
+              for(let j=1;j<result.copies.length;j++){
+                const [x,y,w,h]=result.copies[j-1], [xx,yy]=result.copies[j];
+                assert(x+w<=xx+1||y+h<=yy+1,'paragraphs do not overlap');
+              }
               assert.equal(result.layers.length,result.source.length);
               for(let i=0;i<result.layers.length;i++){
                 const actual=result.layers[i],src=result.source[i], [x,y,w,h]=src.box;
@@ -97,6 +101,7 @@ jobs:
                 const W=w*scale,H=h*scale;
                 let left=(x+w/2)*sx-W/2,top=(y+h)*sy-H;
                 if(l&&!r)left=0;if(r&&!l)left=result.W-W;
+                if(src.visibleRight)left=Math.min(0,src.visibleRight*(sx-scale));
                 if(t&&!b)top=y*scale;if(b&&!t)top=result.H-H;
                 if(l&&r)left=(result.W-W)/2;if(t&&b)top=(result.H-H)/2;
                 let expected=[left,top,W,H];

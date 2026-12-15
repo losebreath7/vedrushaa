@@ -153,6 +153,6 @@ main #money.stage{background:#202020;isolation:isolate}
 
 /* One shared mobile navigation geometry, matching the 402px Figma reference. */
 @media(max-width:700px){
- html{--mobile-nav-x:max(4.97512vw,env(safe-area-inset-left));--mobile-nav-y:max(calc(env(safe-area-inset-top) - 14px),min(calc(min(7.09382svh,15.42289vw) - 14px),calc(var(--scene-height,100svh) * .1132723 - 44px)));--mobile-nav-height:44px}
+ html{--mobile-nav-x:max(4.97512vw,env(safe-area-inset-left));--mobile-nav-y:max(6px,env(safe-area-inset-top,0px));--mobile-nav-height:44px}
  #site-nav #menu{height:var(--mobile-nav-height);min-height:var(--mobile-nav-height);font:500 14px/1.2 "Story Inter",Inter,Arial,sans-serif;letter-spacing:normal;padding:0;display:flex;align-items:center}
 }

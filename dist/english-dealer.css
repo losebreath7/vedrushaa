@@ -898,7 +898,7 @@
    when the viewport permits, rather than shrinking the cabinet to fit. */
 @media(max-width:760px) and (orientation:portrait){
  html.scene-mode #english-dealer[data-scene-state]:not(.ed-playing),#english-dealer:not(.ed-playing){
-  --ed-top:max(54px,calc(env(safe-area-inset-top,0px) + 30px));
+  --ed-top:max(54px,calc(env(safe-area-inset-top,0px) + 30px),calc(var(--mobile-nav-y,0px) + var(--mobile-nav-height,0px) + 4px));
   --ed-bottom:max(4px,env(safe-area-inset-bottom,0px));
  }
  #english-dealer:not(.ed-playing) .ed-machine{
@@ -938,3 +938,14 @@
  background:transparent!important;-webkit-tap-highlight-color:transparent;
 }
 #ed-lesson .ed-close:focus-visible,#ed-access .ed-access-close:focus-visible{color:#fff}
+
+/* iOS can render the diagonal arrow as a blue emoji. */
+@media(max-width:760px){
+ #english-dealer .ed-next-arrow{
+  display:inline-block;vertical-align:middle;font-size:0;
+  width:3cqw;height:3cqw;margin-left:.8cqw;background:currentColor;
+  --lesson-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14 14 2M2 2h12v12' fill='none' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E");
+  -webkit-mask:var(--lesson-arrow) center/contain no-repeat;
+  mask:var(--lesson-arrow) center/contain no-repeat;
+ }
+}

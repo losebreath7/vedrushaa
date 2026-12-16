@@ -113,7 +113,6 @@
   close.onclick=dismiss;
   dialog.oncancel=e=>{e.preventDefault();dismiss();};
   dialog.onclick=e=>{if(e.target===dialog)dismiss();};
-  dialog.querySelector('.eq-menu').onclick=()=>{dismiss();document.querySelector('#menu').click();};
 
   function player(button){
     const sound=audio=new Audio();

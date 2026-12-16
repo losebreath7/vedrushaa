@@ -1,6 +1,10 @@
 (() => {
   const section = document.getElementById('gallery');
   if(!section)return;
+  // Set data-team-mode on #gallery to change the default. Preview with ?team=video#gallery.
+  const mode=new URLSearchParams(location.search).get('team');
+  if(mode==='video'||mode==='cards')section.dataset.teamMode=mode;
+  const withVideo=section.dataset.teamMode==='video';
   const people=section.querySelector('.people'), profile=section.querySelector('.team-profile');
   const buttons=[...people.querySelectorAll('.team-person')];
   const names=['Кейт','NEO','Арин','Ирада','Полина','Рима','Джули','Лиона'];
@@ -130,7 +134,7 @@
       image.loading='eager';
       if(id!=='journal')image.decode().catch(()=>{});
     }
-    if(id==='feedback'||id==='gallery'){
+    if(withVideo && (id==='feedback'||id==='gallery')){
       warmImage('team-demo.jpg');
       warmImage('team-fast/neo-poster.webp');
       if(!mobileProfile.matches && !navigator.connection?.saveData){
@@ -141,6 +145,7 @@
   }
   window.addEventListener('vedrushaa:scene-change',e=>warmTeam(e.detail.id));
   buttons.forEach((button,index)=>{
+    if(!withVideo)return;
     const hint=()=>{
       warmCard(index);
       if(!navigator.connection?.saveData)prepareVideo(index);
@@ -186,6 +191,17 @@
   function slideCard(entering,first=false){
     if(reduced.matches)return Promise.resolve();
     const bounds=section.getBoundingClientRect();
+    if(!withVideo){
+      motion.push(...[figure,copy].map(node=>{
+        const rect=node.getBoundingClientRect();
+        const offset=node===figure ? bounds.left-rect.right : bounds.right-rect.left;
+        const outside={translate:offset+'px 0px'},center={translate:'0px 0px'};
+        return node.animate(entering?[outside,center]:[center,outside],{
+          duration:entering?340:260,easing:entering?'cubic-bezier(.16,1,.3,1)':'ease-in',fill:'both'
+        });
+      }));
+      return Promise.all(motion.map(a=>a.finished.catch(()=>{})));
+    }
     const left=Math.max(phone.getBoundingClientRect().right,copy.getBoundingClientRect().right)-bounds.left;
     const right=bounds.right-figure.getBoundingClientRect().left;
     const center={translate:'0px 0px'};
@@ -234,7 +250,7 @@
     setMobileMode('card');
     mobileVideoButton.focus({preventScroll:true});
   }
-  mobileVideoButton.addEventListener('click',openMobileVideo);
+  if(withVideo)mobileVideoButton.addEventListener('click',openMobileVideo);
   function showMobile(index){
     const target=(index+names.length)%names.length;
     mobileVideoRequest++;profileRequest++;cancel();video.pause();
@@ -254,7 +270,7 @@
     people.hidden=true;profile.hidden=false;setMobileMode('card');
     animate(figure,innerWidth);
     // Warm the next state without making the first card wait for video.
-    warmCard(target);
+    if(withVideo)warmCard(target);
     return Promise.resolve();
   }
 
@@ -269,9 +285,9 @@
     const figureSrc=portraitURL(target);
     try{
       // Keep the current card visible until both incoming images are decoded.
-      const player=prepareVideo(target);
+      const player=withVideo?prepareVideo(target):null;
       const [nextArt,nextFigure]=await Promise.all([
-        prepareImage(art,phoneURL(target)),prepareImage(figure,figureSrc)
+        withVideo?prepareImage(art,phoneURL(target)):null,prepareImage(figure,figureSrc)
       ]);
       if(request!==profileRequest)return;
       const first=profile.hidden;
@@ -284,8 +300,7 @@
       active=target;
       name.textContent=names[active];
       profile.dataset.person=String(active);
-      art.replaceWith(nextArt);
-      art=nextArt;
+      if(nextArt){art.replaceWith(nextArt);art=nextArt;}
       figure.replaceWith(nextFigure);
       figure=nextFigure;
       neo.hidden=active!==1;
@@ -293,9 +308,9 @@
       people.hidden=true;profile.hidden=false;
       cancel();
       const incoming=slideCard(true,first);
-      displayVideo(player);
+      if(player)displayVideo(player);
       await incoming;
-      if(request===profileRequest && !navigator.connection?.saveData){
+      if(withVideo && request===profileRequest && !navigator.connection?.saveData){
         warmCard((target+1)%names.length);
         warmCard((target+names.length-1)%names.length);
       }
@@ -321,7 +336,13 @@
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>{show(i).then(()=>{if(!profile.hidden)(mobileProfile.matches?mobileVideoButton:overview)?.focus({preventScroll:true});});}));
+  buttons.forEach((button,i)=>button.addEventListener('click',event=>{
+    const keyboard=event.detail===0;
+    show(i).then(()=>{
+      if(profile.hidden || (!withVideo && !keyboard))return;
+      (withVideo && mobileProfile.matches ? mobileVideoButton : overview)?.focus({preventScroll:true});
+    });
+  }));
   prev.addEventListener('click',()=>show(requestedIndex-1));
   next.addEventListener('click',()=>show(requestedIndex+1));
   overview.addEventListener('click',back);

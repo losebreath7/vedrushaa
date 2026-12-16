@@ -9,6 +9,16 @@ import * as THREE from "three";
 // サムネイルは public/data/ の自作 SVG (1200×630 = OGP と同じ比率)。
 export const PAPER_DESIGNS = Array.from({length:12},(_,i)=>({title:"FEEDBACK",url:"TEST CARD / "+String(i+1).padStart(2,"0")}));
 
+try {
+  const response=await fetch('/api/content',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+  if(response.ok){
+    const data=await response.json();
+    if(Array.isArray(data.reviews)){
+      const reviews=data.reviews.filter(r=>r.text||r.image);
+      PAPER_DESIGNS.splice(0,PAPER_DESIGNS.length,...(reviews.length?reviews.map(r=>({...r,title:r.author||'Отзыв ученика',url:'VEDRUSHAA / FEEDBACK'})):[{title:'FEEDBACK',url:'VEDRUSHAA',text:'Отзывы скоро появятся.'}]));
+    }
+  }
+}catch{}
 const TEX_W = 1024;
 const TEX_H = 1400;
 // 英数字は Caveat、日本語は手書き風の Yomogi にフォールバックする
@@ -27,6 +37,17 @@ const designStates = [];
 
 function drawStaticLayer(ctx, design) {
   ctx.fillStyle="#f5f2e9";ctx.fillRect(0,0,TEX_W,TEX_H);
+  if(design.text!==undefined||design.image){
+    ctx.fillStyle='#181818';ctx.font='bold 72px Arial';ctx.fillText('VEDRUSHAA',80,125);
+    ctx.fillStyle='#D01616';ctx.font='bold 66px Arial';ctx.fillText('FEEDBACK',80,220);
+    ctx.fillStyle='#181818';ctx.font='bold 44px Arial';ctx.fillText(design.title||'Отзыв',80,300,864);
+    const text=design.text||'';const start=design.image?880:380;const available=1290-start;
+    let size=44,lines=[];
+    function wrap(){const result=[];for(const paragraph of text.split('\n')){let line='';for(const char of paragraph){if(ctx.measureText(line+char).width>864&&line){result.push(line);line='';}line+=char;}result.push(line);}return result;}
+    do{ctx.font=size+'px Arial';lines=wrap();if(lines.length*size*1.25<=available||size<=22)break;size-=2;}while(true);
+    lines.slice(0,Math.floor(available/(size*1.25))).forEach((line,i)=>ctx.fillText(line,80,start+i*size*1.25));
+    return;
+  }
   ctx.fillStyle="#181818";ctx.font="bold 92px Arial";ctx.fillText("VEDRUSHAA",90,170);
   ctx.fillStyle="#d72e31";ctx.font="bold 115px Arial";ctx.fillText("FEEDBACK",90,390);
   ctx.fillStyle="#181818";ctx.font="48px Arial";ctx.fillText("Тестовая карточка",90,560);
@@ -88,7 +109,7 @@ function drawDesignImage(state) {
   const { ctx, image } = state;
   if (!image.complete || !image.naturalWidth) return;
 
-  const scale = Math.max(
+  const scale = Math.min(
     IMAGE_RECT.w / image.naturalWidth,
     IMAGE_RECT.h / image.naturalHeight,
   );
@@ -158,6 +179,7 @@ function getDesignMaterial(designIndex) {
   // このファイル (src/) の1つ上の階層にある data/ を参照する
   // No external thumbnail: real student designs will replace these test cards.
 
+  if(design.image)image.src=design.image;
   designStates[idx] = state;
   return material;
 }

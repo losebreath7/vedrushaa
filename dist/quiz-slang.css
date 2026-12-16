@@ -1,11 +1,14 @@
 #english-quiz {
   position:fixed; inset:0; margin:0; padding:0; border:0;
   width:100%; height:100%; height:100dvh; max-width:none; max-height:none;
-  color:#0b0b0e; background:#060606 url(quiz/space.webp) center/cover;
+  color:#0b0b0e; background:transparent;
   font:500 24px/1.21 "Story Inter",Inter,Arial,sans-serif;
   text-align:center; overscroll-behavior:contain; overflow:auto;
 }
-#english-quiz::backdrop {background:#000}
+#english-quiz::backdrop {background:transparent}
+/* Keep the live star field behind every quiz state. */
+body:has(#english-quiz[open]) #check > :not(#stars),
+body:has(#english-quiz[open]) #site-nav {visibility:hidden}
 #english-quiz:not([open]) {display:none}
 #english-quiz[open] {display:flex;animation:eq-in .18s ease-out}
 #english-quiz * {box-sizing:border-box}
@@ -16,7 +19,6 @@
 }
 #english-quiz button {cursor:pointer;touch-action:manipulation;border-radius:50px}
 #english-quiz button:focus-visible {outline:3px solid #ca4738;outline-offset:2px}
-#english-quiz .eq-menu {position:absolute;top:6.67%;left:2.6%;font-size:20px;color:white}
 #english-quiz .eq-card {
   position:relative; flex:none; margin:auto; background:#f2f0e8;
   width:min(var(--width),91vw); height:min(var(--height),max(630px,92dvh));
@@ -57,14 +59,12 @@
 @media (hover:hover) {
   #english-quiz .eq-answer:hover {background:#faebdb}
   #english-quiz .eq-action:hover {background:#301f1a;color:white;border-color:#301f1a}
-  #english-quiz :is(.eq-close,.eq-menu):hover {color:#d01616}
+  #english-quiz .eq-close:hover {color:#d01616}
 }
 @media (min-width:901px) and (max-width:1640px) and (orientation:landscape) {
-  #english-quiz .eq-menu {top:4px;left:12px;font-size:16px}
 }
 @media (max-width:900px),(orientation:portrait) {
-  #english-quiz {background:#000;font-size:15px;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
-  #english-quiz .eq-menu {display:none}
+  #english-quiz {font-size:15px;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
   #english-quiz .eq-card {
     width:min(calc(var(--width) + 32px),max(var(--width),81.25vw),96vw);
     height:min(calc(var(--height) + 50px),max(var(--height),82.25dvh),100%);

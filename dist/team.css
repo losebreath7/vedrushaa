@@ -140,3 +140,31 @@
 }
 
 #gallery .team-profile .team-figure,#gallery .team-profile .team-copy{transition:none}
+
+/* Figma 467:302, 1920 × 900. Keep video mode independent. */
+#gallery[data-team-mode="cards"] .team-profile :is(.team-phone,.team-video-toggle,.team-mobile-actions){display:none}
+@media(min-width:701px){
+ #gallery[data-team-mode="cards"] .team-profile-layout{container-type:inline-size}
+ #gallery[data-team-mode="cards"] .team-profile[data-person] .team-figure{left:11.25%;top:2.2222%;width:34.63542%;height:98.44444%;object-position:center}
+ #gallery[data-team-mode="cards"] .team-copy{left:56.25%;top:33.77778%;width:40%}
+ #gallery[data-team-mode="cards"] .team-name{font:900 4.791667cqw/4.16667cqw "Kate Inter Black","Story Inter",Arial,sans-serif;letter-spacing:normal;margin:0 0 .989583cqw -.15625cqw}
+ #gallery[data-team-mode="cards"] .team-neo{width:16.19792cqw;font-size:.9375cqw;line-height:1.145833cqw}
+ #gallery[data-team-mode="cards"] .team-meta{width:15.36458cqw;gap:0;padding-bottom:.9375cqw}
+ #gallery[data-team-mode="cards"] .team-neo p{margin:.989583cqw 0}
+ #gallery[data-team-mode="cards"] .team-book{width:9.010417cqw;height:2.135417cqw;gap:0;font-size:1.0677cqw}
+ #gallery[data-team-mode="cards"] .team-book svg{width:1.145833cqw;height:1.145833cqw}
+ #gallery[data-team-mode="cards"] .team-controls{bottom:2.33333%;font-size:.9375cqw;line-height:1.145833cqw}
+ #gallery[data-team-mode="cards"] .team-controls button{padding:.52083cqw 0}
+}
+@media(min-width:701px) and (orientation:portrait){
+ #gallery[data-team-mode="cards"] .team-copy{top:38%;left:51%;width:47%}
+ #gallery[data-team-mode="cards"] .team-profile[data-person] .team-figure{left:3%;width:45%}
+ #gallery[data-team-mode="cards"] .team-name{font-size:6cqw;line-height:1.1}
+ #gallery[data-team-mode="cards"] .team-neo{font-size:1.7cqw;line-height:1.3;width:34cqw}
+ #gallery[data-team-mode="cards"] .team-meta{width:30cqw}
+ #gallery[data-team-mode="cards"] .team-book{width:17cqw;height:4.5cqw;font-size:1.9cqw}
+ #gallery[data-team-mode="cards"] .team-controls{font-size:1.8cqw;line-height:1.3}
+}
+@media(max-width:700px){
+ #gallery[data-team-mode="cards"] .team-profile .team-book{left:0;position:static;margin-top:calc(16 * var(--team-u))}
+}

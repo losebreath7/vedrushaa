@@ -60,9 +60,20 @@
     document.head.append(script);
     // Never replace an already-playing iframe, even if API connection fails.
   }
-  if ('IntersectionObserver' in window) {
+  // The next scene is display:none. Its intersection cannot signal advance loading.
+  function prepareScene(){
+    const id=window.vedrushaaScenes?.id;
+    if(!id)return;
+    near=id==='money';
+    if(!frame && (id==='gallery'||id==='money-talks') &&
+       !motion.matches && !document.hidden && !navigator.connection?.saveData)mount();
+    sync();
+  }
+  window.addEventListener('vedrushaa:scene-change',prepareScene);
+  prepareScene();
+  if (!window.vedrushaaScenes && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { near = entry.isIntersecting; sync(); }, {rootMargin:'100% 0px'}).observe(section);
-  } else { near = true; sync(); }
+  } else if(!window.vedrushaaScenes){ near = true; sync(); }
   document.addEventListener('visibilitychange', sync);
   motion.addEventListener('change', sync);
   mobile.addEventListener('change', sync);

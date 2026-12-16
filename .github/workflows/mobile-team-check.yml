@@ -46,7 +46,13 @@ jobs:
             if(engine==='webkit'){
               await page.addInitScript(()=>{const original=CSS.supports.bind(CSS);CSS.supports=(...args)=>args[0]==='-webkit-touch-callout'&&args[1]==='none'?true:original(...args);});
             }
-            await page.goto('http://127.0.0.1:8765/#gallery',{waitUntil:'domcontentloaded'});
+            await page.goto('http://127.0.0.1:8765/?team=cards#gallery',{waitUntil:'domcontentloaded'});
+            await page.locator('.team-person[data-person="1"]').click();
+            await page.locator('.team-profile .team-book').waitFor();
+            assert(await page.locator('.team-mobile-video-button').isHidden());
+            assert(await page.locator('.team-phone').isHidden());
+            assert.equal(await page.locator('.team-phone-video').getAttribute('src'),null);
+            await page.goto('http://127.0.0.1:8765/?team=video#gallery',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.vedrushaaScenes?.id==='gallery');
             if(engine==='webkit')await page.addStyleTag({content:'html.scene-mode{--scene-overscan:72px;--scene-bottom:106px}'});
             await page.locator('.team-person[data-person="1"]').click();

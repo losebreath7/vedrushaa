@@ -23,6 +23,30 @@
     const img=buttons[index].querySelector('img');
     return img.currentSrc || img.src;
   }
+  let content = null;
+  function renderDetails(index){
+    const t=content?.teachers?.find(t=>t.id===index);
+    if(!t)return;
+    name.textContent=t.name;
+    const meta=neo.querySelector('.team-meta'), desc=neo.querySelector('p');
+    meta.replaceChildren();
+    [t.experience,t.education,t.level].filter(Boolean).forEach((value,i)=>{
+      if(i){const sep=document.createElement('span');sep.textContent='//';meta.append(sep);}
+      const b=document.createElement('b');b.textContent=value;meta.append(b);
+    });
+    meta.hidden=!meta.childElementCount;
+    desc.replaceChildren();
+    [t.style,t.specialization,t.students].filter(Boolean).join('\n').split('\n').forEach((line,i)=>{
+      if(i)desc.append(document.createElement('br'));desc.append(document.createTextNode(line));
+    });
+    neo.hidden=!meta.childElementCount&&!desc.textContent;
+  }
+  fetch('/api/content',{cache:'no-store',signal:AbortSignal.timeout(4000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
+    if(!Array.isArray(data.teachers))return;
+    content=data;
+    data.teachers.forEach(t=>{if(buttons[t.id]&&typeof t.name==='string'){names[t.id]=t.name;buttons[t.id].setAttribute('aria-label',t.name);}});
+    if(!profile.hidden)renderDetails(active);
+  }).catch(()=>{});
   let art=phone.querySelector('.team-phone-art');
   async function prepareImage(template,src){
     const image=new Image();
@@ -266,7 +290,7 @@
         if(token===profileRequest && !profile.hidden)figure.src=large;
       }).catch(()=>{});
     }
-    neo.hidden=active!==1;count.textContent=String(active+1).padStart(2,'0')+' / 08';
+    neo.hidden=active!==1;renderDetails(active);count.textContent=String(active+1).padStart(2,'0')+' / 08';
     people.hidden=true;profile.hidden=false;setMobileMode('card');
     animate(figure,innerWidth);
     // Warm the next state without making the first card wait for video.
@@ -303,7 +327,7 @@
       if(nextArt){art.replaceWith(nextArt);art=nextArt;}
       figure.replaceWith(nextFigure);
       figure=nextFigure;
-      neo.hidden=active!==1;
+      neo.hidden=active!==1;renderDetails(active);
       count.textContent=String(active+1).padStart(2,'0')+'/08';
       people.hidden=true;profile.hidden=false;
       cancel();

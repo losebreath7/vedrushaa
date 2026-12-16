@@ -83,22 +83,22 @@ SOFTWARE.
     const follow=1-Math.exp(-dt*9);
     for(let i=0;i<count;i++){
       const s=stars[i];
-      const drift=(.2+s.depth)*5;
-      const x=wrap(s.u*w+clock*drift+Math.sin(clock*.18+s.phase)*8,w);
-      const y=wrap(s.v*h+Math.cos(clock*.15+s.phase)*9+clock*drift*.32,h);
+      const drift=9+21*s.depth;
+      const x=wrap(s.u*w+clock*drift+Math.sin(clock*.42+s.phase)*14,w);
+      const y=wrap(s.v*h+Math.cos(clock*.38+s.phase)*16+clock*drift*.32,h);
       let tx=0,ty=0;
       if(active&&motion){
         const dx=x-px,dy=y-py,dist=Math.hypot(dx,dy);
         if(dist<radius){
-          const push=(38+38*s.depth)*Math.pow(1-dist/radius,1.5)*(1+boost*.4);
+          const push=(58+62*s.depth)*Math.pow(1-dist/radius,1.5)*(1+boost*.4);
           const angle=dist>.001?Math.atan2(dy,dx):s.phase;
           tx=Math.cos(angle)*push;ty=Math.sin(angle)*push;
         }
       }
       if(motion){s.ox+=(tx-s.ox)*follow;s.oy+=(ty-s.oy)*follow;}
       else{s.ox=0;s.oy=0;}
-      const size=(s.kind===2?17:s.kind===1?10:6)*(.7+s.depth*.65);
-      ctx.globalAlpha=clamp(s.light*(motion?1+.17*Math.sin(clock*.65+s.phase):1),0,1);
+      const size=(s.kind===2?21:s.kind===1?13:8)*(.7+s.depth*.65);
+      ctx.globalAlpha=clamp(s.light*(motion?1+.28*Math.sin(clock*1.35+s.phase):1),0,1);
       ctx.drawImage(sprites[s.kind],x+s.ox-size/2,y+s.oy-size/2,size,size);
     }
     ctx.globalAlpha=1;
@@ -136,11 +136,22 @@ SOFTWARE.
     wake();
   }
   function release(){active=false;wake();}
-  section.addEventListener('pointermove',locate,{passive:true});
-  section.addEventListener('pointerdown',e=>{locate(e);if(active)boost=1;},{passive:true});
-  section.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release();},{passive:true});
-  section.addEventListener('pointercancel',release,{passive:true});
-  section.addEventListener('pointerleave',release,{passive:true});
+  // The modal dialog is outside the scene and makes its siblings inert.
+  for(const target of [section,document.getElementById('english-quiz')]){
+    if(!target)continue;
+    const input={passive:true,capture:true};
+    target.addEventListener('pointermove',locate,input);
+    target.addEventListener('pointerdown',e=>{locate(e);if(active)boost=1;},input);
+    target.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release();},input);
+    target.addEventListener('pointercancel',release,input);
+    target.addEventListener('pointerleave',release,{passive:true});
+    target.addEventListener('close',release);
+  }
+  window.addEventListener('pageshow',resize);
+  window.addEventListener('vedrushaa:scene-change',e=>{
+    if(e.detail.target===section){visible=true;resize();}
+    else{visible=false;active=false;stop();}
+  });
   document.addEventListener('visibilitychange',()=>{stop();active=false;wake();});
   const motionChange=()=>{stop();active=false;draw(0);wake();};
   if(reduced.addEventListener)reduced.addEventListener('change',motionChange);
@@ -148,7 +159,7 @@ SOFTWARE.
   if(typeof IntersectionObserver!=='undefined'){
     visible=false;
     new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;
+      visible=window.vedrushaaScenes ? window.vedrushaaScenes.id===section.id : entry.isIntersecting;
       if(!visible){active=false;stop();}
       else{draw(0);wake();}
     }).observe(section);

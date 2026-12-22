@@ -128,6 +128,8 @@ const fileNotes = [
     ['12 занятий','3 700 ₽','44 400 ₽'],['24 занятия','3 230 ₽','77 520 ₽'],['50 занятий','3 100 ₽','155 000 ₽'],['100 занятий','2 900 ₽','290 000 ₽']
   ].map(([name,price,total])=>'<div><b>'+name+'</b><strong class="price">'+price+'</strong><p>за занятие</p><p class="package-total">'+total+' за пакет</p></div>').join('')+'</div>'
 ];
+// Match the ruble glyph in headings, prices and package totals on both layouts.
+const pricingRubles = html => html.replace(/ ₽/g, '&nbsp;<span class="pricing-ruble">₽</span>');
 const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут','100 $','Online / Zoom'],['24 занятия','3 месяца','Online / Zoom','расписание по мск'],['60 минут','2 раза в неделю','Online / Zoom']];
 (() => {
   const section=el('money'), template=el('file-info');
@@ -145,6 +147,9 @@ const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут',
 #money .file-1 .file-bottom{top:calc(var(--paper-height) * .7662083)}
 }
 `;
+  style.textContent += `
+#money .pricing-ruble{font:400 1em/1 Arial,sans-serif;letter-spacing:0;white-space:nowrap}
+`;
   document.head.appendChild(style);
   const folders=originalButtons.map((button,i)=>{
     const wrapper=document.createElement('div');
@@ -160,8 +165,8 @@ const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут',
     for(const node of [number,title,copy,terms])node.removeAttribute('id');
     title.className='paper-title';copy.className='paper-copy';terms.className='paper-terms';
     number.textContent='File 0'+(i+1);title.textContent=fileTitles[i];
-    copy.innerHTML=fileNotes[i];
-    terms.replaceChildren(...fileTerms[i].map(t=>{const s=document.createElement('span');s.textContent=t;return s;}));
+    copy.innerHTML=pricingRubles(fileNotes[i]);
+    terms.replaceChildren(...fileTerms[i].map(t=>{const s=document.createElement('span');s.innerHTML=pricingRubles(t);return s;}));
     slot.append(paper);
     button.className='folder-hit';
     button.setAttribute('aria-controls',paper.id);

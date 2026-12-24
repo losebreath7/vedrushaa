@@ -18,7 +18,7 @@ main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!importan
 #money .mp-number{top:var(--mp-number-y);font:500 clamp(8px,2vw,10px)/1.2 Inter,Arial,sans-serif}
 #money .mp-label{top:var(--mp-label-y);font:700 clamp(12px,3.98vw,20px)/1.2 Inter,Arial,sans-serif;letter-spacing:0;white-space:pre;right:2%}
 #money .mp-slot{position:absolute;left:var(--mp-inset);right:var(--mp-inset);top:var(--mp-offset);bottom:0;overflow:hidden;z-index:1;visibility:hidden;pointer-events:none;transition:visibility 0s .44s}
-#money .mp-sheet{position:absolute;inset:0;background:#fff;transform:translateY(100%);transition:transform .44s cubic-bezier(.22,1,.36,1);overflow:hidden}
+#money .mp-sheet{position:absolute;inset:0;background:#fff;color:#2e2e2e;transform:translateY(100%);transition:transform .44s cubic-bezier(.22,1,.36,1);overflow:hidden}
 #money .mp-folder.mp-open .mp-slot{visibility:visible;transition-delay:0s}
 #money .mp-folder.mp-open .mp-sheet{transform:translateY(0)}
 #money .mp-visible{position:absolute;inset:0 0 var(--mp-h);display:flex;flex-direction:column;min-height:0;padding:var(--mp-pad-top) 10px var(--mp-pad-bottom);box-sizing:border-box}
@@ -68,57 +68,58 @@ main #money.stage.mp-ready{width:100%;max-width:none;margin:0;padding:0!importan
 `;
   const staticCSS = `
 @media(max-width:700px){
- #money .mp-root{--mp-unit:min(1vw * 100 / 402, 1px)}
- #money .mp-visible{padding:0 0 0;left:0;right:0;display:block;overflow:visible}
- #money .mp-meta,#money .mp-title,#money .mp-copy,#money .mp-bottom{position:absolute;left:calc(10 * var(--mp-u));right:calc(10 * var(--mp-u));margin:0}
- #money .mp-meta{top:calc(17 * var(--mp-v));font-size:calc(8 * var(--mp-u))}
- #money .mp-title{top:calc(var(--mp-title-y) * var(--mp-v));font:900 calc(14 * var(--mp-u))/1.2 "Kate Inter Black",Inter,Arial,sans-serif}
- #money .mp-copy{top:calc(var(--mp-copy-y) * var(--mp-v));bottom:auto;overflow:visible;flex:none;font-size:calc(12 * var(--mp-u));line-height:1.25}
- #money .mp-bottom{top:calc(var(--mp-cta-y) * var(--mp-v));height:calc(25 * var(--mp-u));gap:calc(6 * var(--mp-u))}
- #money .mp-terms{font-size:calc(10 * var(--mp-u));gap:calc(12 * var(--mp-u));flex-wrap:nowrap;white-space:nowrap}
- #money .mp-book{width:calc(102 * var(--mp-u));min-width:0;height:calc(25 * var(--mp-u));font-size:calc(12 * var(--mp-u));padding:0;gap:2px}
+ /* Paper contents flow vertically; folder artwork and opening animation retain
+    their original coordinates. The copy can scroll on a short screen. */
+ #money .mp-visible{padding:calc(17 * var(--mp-v)) calc(10 * var(--mp-u)) calc(var(--mp-footer) * var(--mp-v));left:0;right:0;display:flex;overflow:hidden}
+ #money .mp-meta{font-size:max(8px,calc(8 * var(--mp-u)));margin-bottom:calc(30 * var(--mp-v))}
+ #money .mp-title{font:700 max(14px,calc(14 * var(--mp-u)))/1.2 Inter,Arial,sans-serif;text-transform:none;color:#2e2e2e;margin:0 0 calc(10 * var(--mp-v));white-space:normal}
+ #money .mp-folder[data-index="0"] .mp-title{text-transform:uppercase}
+ #money .mp-copy{font-size:max(11px,calc(12 * var(--mp-u)));line-height:1.25;overflow-y:auto;overflow-x:hidden;min-height:0;flex:1}
+ #money .mp-bottom{gap:calc(6 * var(--mp-u));min-height:calc(25 * var(--mp-u));margin-top:calc(8 * var(--mp-v))}
+ #money .mp-terms{font-size:max(9px,calc(10 * var(--mp-u)));gap:4px calc(7 * var(--mp-u));flex-wrap:wrap}
+ #money .mp-book{width:calc(102 * var(--mp-u));min-width:76px;height:max(25px,calc(25 * var(--mp-u)));font-size:max(11px,calc(12 * var(--mp-u)));padding:0;gap:2px}
  #money .mp-book .ui-arrow{width:1em;height:1em}
- #money .mp-copy ol{margin:calc(5 * var(--mp-v)) 0 calc(10 * var(--mp-v));padding-left:calc(17 * var(--mp-u))}
+ #money .mp-copy ol{margin:calc(5 * var(--mp-v)) 0 calc(10 * var(--mp-v));padding-left:17px}
  #money .mp-copy p{margin:calc(5 * var(--mp-v)) 0 0}
  #money .mp-copy .mp-interest-title{margin-top:calc(14 * var(--mp-v))}
- #money .mp-groups{margin-top:calc(16 * var(--mp-v))}
- #money .mp-packages{margin-top:calc(16 * var(--mp-v))}
+ #money .mp-groups,#money .mp-packages{margin-top:calc(12 * var(--mp-v))}
  #money .mp-pricing-grid>div{padding-bottom:calc(8 * var(--mp-v));margin-bottom:calc(12 * var(--mp-v))}
- #money .mp-pricing-grid>div>b,#money .mp-price{font-size:calc(14 * var(--mp-u));line-height:1.2}
- #money .mp-pricing-grid p{font-size:calc(12 * var(--mp-u));line-height:1.2;margin:calc(3 * var(--mp-v)) 0 0}
+ #money .mp-pricing-grid>div:last-child{padding-bottom:0;margin-bottom:0}
+ #money .mp-pricing-grid>div>b,#money .mp-price{font-size:max(13px,calc(14 * var(--mp-u)));line-height:1.2}
+ #money .mp-pricing-grid p{font-size:max(11px,calc(12 * var(--mp-u)));line-height:1.2;margin:calc(3 * var(--mp-v)) 0 0}
  #money .mp-groups .mp-group-desc{margin:calc(3 * var(--mp-v)) 0 calc(5 * var(--mp-v))}
- #money .mp-packages>div{height:calc(92 * var(--mp-v));box-sizing:border-box;padding-bottom:0;margin:0;align-content:start;padding-top:calc(10 * var(--mp-v))}
- #money .mp-packages>div:last-child{height:auto}
+ #money .mp-packages>div{min-height:calc(68 * var(--mp-v));align-content:start;padding-top:calc(8 * var(--mp-v))}
+ #money .mp-packages>div:last-child{min-height:0}
  #money .mp-packages>div>p:nth-child(3),#money .mp-packages .mp-package-total{margin-top:calc(6 * var(--mp-v))}
  #money .mp-team-description{max-width:none}
- #money .mp-folder[data-index="0"]{--mp-title-y:57;--mp-copy-y:105;--mp-cta-y:286}
- #money .mp-folder[data-index="1"]{--mp-title-y:58;--mp-copy-y:105;--mp-cta-y:274}
- #money .mp-folder[data-index="2"]{--mp-title-y:59;--mp-copy-y:80;--mp-cta-y:465}
- #money .mp-folder[data-index="3"]{--mp-title-y:58;--mp-copy-y:80;--mp-cta-y:518}
- #money .mp-folder[data-index="3"] .mp-packages{margin-top:calc(12 * var(--mp-v))}
- #money .mp-folder[data-index="3"] .mp-terms{font-size:calc(9.2 * var(--mp-u));gap:calc(6 * var(--mp-u))}
- #money .mp-folder[data-index="2"] .mp-terms{gap:calc(7 * var(--mp-u))}
+ #money .mp-folder[data-index="0"]{--mp-footer:37}
+ #money .mp-folder[data-index="1"]{--mp-footer:44}
+ #money .mp-folder[data-index="2"]{--mp-footer:48}
+ #money .mp-folder[data-index="3"]{--mp-footer:52}
 }
 `;
 const style = document.createElement('style'); style.textContent=css+staticCSS; document.head.append(style);
   const root=document.createElement('div');root.className='mp-root';root.dataset.from='bottom';
   const spec=[
-    {color:'blue',ink:'#322b2b',height:128,y:444,x:20,ny:9,ly:31,sheet:96,ref:348,footer:37,gap:14,label:'Пробное занятие',title:'Полноценный урок,\nа не созвон на 15 минут.'},
-    {color:'red',ink:'#151515',height:134,y:542,x:218,ny:11,ly:29,sheet:199,ref:343,footer:44,gap:30,label:'Индивидуальные\nс Кейт',title:fileTitles[1]},
-    {color:'green',ink:'#fff',height:125,y:633,x:20,ny:18,ly:42,sheet:95,ref:538,footer:48,gap:5,label:'Мини-группы',title:'Мини-группы'},
-    {color:'yellow',ink:'#322b2b',height:138,y:737,x:198,ny:11.5,ly:29,sheet:142,ref:595,footer:52,gap:5,label:'Индивидуальные\nс учителем команды',title:'Индивидуальные с учителем команды'}
+    {color:'blue',ink:'#322b2b',height:128,y:444,x:20,ny:9,ly:31,sheet:96,ref:348,footer:37,gap:14,label:'Пробное занятие'},
+    {color:'red',ink:'#151515',height:134,y:542,x:218,ny:11,ly:29,sheet:199,ref:343,footer:44,gap:30,label:'Индивидуальные\nс Кейт'},
+    {color:'green',ink:'#fff',height:125,y:633,x:20,ny:18,ly:42,sheet:95,ref:538,footer:48,gap:5,label:'Мини-группы'},
+    {color:'yellow',ink:'#322b2b',height:138,y:737,x:198,ny:11.5,ly:29,sheet:142,ref:595,footer:52,gap:5,label:'Индивидуальные\nс учителем команды'}
   ];
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const items=spec.map((s,i)=>{
     const folder=make('div','mp-folder');folder.dataset.index=String(i);folder.style.zIndex=String(2+i*2);folder.style.color=s.ink;
     const slot=make('div','mp-slot'),paper=make('article','mp-sheet'),visible=make('div','mp-visible');paper.id='mp-paper-'+i;paper.inert=true;paper.setAttribute('aria-hidden','true');
     const meta=make('div','mp-meta');meta.append(make('span','','VEDRUSHAA SCHOOL'),make('span','','FILE 0'+(i+1)));
-    const title=make('h3','mp-title',s.title),copy=make('div','mp-copy');copy.innerHTML=fileNotes[i];
-    for(const node of copy.querySelectorAll('[class]'))node.className=node.className.split(/\s+/).map(c=>'mp-'+c).join(' ');
+    const title=make('h3','mp-title',fileTitles[i]),copy=make('div','mp-copy');copy.innerHTML=pricingRubles(fileNotes[i]);
+    for(const node of copy.querySelectorAll('[class]'))node.className=node.className.split(/\s+/).map(c=>c==='pricing-ruble'?c:'mp-'+c).join(' ');
     for(const br of copy.querySelectorAll('.mp-group-desc br'))br.replaceWith(' ');
-    if(i===2)copy.prepend(make('span','mp-schedule','расписание по мск'));
+    const schedule=fileTerms[i].find(t=>t==='расписание по мск');
+    if(schedule)copy.prepend(make('span','mp-schedule',schedule));
     const bottom=make('div','mp-bottom'),terms=make('div','mp-terms');
-    for(const term of fileTerms[i].slice(0,3))terms.append(make('span','',term));
+    for(const term of fileTerms[i].filter(t=>t!==schedule)){
+      const span=make('span','');span.innerHTML=pricingRubles(term);terms.append(span);
+    }
     const book=make('a','mp-book','Запись');book.insertAdjacentHTML('beforeend',"<svg class=\"ui-arrow\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 19 19 5M8 5h11v11\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>");book.href='https://t.me/pizdatiy_english_bot';book.target='_blank';book.rel='noopener';bottom.append(terms,book);
     visible.append(meta,title,copy,bottom);paper.append(visible);slot.append(paper);
     const button=make('button','mp-toggle');button.type='button';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',paper.id);button.setAttribute('aria-label',s.label.replace('\n',' '));

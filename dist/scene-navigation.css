@@ -64,11 +64,12 @@ html.scene-mode #english-dealer[data-scene-state] {
   overflow:auto;overscroll-behavior:contain;
 }
 html.scene-mode #english-dealer {align-items:safe center}
-/* The desktop footer shares the viewport with the bottom of Advent. */
+/* The desktop footer shares the viewport with the preceding scene. */
 @media(min-width:701px){
   html.scene-mode #site-footer[data-scene-state]{
     top:auto!important;bottom:0!important;height:200px!important;
   }
+  html.scene-mode #money-talks[data-scene-state="adjacent"],
   html.scene-mode #english-dealer[data-scene-state="adjacent"]{transform:translateY(-200px)}
   html.scene-mode #site-footer.footer-motion .footer-art{translate:none;transition:none}
 }

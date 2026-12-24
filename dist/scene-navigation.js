@@ -31,7 +31,7 @@
     window.dispatchEvent(new Event('vedrushaa:edge-settled'));
   }
   const desktop=matchMedia('(min-width:701px)');
-  const dealer=document.getElementById('english-dealer');
+  const footerLead=sections[sections.findIndex(el=>el.id==='site-footer')-1];
   const footer=document.getElementById('site-footer');
   let footerMotion=[];
   function finishFooter(){
@@ -40,30 +40,30 @@
     running.forEach(a=>a.finish());
     if(footer.dataset.sceneState==='leaving')footer.dataset.sceneState='inactive';
   }
-  function syncDealer(){
-    if(active()?.el===dealer)return;
+  function syncFooterLead(){
+    if(active()?.el===footerLead)return;
     const adjacent=desktop.matches && active()?.el===footer;
-    dealer.dataset.sceneState=adjacent?'adjacent':'inactive';
-    dealer.inert=!adjacent;
+    footerLead.dataset.sceneState=adjacent?'adjacent':'inactive';
+    footerLead.inert=!adjacent;
   }
   desktop.addEventListener('change',()=>{
     if(active()?.el===footer || footerMotion.length){
       finishFooter();
-      syncDealer();
+      syncFooterLead();
     }
   });
-  // Return the full machine to view when a lesson is selected from the footer.
-  dealer.addEventListener('click',()=>{
-    if(dealer.dataset.sceneState==='adjacent')go(dealer.id);
+  // Return to the preceding scene when its visible part is clicked.
+  footerLead.addEventListener('click',()=>{
+    if(footerLead.dataset.sceneState==='adjacent')go(footerLead.id);
   },true);
   function slideFooter(open,animate,done){
-    syncDealer();
+    syncFooterLead();
     if(!animate || motion.matches){done();return;}
     const distance=footer.offsetHeight;
     const frames=[0,1].map(t=>open?1-t:t);
     const options={duration:460,easing:'cubic-bezier(.22,.75,.22,1)'};
     const pair=[
-      dealer.animate(frames.map(t=>({transform:'translateY('+((t-1)*distance)+'px)'})),options),
+      footerLead.animate(frames.map(t=>({transform:'translateY('+((t-1)*distance)+'px)'})),options),
       footer.animate(frames.map(t=>({transform:'translateY('+(t*distance)+'px)'})),options)
     ];
     footerMotion=pair;
@@ -106,10 +106,10 @@
     };
     if(desktop.matches && (destination.el===footer || previous?.el===footer)){
       const open=destination.el===footer;
-      if(open && previous?.el===dealer || !open && destination.el===dealer){
+      if(open && previous?.el===footerLead || !open && destination.el===footerLead){
         slideFooter(open,animate,()=>{if(!open)done();});
       }else{
-        syncDealer();
+        syncFooterLead();
         done();
       }
     }else if(previous&&animate&&!motion.matches)story.transition(oldPage,newPage,previous.el,done);

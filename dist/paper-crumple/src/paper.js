@@ -1,3 +1,4 @@
+import {reviewLine} from "./emoji.js";
 import * as THREE from "three";
 import {reviews as PAPER_DESIGNS} from "../../reviews.js";
 export {PAPER_DESIGNS};
@@ -19,7 +20,7 @@ function drawStaticLayer(ctx,design){
         let line='';
         for(const word of paragraph.split(' ')){
           const joined=line?line+' '+word:word;
-          if(line&&ctx.measureText(joined).width>838){lines.push(line);line=word}
+          if(line&&reviewLine(ctx,joined,size)>838){lines.push(line);line=word}
           else line=joined;
         }
         lines.push(line);
@@ -34,9 +35,9 @@ function drawStaticLayer(ctx,design){
     lines.forEach((line,i)=>{
       const y=top+45+(i+.5)*step;
       if(line&&i===Math.floor(lines.length/2)){
-        ctx.fillStyle='#edff36';ctx.fillRect(86,y-step*.31,Math.min(852,ctx.measureText(line).width+14),step*.69);
+        ctx.fillStyle='#edff36';ctx.fillRect(86,y-step*.31,Math.min(852,reviewLine(ctx,line,size+1)+14),step*.69);
       }
-      ctx.fillStyle='#171717';ctx.fillText(line,93,y,838);
+      ctx.fillStyle='#171717';reviewLine(ctx,line,size+1,y);
     });
     ctx.restore();
   }

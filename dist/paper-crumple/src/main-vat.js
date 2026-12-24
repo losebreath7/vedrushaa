@@ -1,4 +1,3 @@
-import {selectReview} from "../../reviews.js";
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
 import { GUI } from "three/examples/jsm/libs/lil-gui.module.min.js";
@@ -6,7 +5,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { SSAOPass } from "three/examples/jsm/postprocessing/SSAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { createPaper, updatePaperFrame, PAPER_DESIGNS, getDesignMaterial } from "./paper.js?v=feedback2";
+import { createPaper, updatePaperFrame, PAPER_DESIGNS, getDesignMaterial } from "./paper.js?v=feedback3";
 import { loadVATData } from "./paper-vat.js";
 
 // ==================================================
@@ -921,14 +920,14 @@ function handleClick(e) {
 
   const previousActive = activePaper;
   if (previousActive) {
-    startDiscard(previousActive);selectReview(null);
+    startDiscard(previousActive);
     activePaper = null;
   }
 
   if (previousActive === p || (p.state !== "closed" && !(mobileScene && p.state === "rolling"))) return;
 
   startOpen(p);
-  activePaper = p;selectReview(p.designIndex);
+  activePaper = p;
 }
 
 function beginGrab(paper, e) {

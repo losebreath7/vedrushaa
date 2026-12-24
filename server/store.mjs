@@ -2,18 +2,20 @@ import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
 import {readFile} from 'node:fs/promises';
 import {seed} from './schema.mjs';
 const file='site/content.json';
+// Compression may turn the quoted Blob ETag into a weak HTTP validator.
+const revision=tag=>tag.replace(/^W\//,'').replace(/^"|"$/g,'');
 export async function readContent(){
   const item=process.env.BLOB_READ_WRITE_TOKEN ? await get(file,{access:'private',useCache:false}) : null;
-  if(item) return {...await new Response(item.stream).json(),version:item.blob.etag};
+  if(item) return {...await new Response(item.stream).json(),version:revision(item.blob.etag)};
   const reviews=JSON.parse(await readFile(process.cwd()+'/dist/feedback.json','utf8'));
   return {...seed,reviews,version:'initial'};
 }
 export async function writeContent(data,version){
   if(!version||typeof version!=='string')return null;
   try{
-    const options=version==='initial'?{allowOverwrite:false}:{allowOverwrite:true,ifMatch:version};
+    const options=version==='initial'?{allowOverwrite:false}:{allowOverwrite:true,ifMatch:revision(version)};
     const result=await put(file,JSON.stringify(data),{access:'private',addRandomSuffix:false,contentType:'application/json',...options});
-    return result.etag;
+    return revision(result.etag);
   }catch(error){
     if(error instanceof BlobPreconditionFailedError||/already exists/i.test(error.message))return null;
     throw error;

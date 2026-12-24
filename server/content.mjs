@@ -9,7 +9,7 @@ if(!password||password.length<16)throw Error('Set ADMIN_PASSWORD (at least 16 ch
 const seed={"teachers":[{"id":0,"name":"Кейт","experience":"","education":"","level":"","style":"","specialization":"","students":""},{"id":1,"name":"NEO","experience":"5+ лет опыта","education":"TKT","level":"C1","style":"Коммуникативный подход","specialization":"Бизнес-английский\nПодготовка к IELTS и Cambridge","students":"Работает со всеми уровнями"},{"id":2,"name":"Арин","experience":"","education":"","level":"","style":"","specialization":"","students":""},{"id":3,"name":"Ирада","experience":"","education":"","level":"","style":"","specialization":"","students":""},{"id":4,"name":"Полина","experience":"","education":"","level":"","style":"","specialization":"","students":""},{"id":5,"name":"Рима","experience":"","education":"","level":"","style":"","specialization":"","students":""},{"id":6,"name":"Джули","experience":"","education":"","level":"","style":"","specialization":"","students":""},{"id":7,"name":"Лиона","experience":"","education":"","level":"","style":"","specialization":"","students":""}],"reviews":[]};
 await fs.mkdir(dir,{recursive:true,mode:0o700});
 let data;
-try{data=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;data=seed;await fs.writeFile(file,JSON.stringify(data),{mode:0o600,flag:'wx'});}
+try{data=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;seed.reviews=JSON.parse(await fs.readFile(new URL('../dist/feedback.json',import.meta.url),'utf8'));data=seed;await fs.writeFile(file,JSON.stringify(data),{mode:0o600,flag:'wx'});}
 const sessions=new Map();let attempts=[];
 const hash=x=>crypto.createHash('sha256').update(x).digest();
 const validPassword=x=>typeof x==='string'&&crypto.timingSafeEqual(hash(x),hash(password));
@@ -19,7 +19,7 @@ const str=(v,max)=>{if(typeof v!=='string'||v.length>max)throw Error('Недоп
 function validate(d){
  if(!d||!Array.isArray(d.teachers)||d.teachers.length!==8||!Array.isArray(d.reviews)||d.reviews.length>50)throw Error('Неверные данные');
  const teachers=seed.teachers.map(s=>{const t=d.teachers.find(x=>x.id===s.id);if(!t)throw Error('Нет преподавателя');const o={id:s.id};for(const k of ['name','experience','education','level','style','specialization','students'])o[k]=str(t[k],k==='name'?40:180);if(!o.name)throw Error('Имя обязательно');return o;});
- const reviews=d.reviews.map(r=>{const image=str(r.image||'',1400000);if(image&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('Допустимы PNG, JPEG, WebP');const text=str(r.text||'',600);if(!text&&!image)throw Error('Добавьте текст или изображение');return {id:str(r.id,64),author:str(r.author||'',60),text,image,visible:r.visible===true};});
+ const reviews=d.reviews.map(r=>{const image=str(r.image||'',1400000);if(image&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('Допустимы PNG, JPEG, WebP');const text=str(r.text||'',600);if(!text&&!image)throw Error('Добавьте текст или изображение');return {id:str(r.id,64),author:str(r.author||'',60),text,image,note:str(r.note||'',80),mark:Array.isArray(r.mark)&&r.mark.length===5&&r.mark.slice(0,4).every(Number.isFinite)?[...r.mark.slice(0,4),!!r.mark[4]]:null,visible:r.visible===true};});
  if(new Set(reviews.map(r=>r.id)).size!==reviews.length)throw Error('Повтор ID');
  return {teachers,reviews};
 }

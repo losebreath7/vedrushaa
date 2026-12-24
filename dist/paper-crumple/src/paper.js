@@ -1,154 +1,67 @@
 import * as THREE from "three";
-
-// ==================================================
-// 紙面デザイン — 方眼紙に手書きフォントで title / サムネイル / url を配置
-// サムネイルは各サイトの OGP 画像 (public/ に配置)
-// ==================================================
-// 架空ブランド (記事公開用に著作権フリーの自作データ)。
-// URL は RFC 2606 で予約された .example TLD なので実在しない。
-// サムネイルは public/data/ の自作 SVG (1200×630 = OGP と同じ比率)。
-export const PAPER_DESIGNS = Array.from({length:12},(_,i)=>({title:"FEEDBACK",url:"TEST CARD / "+String(i+1).padStart(2,"0")}));
-
-try {
-  const response=await fetch('/api/content',{cache:'no-store',signal:AbortSignal.timeout(4000)});
-  if(response.ok){
-    const data=await response.json();
-    if(Array.isArray(data.reviews)){
-      const reviews=data.reviews.filter(r=>r.text||r.image);
-      PAPER_DESIGNS.splice(0,PAPER_DESIGNS.length,...(reviews.length?reviews.map(r=>({...r,title:r.author||'Отзыв ученика',url:'VEDRUSHAA / FEEDBACK'})):[{title:'FEEDBACK',url:'VEDRUSHAA',text:'Отзывы скоро появятся.'}]));
-    }
+import {reviews as PAPER_DESIGNS,ready} from "../../reviews.js";
+export {PAPER_DESIGNS};
+const TEX_W=1024,TEX_H=1400,designStates=[];
+function drawStaticLayer(ctx,design){
+  ctx.fillStyle='#faf8ed';ctx.fillRect(0,0,TEX_W,TEX_H);
+  ctx.fillStyle='#c9d5df';
+  for(let n=0;n<TEX_H;n+=41){ctx.fillRect(0,n,TEX_W,1.5);ctx.fillRect(n,0,1.5,TEX_H)}
+  ctx.fillStyle='#151515';ctx.font='900 48px Arial';ctx.fillText('VEDRUSHAA.',50,95);
+  ctx.font='bold 28px monospace';ctx.fillText('FEEDBACK / '+String(PAPER_DESIGNS.indexOf(design)+1).padStart(2,'0'),730,90);
+  ctx.fillRect(50,112,924,4);
+  if(!design.image){
+    const text=[design.author,design.text].filter(Boolean).join(' — ');
+    let size=68,lines,step;
+    do{
+      ctx.font=size+'px Arial';step=size*1.22;lines=[''];
+      for(const word of text.split(/\s+/)){
+        const row=lines.length-1,joined=(lines[row]+' '+word).trim();
+        if(lines[row]&&ctx.measureText(joined).width>798)lines.push(word);
+        else lines[row]=joined;
+      }
+      size-=2;
+    }while(lines.length*step>870&&size>=26);
+    const height=lines.length*step+114,top=646-height/2;
+    ctx.save();ctx.beginPath();ctx.roundRect(54,top,916,height,[48,48,48,0]);
+    ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#151515';ctx.lineWidth=4;ctx.stroke();
+    ctx.textBaseline='middle';
+    lines.forEach((line,i)=>{
+      const y=top+57+(i+.5)*step;
+      if(i===Math.floor(lines.length/2)){
+        ctx.fillStyle='#edff36';ctx.fillRect(104,y-step*.31,Math.min(810,ctx.measureText(line).width+14),step*.69);
+      }
+      ctx.fillStyle='#171717';ctx.fillText(line,111,y,798);
+    });
+    ctx.translate(512,top+height+95);ctx.rotate(-.05);ctx.textAlign='center';
+    ctx.fillStyle='#203cc2';ctx.font='68px FeedbackNote, cursive';
+    if(design.note){ctx.fillText(design.note,0,0,858);ctx.fillRect(-180,47,360,3)}
+    ctx.restore();
   }
-}catch{}
-const TEX_W = 1024;
-const TEX_H = 1400;
-// 英数字は Caveat、日本語は手書き風の Yomogi にフォールバックする
-const HAND_FONT = '"Caveat", "Yomogi", "Comic Sans MS", cursive';
-const INK_COLOR = "#1d1d1b";
-// サムネイルは 16:9
-const IMAGE_RECT = {
-  x: Math.round(TEX_W * 0.11),
-  y: Math.round(TEX_H * 0.33),
-  w: Math.round(TEX_W * 0.78),
-  h: Math.round((TEX_W * 0.78 * 9) / 16),
-};
-
-// デザインごとの共有ステート (canvas / texture / material / video)
-const designStates = [];
-
-function drawStaticLayer(ctx, design) {
-  ctx.fillStyle="#f5f2e9";ctx.fillRect(0,0,TEX_W,TEX_H);
-  if(design.text!==undefined||design.image){
-    ctx.fillStyle='#181818';ctx.font='bold 72px Arial';ctx.fillText('VEDRUSHAA',80,125);
-    ctx.fillStyle='#D01616';ctx.font='bold 66px Arial';ctx.fillText('FEEDBACK',80,220);
-    ctx.fillStyle='#181818';ctx.font='bold 44px Arial';ctx.fillText(design.title||'Отзыв',80,300,864);
-    const text=design.text||'';const start=design.image?880:380;const available=1290-start;
-    let size=44,lines=[];
-    function wrap(){const result=[];for(const paragraph of text.split('\n')){let line='';for(const char of paragraph){if(ctx.measureText(line+char).width>864&&line){result.push(line);line='';}line+=char;}result.push(line);}return result;}
-    do{ctx.font=size+'px Arial';lines=wrap();if(lines.length*size*1.25<=available||size<=22)break;size-=2;}while(true);
-    lines.slice(0,Math.floor(available/(size*1.25))).forEach((line,i)=>ctx.fillText(line,80,start+i*size*1.25));
-    return;
-  }
-  ctx.fillStyle="#181818";ctx.font="bold 92px Arial";ctx.fillText("VEDRUSHAA",90,170);
-  ctx.fillStyle="#d72e31";ctx.font="bold 115px Arial";ctx.fillText("FEEDBACK",90,390);
-  ctx.fillStyle="#181818";ctx.font="48px Arial";ctx.fillText("Тестовая карточка",90,560);
-  ctx.fillText("Здесь будет отзыв ученика.",90,640);
-  ctx.font="40px Arial";ctx.fillText(design.url,90,1260);
 }
-
-function drawTitle(ctx, title) {
-  const maxW = TEX_W * 0.78;
-  const x = TEX_W * 0.11;
-
-  // まず1行で収まるか (100px までは縮小を許容)
-  let size = 170;
-  ctx.font = `${size}px ${HAND_FONT}`;
-  while (ctx.measureText(title).width > maxW && size > 100) {
-    size -= 6;
-    ctx.font = `${size}px ${HAND_FONT}`;
+function drawDesignImage({ctx,image,design,texture}){
+  if(!image.naturalWidth){drawStaticLayer(ctx,design);texture.needsUpdate=true;return;}
+  drawStaticLayer(ctx,design);
+  const scale=Math.min(915/image.naturalWidth,985/image.naturalHeight);
+  const w=image.naturalWidth*scale,h=image.naturalHeight*scale,x=(1024-w)/2,y=650-h/2;
+  ctx.save();ctx.translate(x,y);
+  ctx.beginPath();ctx.roundRect(0,0,w,h,[28,28,28,0]);ctx.lineWidth=5;ctx.strokeStyle='#151515';ctx.stroke();ctx.clip();
+  ctx.drawImage(image,0,0,w,h);
+  if(design.mark){
+    const [a,b,l,t,dark]=design.mark;
+    ctx.globalCompositeOperation=dark?'screen':'multiply';
+    ctx.fillStyle=dark?'#edff3666':'#edff36';
+    ctx.fillRect(a*scale,b*scale,l*scale,t*scale);
   }
-  const words = title.split(" ");
-  if (ctx.measureText(title).width <= maxW || words.length < 2) {
-    // 1単語で収まらない場合はさらに縮小
-    while (ctx.measureText(title).width > maxW && size > 60) {
-      size -= 6;
-      ctx.font = `${size}px ${HAND_FONT}`;
-    }
-    ctx.fillText(title, x, TEX_H * 0.245);
-    return;
-  }
-
-  // 2行に折り返し (行幅が最も揃う分割位置を選ぶ)
-  let best = null;
-  for (let i = 1; i < words.length; i++) {
-    const line1 = words.slice(0, i).join(" ");
-    const line2 = words.slice(i).join(" ");
-    const width = Math.max(
-      ctx.measureText(line1).width,
-      ctx.measureText(line2).width,
-    );
-    if (!best || width < best.width) best = { line1, line2, width };
-  }
-  size = 120;
-  ctx.font = `${size}px ${HAND_FONT}`;
-  while (
-    Math.max(
-      ctx.measureText(best.line1).width,
-      ctx.measureText(best.line2).width,
-    ) > maxW &&
-    size > 60
-  ) {
-    size -= 6;
-    ctx.font = `${size}px ${HAND_FONT}`;
-  }
-  ctx.fillText(best.line1, x, TEX_H * 0.16);
-  ctx.fillText(best.line2, x, TEX_H * 0.255);
-}
-
-// OGP 画像を cover フィットで枠内に描き込む
-function drawDesignImage(state) {
-  const { ctx, image } = state;
-  if (!image.complete || !image.naturalWidth) return;
-
-  const scale = Math.min(
-    IMAGE_RECT.w / image.naturalWidth,
-    IMAGE_RECT.h / image.naturalHeight,
-  );
-  const dw = image.naturalWidth * scale;
-  const dh = image.naturalHeight * scale;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(IMAGE_RECT.x, IMAGE_RECT.y, IMAGE_RECT.w, IMAGE_RECT.h);
-  ctx.clip();
-  ctx.drawImage(
-    image,
-    IMAGE_RECT.x + (IMAGE_RECT.w - dw) / 2,
-    IMAGE_RECT.y + (IMAGE_RECT.h - dh) / 2,
-    dw,
-    dh,
-  );
   ctx.restore();
-  ctx.strokeStyle = "#3a3a38";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(IMAGE_RECT.x, IMAGE_RECT.y, IMAGE_RECT.w, IMAGE_RECT.h);
-  state.texture.needsUpdate = true;
+  ctx.save();ctx.translate(512,y+h+92);ctx.rotate(-.045);
+  ctx.textAlign='center';ctx.font='64px FeedbackNote, cursive';ctx.fillStyle='#203cc2';
+  const note=design.note||design.author||design.text||'';
+  ctx.fillText(note,0,0,910);
+  if(note)ctx.fillRect(-220,15,440,3);
+  ctx.restore();texture.needsUpdate=true;
 }
-
-// 手書きフォントのロード完了後に静的レイヤーを描き直す
-if (document.fonts) {
-  Promise.all([
-    document.fonts.load('100px "Caveat"'),
-    document.fonts.load('100px "Yomogi"', "一歩の冒険"),
-  ]).then(() => {
-    for (const state of designStates) {
-      if (!state) continue;
-      drawStaticLayer(state.ctx, state.design);
-      drawDesignImage(state);
-      state.texture.needsUpdate = true;
-    }
-  });
-}
-
-function getDesignMaterial(designIndex) {
+ready.then(()=>designStates.forEach(drawDesignImage));
+export function getDesignMaterial(designIndex) {
   const idx = designIndex % PAPER_DESIGNS.length;
   if (designStates[idx]) return designStates[idx].material;
 

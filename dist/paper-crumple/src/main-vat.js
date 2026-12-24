@@ -1,3 +1,4 @@
+import {selectReview} from "../../reviews.js";
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
 import { GUI } from "three/examples/jsm/libs/lil-gui.module.min.js";
@@ -5,7 +6,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { SSAOPass } from "three/examples/jsm/postprocessing/SSAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { createPaper, updatePaperFrame, PAPER_DESIGNS } from "./paper.js";
+import { createPaper, updatePaperFrame, PAPER_DESIGNS, getDesignMaterial } from "./paper.js?v=feedback2";
 import { loadVATData } from "./paper-vat.js";
 
 // ==================================================
@@ -129,7 +130,7 @@ const animSettings = { speed: 1.5, openFrame: 4 };
 // 紙の枚数 — GUI スライダーか URL パラメータ (?papers=10) で変更できる
 const paperSettings = {
   count: Math.min(
-    MAX_PAPERS,
+    MAX_PAPERS, PAPER_DESIGNS.length,
     Math.max(1, matchMedia("(pointer:coarse)").matches ? 8 : 12),
   ),
 };
@@ -673,7 +674,8 @@ let spawnCounter = 0;
 function spawnPaper(position, dropIn, dropHeight = randomRange(0.8, 1.2)) {
   const maxFrame = animData.frameCount - 1;
   // デザイン (KIFFMA / HACHIDORI) を交互に割り当てる
-  const base = createPaper(animData, spawnCounter++ % PAPER_DESIGNS.length);
+  const designIndex=spawnCounter++ % PAPER_DESIGNS.length;
+  const base=createPaper(animData,designIndex);base.designIndex=designIndex;
   base.mesh.castShadow = true;
   base.mesh.rotation.set(
     0,
@@ -919,14 +921,14 @@ function handleClick(e) {
 
   const previousActive = activePaper;
   if (previousActive) {
-    startDiscard(previousActive);
+    startDiscard(previousActive);selectReview(null);
     activePaper = null;
   }
 
   if (previousActive === p || (p.state !== "closed" && !(mobileScene && p.state === "rolling"))) return;
 
   startOpen(p);
-  activePaper = p;
+  activePaper = p;selectReview(p.designIndex);
 }
 
 function beginGrab(paper, e) {
@@ -1146,6 +1148,13 @@ function updatePaperMotion(paper, dt) {
 
     if (t >= 1) {
       paper.state = "rolling";
+      if(papers.length<PAPER_DESIGNS.length){
+        for(let i=0;i<PAPER_DESIGNS.length;i++){
+          const idx=spawnCounter++ % PAPER_DESIGNS.length;
+          if(papers.some(p=>p.designIndex===idx))continue;
+          paper.designIndex=idx;paper.mesh.material=getDesignMaterial(idx);break;
+        }
+      }
       paper.time = 0;
       paper.frameIdx = maxFrame;
       updatePaperFrame(paper, animData, paper.frameIdx);

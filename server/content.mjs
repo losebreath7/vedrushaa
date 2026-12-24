@@ -19,7 +19,7 @@ const str=(v,max)=>{if(typeof v!=='string'||v.length>max)throw Error('Недоп
 function validate(d){
  if(!d||!Array.isArray(d.teachers)||d.teachers.length!==8||!Array.isArray(d.reviews)||d.reviews.length>50)throw Error('Неверные данные');
  const teachers=seed.teachers.map(s=>{const t=d.teachers.find(x=>x.id===s.id);if(!t)throw Error('Нет преподавателя');const o={id:s.id};for(const k of ['name','experience','education','level','style','specialization','students'])o[k]=str(t[k],k==='name'?40:180);if(!o.name)throw Error('Имя обязательно');return o;});
- const reviews=d.reviews.map(r=>{const image=str(r.image||'',1400000);if(image&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('Допустимы PNG, JPEG, WebP');const text=str(r.text||'',600);if(!text&&!image)throw Error('Добавьте текст или изображение');return {id:str(r.id,64),author:str(r.author||'',60),text,image,note:str(r.note||'',80),mark:Array.isArray(r.mark)&&r.mark.length===5&&r.mark.slice(0,4).every(Number.isFinite)?[...r.mark.slice(0,4),!!r.mark[4]]:null,visible:r.visible===true};});
+ const reviews=d.reviews.map(r=>{const image=str(r.image||'',1400000);if(image&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('Допустимы PNG, JPEG, WebP');const text=str(r.text||'',2000);if(!text&&!image)throw Error('Добавьте текст или изображение');return {id:str(r.id,64),author:str(r.author||'',60),text,image,mark:Array.isArray(r.mark)&&r.mark.length===5&&r.mark.slice(0,4).every(Number.isFinite)?[...r.mark.slice(0,4),!!r.mark[4]]:null,visible:r.visible===true};});
  if(new Set(reviews.map(r=>r.id)).size!==reviews.length)throw Error('Повтор ID');
  return {teachers,reviews};
 }

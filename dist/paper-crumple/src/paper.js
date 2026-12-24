@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import {reviews as PAPER_DESIGNS,ready} from "../../reviews.js";
+import {reviews as PAPER_DESIGNS} from "../../reviews.js";
 export {PAPER_DESIGNS};
 const TEX_W=1024,TEX_H=1400,designStates=[];
 function drawStaticLayer(ctx,design){
@@ -13,28 +13,31 @@ function drawStaticLayer(ctx,design){
     const text=[design.author,design.text].filter(Boolean).join(' — ');
     let size=68,lines,step;
     do{
-      ctx.font=size+'px Arial';step=size*1.22;lines=[''];
-      for(const word of text.split(/\s+/)){
-        const row=lines.length-1,joined=(lines[row]+' '+word).trim();
-        if(lines[row]&&ctx.measureText(joined).width>798)lines.push(word);
-        else lines[row]=joined;
+      ctx.font=size+'px Arial, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
+      step=size*1.22;lines=[];
+      for(const paragraph of text.split(/\r?\n/)){
+        let line='';
+        for(const word of paragraph.split(' ')){
+          const joined=line?line+' '+word:word;
+          if(line&&ctx.measureText(joined).width>838){lines.push(line);line=word}
+          else line=joined;
+        }
+        lines.push(line);
       }
-      size-=2;
-    }while(lines.length*step>870&&size>=26);
-    const height=lines.length*step+114,top=646-height/2;
+      size--;
+    }while(lines.length*step>1080&&size>=15);
+    step=Math.min(step,1080/lines.length);
+    const height=lines.length*step+90,top=740-height/2;
     ctx.save();ctx.beginPath();ctx.roundRect(54,top,916,height,[48,48,48,0]);
     ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#151515';ctx.lineWidth=4;ctx.stroke();
     ctx.textBaseline='middle';
     lines.forEach((line,i)=>{
-      const y=top+57+(i+.5)*step;
-      if(i===Math.floor(lines.length/2)){
-        ctx.fillStyle='#edff36';ctx.fillRect(104,y-step*.31,Math.min(810,ctx.measureText(line).width+14),step*.69);
+      const y=top+45+(i+.5)*step;
+      if(line&&i===Math.floor(lines.length/2)){
+        ctx.fillStyle='#edff36';ctx.fillRect(86,y-step*.31,Math.min(852,ctx.measureText(line).width+14),step*.69);
       }
-      ctx.fillStyle='#171717';ctx.fillText(line,111,y,798);
+      ctx.fillStyle='#171717';ctx.fillText(line,93,y,838);
     });
-    ctx.translate(512,top+height+95);ctx.rotate(-.05);ctx.textAlign='center';
-    ctx.fillStyle='#203cc2';ctx.font='68px FeedbackNote, cursive';
-    if(design.note){ctx.fillText(design.note,0,0,858);ctx.fillRect(-180,47,360,3)}
     ctx.restore();
   }
 }
@@ -53,14 +56,8 @@ function drawDesignImage({ctx,image,design,texture}){
     ctx.fillRect(a*scale,b*scale,l*scale,t*scale);
   }
   ctx.restore();
-  ctx.save();ctx.translate(512,y+h+92);ctx.rotate(-.045);
-  ctx.textAlign='center';ctx.font='64px FeedbackNote, cursive';ctx.fillStyle='#203cc2';
-  const note=design.note||design.author||design.text||'';
-  ctx.fillText(note,0,0,910);
-  if(note)ctx.fillRect(-220,15,440,3);
-  ctx.restore();texture.needsUpdate=true;
+  texture.needsUpdate=true;
 }
-ready.then(()=>designStates.forEach(drawDesignImage));
 export function getDesignMaterial(designIndex) {
   const idx = designIndex % PAPER_DESIGNS.length;
   if (designStates[idx]) return designStates[idx].material;

@@ -14,9 +14,6 @@ for(let i=reviews.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
   [reviews[i],reviews[j]]=[reviews[j],reviews[i]];
 }
-const font=new FontFace('FeedbackNote','url(/feedback.ttf)');
-document.fonts.add(font);
-export const ready=font.load().catch(()=>null);
 let current=0;
 const button=document.createElement('button'),modal=document.createElement('dialog');
 button.type='button';

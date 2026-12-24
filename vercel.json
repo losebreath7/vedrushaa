@@ -1,3 +1,6 @@
 {
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "functions": {
+    "api/**/*.js": {"includeFiles":"dist/feedback.json"}
+  }
 }

@@ -1,47 +1,9 @@
-import {reviewLine} from "./emoji.js";
+import {drawReview} from "./layout.js";
 import * as THREE from "three";
 import {reviews as PAPER_DESIGNS} from "../../reviews.js";
 export {PAPER_DESIGNS};
 const TEX_W=1024,TEX_H=1400,designStates=[];
-function drawStaticLayer(ctx,design){
-  ctx.fillStyle='#faf8ed';ctx.fillRect(0,0,TEX_W,TEX_H);
-  ctx.fillStyle='#c9d5df';
-  for(let n=0;n<TEX_H;n+=41){ctx.fillRect(0,n,TEX_W,1.5);ctx.fillRect(n,0,1.5,TEX_H)}
-  ctx.fillStyle='#151515';ctx.font='900 48px Arial';ctx.fillText('VEDRUSHAA.',50,95);
-  ctx.font='bold 28px monospace';ctx.fillText('FEEDBACK / '+String(PAPER_DESIGNS.indexOf(design)+1).padStart(2,'0'),730,90);
-  ctx.fillRect(50,112,924,4);
-  if(!design.image){
-    const text=[design.author,design.text].filter(Boolean).join(' — ');
-    let size=68,lines,step;
-    do{
-      ctx.font=size+'px Arial, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
-      step=size*1.22;lines=[];
-      for(const paragraph of text.split(/\r?\n/)){
-        let line='';
-        for(const word of paragraph.split(' ')){
-          const joined=line?line+' '+word:word;
-          if(line&&reviewLine(ctx,joined,size)>838){lines.push(line);line=word}
-          else line=joined;
-        }
-        lines.push(line);
-      }
-      size--;
-    }while(lines.length*step>1080&&size>=15);
-    step=Math.min(step,1080/lines.length);
-    const height=lines.length*step+90,top=740-height/2;
-    ctx.save();ctx.beginPath();ctx.roundRect(54,top,916,height,[48,48,48,0]);
-    ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#151515';ctx.lineWidth=4;ctx.stroke();
-    ctx.textBaseline='middle';
-    lines.forEach((line,i)=>{
-      const y=top+45+(i+.5)*step;
-      if(line&&i===Math.floor(lines.length/2)){
-        ctx.fillStyle='#edff36';ctx.fillRect(86,y-step*.31,Math.min(852,reviewLine(ctx,line,size+1)+14),step*.69);
-      }
-      ctx.fillStyle='#171717';reviewLine(ctx,line,size+1,y);
-    });
-    ctx.restore();
-  }
-}
+function drawStaticLayer(ctx,design){drawReview(ctx,design,PAPER_DESIGNS.indexOf(design)+1)}
 function drawDesignImage({ctx,image,design,texture}){
   if(!image.naturalWidth){drawStaticLayer(ctx,design);texture.needsUpdate=true;return;}
   drawStaticLayer(ctx,design);

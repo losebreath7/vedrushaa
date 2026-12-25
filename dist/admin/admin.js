@@ -78,8 +78,14 @@ function renderTeachers(openId){
       pick.append(thumb(i),el('span',text));choices.append(pick);
     });
     const grid=el('div');grid.className='fields';
-    for(const [key,text,max,multi] of [['name','Имя',40],['level','Уровень английского',180],['experience','Опыт',180],['education','Образование',180],['about','О себе',300,true],['style','Стиль преподавания',300,true],['specialization','Специализация',180,true],['students','Уровни учеников',180,true],['results','Результаты учеников',300,true]]){
+    for(const [key,text,max,multi] of [['name','Имя',40],['lessonPrice','Цена за урок, ₽',12],['level','Уровень английского',180],['experience','Опыт',180],['education','Образование',180],['about','О себе',300,true],['style','Стиль преподавания',300,true],['specialization','Специализация',180,true],['students','Уровни учеников',180,true],['results','Результаты учеников',300,true]]){
       const input=field(grid,t,key,text,max,multi);
+      if(key==='lessonPrice'){
+        input.inputMode='numeric';
+        input.name=key;
+        input.placeholder='Без отдельной цены';
+        input.parentElement.append(el('small','Оставьте пустым, чтобы убрать цену из прайса.'));
+      }
       input.oninput=()=>{status('');if(key==='name')title.textContent=caption.textContent=input.value};
     }
     item.append(grid);
@@ -148,12 +154,22 @@ $('add').onclick=()=>{
 $('save').onclick=async()=>{
   const invalid=data.teachers.find(t=>!t.name.trim());
   if(invalid){tab(true);renderTeachers(invalid.id);$('teachers').querySelector('[open] input').focus();status('Укажите имя преподавателя.');return}
+  const teachers=data.teachers.map(t=>{
+    const value=String(t.lessonPrice??'').replace(/\s/g,'');
+    return {...t,lessonPrice:value===''?null:/^[1-9]\d{0,6}$/.test(value)?Number(value):NaN};
+  });
+  const badRate=teachers.find(t=>Number.isNaN(t.lessonPrice));
+  if(badRate){
+    tab(true);renderTeachers(badRate.id);
+    $('teachers').querySelector('[open] [name=lessonPrice]').focus();
+    status('Укажите цену от 1 до 9 999 999 ₽ целыми рублями или оставьте поле пустым.');return;
+  }
   const empty=data.reviews.find(r=>!r.text.trim()&&!r.image);
   if(empty){tab(false);renderReviews(empty.id);status('Введите текст отзыва или добавьте изображение.');return}
   if(new Blob([JSON.stringify(data)]).size>4300000){status('Общий размер данных слишком большой. Уменьшите изображения.');return}
   $('editor').inert=true;$('logout').disabled=true;status('Сохраняем…');
   try{
-    const result=await api('content','PUT',data);
+    const result=await api('content','PUT',{...data,teachers});
     data.version=result.version;dirty=false;status('Сохранено. Обновите страницу сайта, чтобы увидеть изменения.');
   }catch(e){status(e.message)}
   finally{$('editor').inert=false;$('logout').disabled=false}

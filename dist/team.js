@@ -148,6 +148,23 @@
     lastScene=null;warmTeam(window.vedrushaaScenes?.id);
     schedule();
   }
+  let lastRates;
+  function renderRates(list){
+    const rates=list.filter(t=>Number.isSafeInteger(t.lessonPrice)&&t.lessonPrice>0);
+    const key=JSON.stringify([list.length,rates.map(t=>[t.name,t.lessonPrice])]);
+    if(key===lastRates)return;
+    lastRates=key;
+    for(const box of document.querySelectorAll('#money [data-lesson-rates]')){
+      box.replaceChildren(...rates.map(t=>{
+        const row=document.createElement('div'), price=document.createElement('span');
+        price.textContent=String(t.lessonPrice).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽ за урок';
+        row.append(t.name+' — ',price);
+        return row;
+      }));
+      box.nextElementSibling.textContent=rates.length&&rates.length<list.length?
+        'Пакеты с другими преподавателями':'Пакеты занятий';
+    }
+  }
   async function refreshTeachers(){
     if(loading||document.hidden)return;
     loading=true;
@@ -155,7 +172,11 @@
       const response=await fetch('/api/content',{cache:'no-store'});
       if(!response.ok)return;
       const data=await response.json();
-      if(Array.isArray(data.teachers))applyRoster(data.teachers.filter(t=>t.visible!==false));
+      if(Array.isArray(data.teachers)){
+        const list=data.teachers.filter(t=>t.visible!==false);
+        renderRates(list);
+        applyRoster(list);
+      }
     }catch{/* Leave the last working lineup in place when offline. */}
     finally{loading=false}
   }

@@ -124,7 +124,7 @@ const fileNotes = [
     ['A2 / Кейт','Говорю, но хромает<br>грамматика','Вт / Чт — 14:00','до 6 человек','600 $',''],
     ['B2 / Кейт','Говорю свободно,<br>нужна практика','Вт / Пт — 12:00','до 6 человек','600 $','']
   ].map(([name,desc,time,size,price,extra])=>'<div><b>'+name+'</b><p class="group-desc">'+desc+'</p><p>'+time+'</p><p>'+size+'</p><strong class="price">'+price+'</strong><p>'+extra+'</p></div>').join('')+'</div>',
-  '<p class="team-description"><b style="display:block;font-size:1.16em;margin-bottom:.5em">С Максимом — 6&nbsp;000 ₽ за урок</b>Пакеты с другими преподавателями</p><div class="pricing-grid packages">'+[
+  '<div data-lesson-rates></div><p class="team-description" data-package-label>Пакеты занятий</p><div class="pricing-grid packages">'+[
     ['12 занятий','3 700 ₽','44 400 ₽'],['24 занятия','3 230 ₽','77 520 ₽'],['50 занятий','3 100 ₽','155 000 ₽'],['100 занятий','2 900 ₽','290 000 ₽']
   ].map(([name,price,total])=>'<div><b>'+name+'</b><strong class="price">'+price+'</strong><p>за занятие</p><p class="package-total">'+total+' за пакет</p></div>').join('')+'</div>'
 ];
@@ -148,6 +148,15 @@ const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут',
 }
 `;
   style.textContent += `
+#money [data-lesson-rates]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:.6em 1em;color:#292929;font-size:1.08em;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+#money [data-lesson-rates]:not(:empty){margin-bottom:1.7em}
+#money [data-lesson-rates] span{white-space:nowrap}
+#money [data-package-label]+.packages,#money [data-package-label]+.mp-packages{margin-top:.55em}
+#money #mp-paper-3 [data-lesson-rates]{grid-template-columns:1fr;font-size:14px;gap:.45em}
+#money #mp-paper-3 [data-lesson-rates]:not(:empty){margin-bottom:1.3em}
+@media(min-width:701px){
+ #money #pricing-paper-3 .paper-copy{bottom:26%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
 #money .pricing-ruble{font:400 1em/1 Arial,sans-serif;letter-spacing:0;white-space:nowrap}
 `;
   document.head.appendChild(style);

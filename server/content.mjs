@@ -6,10 +6,11 @@ const dir=process.env.CONTENT_DIR||path.join(process.env.HOME,'.vedrushaa-conten
 const file=path.join(dir,'content.json');
 const password=process.env.ADMIN_PASSWORD;
 if(!password||password.length<16)throw Error('Set ADMIN_PASSWORD (at least 16 characters)');
-import {seed,validate} from './schema.mjs';
+import {seed,validate,withRates} from './schema.mjs';
 await fs.mkdir(dir,{recursive:true,mode:0o700});
 let data;
 try{data=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;seed.reviews=JSON.parse(await fs.readFile(new URL('../dist/feedback.json',import.meta.url),'utf8'));data=seed;await fs.writeFile(file,JSON.stringify(data),{mode:0o600,flag:'wx'});}
+withRates(data);
 const sessions=new Map();let attempts=[];
 const hash=x=>crypto.createHash('sha256').update(x).digest();
 const validPassword=x=>typeof x==='string'&&crypto.timingSafeEqual(hash(x),hash(password));

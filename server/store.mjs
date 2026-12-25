@@ -1,12 +1,12 @@
 import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
 import {readFile} from 'node:fs/promises';
-import {seed} from './schema.mjs';
+import {seed,withRates} from './schema.mjs';
 const file='site/content.json';
 // Compression may turn the quoted Blob ETag into a weak HTTP validator.
 const revision=tag=>tag.replace(/^W\//,'').replace(/^"|"$/g,'');
 export async function readContent(){
   const item=process.env.BLOB_READ_WRITE_TOKEN ? await get(file,{access:'private',useCache:false}) : null;
-  if(item) return {...await new Response(item.stream).json(),version:revision(item.blob.etag)};
+  if(item) return {...withRates(await new Response(item.stream).json()),version:revision(item.blob.etag)};
   const reviews=JSON.parse(await readFile(process.cwd()+'/dist/feedback.json','utf8'));
   return {...seed,reviews,version:'initial'};
 }

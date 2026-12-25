@@ -205,3 +205,18 @@
  #gallery[data-team-mode="cards"] .has-bio .team-neo{font-size:14px;line-height:1.24}
  #gallery[data-team-mode="cards"] .team-profile.has-bio .team-figure{height:28%;bottom:8%}
 }
+
+/* Compensate for transparent margins in the original cut-outs.
+   Separate limits for width and height keep object-fit proportional. */
+#gallery .people.custom-roster .team-person:is([data-skin="1"],[data-skin="2"],[data-skin="6"]){
+  overflow:visible;
+}
+#gallery .people.custom-roster .team-person[data-skin="2"] img{
+  position:absolute;left:-12.5%;top:-5.75%;width:125%;height:111.5%;max-width:none;max-height:none;
+}
+#gallery .people.custom-roster .team-person[data-skin="1"] img{
+  position:absolute;left:-11%;top:-8%;width:119%;height:116%;max-width:none;max-height:none;
+}
+#gallery .people.custom-roster .team-person[data-skin="6"] img{
+  position:absolute;left:-4%;top:-1%;width:108%;height:102%;max-width:none;max-height:none;
+}

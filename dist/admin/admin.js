@@ -6,7 +6,84 @@ function status(s){$('status').textContent=s;}
 async function api(url,method='GET',body){const r=await fetch('/api/admin/'+url,{method,headers:{'Content-Type':'application/json','X-Vedrushaa-Admin':'1',Authorization:'Bearer '+token},...(body===undefined?{}:{body:JSON.stringify(body)})});let b;try{b=await r.json();}catch{throw Error('API недоступен');}if(!r.ok)throw Error(b.error||'Ошибка');return b;}
 function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x;}
 function field(parent,obj,key,title,max,multi=false){const label=el('label',title),input=el(multi?'textarea':'input');input.value=obj[key]||'';input.maxLength=max;input.addEventListener('input',()=>{obj[key]=input.value;dirty=true;});label.append(input);parent.append(label);return input;}
-function renderTeachers(){const root=$('teachers');root.replaceChildren();data.teachers.forEach((t,i)=>{const item=el('details');item.className='item';const title=el('summary',String(i+1).padStart(2,'0')+' / '+t.name);item.append(title);const grid=el('div');grid.className='fields';for(const [key,label,max,multi] of [['name','Имя',40],['level','Уровень английского',180],['experience','Опыт',180],['education','Образование',180],['style','Стиль преподавания',180,true],['specialization','Специализация',180,true],['students','Уровни учеников',180,true]])field(grid,t,key,label,max,multi);item.append(grid);root.append(item);});}
+const skins=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
+function thumb(skin){
+  const img=el('img');img.alt='';img.src='/team-fast/team-'+skins[skin]+'-480.webp';return img;
+}
+function renderTeachers(openId){
+  const root=$('teachers'),all=data.teachers;
+  for(const t of all){t.skin??=t.id;t.visible??=true}
+  const shown=all.filter(t=>t.visible);
+  $('teachers-tab').textContent='Преподаватели / '+shown.length;
+  root.replaceChildren();
+  const head=el('div'),select=el('select'),lineup=el('div');
+  head.className='top roster-head';lineup.className='lineup';
+  head.append(el('h2','Команда на главной'));
+  const label=el('label','Количество ');
+  for(let n=1;n<=all.length;n++)select.add(new Option(n,n,false,n===shown.length));
+  label.append(select);head.append(label);
+  root.append(head,lineup,el('p','Нажмите на персонажа, чтобы изменить анкету или образ. Скрытые анкеты сохраняются.'));
+  function change(id,message){
+    dirty=true;renderTeachers(id);status(message||'Изменения появятся на сайте после сохранения.');
+  }
+  select.onchange=()=>{
+    const order=[...shown,...all.filter(t=>!t.visible)];
+    order.forEach((t,i)=>t.visible=i<Number(select.value));
+    change();
+  };
+  function action(text,fn){
+    const button=el('button',text);button.type='button';button.onclick=fn;return button;
+  }
+  function move(t,by){
+    const other=shown[shown.indexOf(t)+by];
+    if(!other)return;
+    const i=all.indexOf(t),j=all.indexOf(other);
+    [all[i],all[j]]=[other,t];change(t.id);
+  }
+  for(const t of [...shown,...all.filter(t=>!t.visible)]){
+    const pos=shown.indexOf(t);
+    const item=el('details'),summary=el('summary'),title=el('span',t.name);
+    item.className='item teacher';item.open=t.id===openId;
+    summary.append(thumb(t.skin),title,el('small',t.visible?'№ '+(pos+1):'Скрыт'));
+    item.append(summary);root.append(item);
+    const caption=el('span',t.name);
+    if(t.visible){
+      const pick=action('',()=>{item.open=true;item.scrollIntoView({block:'start'});summary.focus({preventScroll:true})});
+      pick.append(thumb(t.skin),caption);lineup.append(pick);
+    }
+    const bar=el('div');bar.className='teacher-actions';
+    if(t.visible){
+      const earlier=action('← Раньше',()=>move(t,-1)),later=action('Позже →',()=>move(t,1));
+      earlier.disabled=!pos;later.disabled=pos===shown.length-1;bar.append(earlier,later);
+    }
+    const toggle=action(t.visible?'Скрыть':'Показать на главной',()=>{t.visible=!t.visible;change(t.id)});
+    toggle.disabled=t.visible&&shown.length===1;
+    bar.append(toggle);item.append(bar,el('h3','Персонаж'));
+    const choices=el('div');choices.className='skins';item.append(choices);
+    skins.forEach((slug,i)=>{
+      const owner=all.find(x=>x.skin===i);
+      const pick=action('',()=>{
+        if(t.skin===i)return;
+        if(owner){
+          if(owner.visible&&!confirm('Обменять персонажей у «'+t.name+'» и «'+owner.name+'»?'))return;
+          owner.skin=t.skin;
+        }
+        t.skin=i;change(t.id);
+      });
+      const text=i===t.skin?'Выбран':owner?.visible?owner.name:'Свободен';
+      pick.setAttribute('aria-pressed',String(i===t.skin));
+      pick.title='Образ '+(i+1)+' · '+text;
+      pick.setAttribute('aria-label',pick.title);
+      pick.append(thumb(i),el('span',text));choices.append(pick);
+    });
+    const grid=el('div');grid.className='fields';
+    for(const [key,text,max,multi] of [['name','Имя',40],['level','Уровень английского',180],['experience','Опыт',180],['education','Образование',180],['style','Стиль преподавания',180,true],['specialization','Специализация',180,true],['students','Уровни учеников',180,true]]){
+      const input=field(grid,t,key,text,max,multi);
+      input.oninput=()=>{status('');if(key==='name')title.textContent=caption.textContent=input.value};
+    }
+    item.append(grid);
+  }
+}
 function renderReviews(openId){
   const root=$('review-list');
   root.replaceChildren();
@@ -68,6 +145,8 @@ $('add').onclick=()=>{
   dirty=true;status('');renderReviews(id);
 };
 $('save').onclick=async()=>{
+  const invalid=data.teachers.find(t=>!t.name.trim());
+  if(invalid){tab(true);renderTeachers(invalid.id);$('teachers').querySelector('[open] input').focus();status('Укажите имя преподавателя.');return}
   const empty=data.reviews.find(r=>!r.text.trim()&&!r.image);
   if(empty){tab(false);renderReviews(empty.id);status('Введите текст отзыва или добавьте изображение.');return}
   if(new Blob([JSON.stringify(data)]).size>4300000){status('Общий размер данных слишком большой. Уменьшите изображения.');return}

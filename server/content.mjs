@@ -19,7 +19,7 @@ let queue=Promise.resolve();
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost').pathname;
  try{
- if(req.method==='GET'&&url==='/api/content')return send(res,200,{teachers:data.teachers,reviews:data.reviews.filter(r=>r.visible)});
+ if(req.method==='GET'&&url==='/api/content')return send(res,200,{teachers:data.teachers.filter(t=>t.visible!==false),reviews:data.reviews.filter(r=>r.visible)});
  if(!url.startsWith('/api/admin/'))return send(res,404,{error:'Not found'});
  if(req.method!=='GET'&&(req.headers['x-vedrushaa-admin']!=='1'||!req.headers['content-type']?.startsWith('application/json')))return send(res,403,{error:'Forbidden'});
  if(url==='/api/admin/login'&&req.method==='POST'){

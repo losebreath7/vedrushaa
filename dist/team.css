@@ -50,7 +50,7 @@
 #gallery .team-person img{width:100%;height:100%;object-fit:contain;display:block}
 #gallery .people:has(.team-person:hover) .team-person:not(:hover){opacity:1}
 #gallery .team-person:hover{scale:none}
-#gallery .team-person[data-person="2"] img{transform:scaleX(-1)}
+#gallery .team-person[data-skin="2"] img{transform:scaleX(-1)}
 #gallery .team-person[data-person="0"]{--sx:3.906250%;--sy:19.222222%;--sw:29.062500%;--sh:82.666667%;--ex:13.385417%;--ey:5.111111%;--ew:17.395833%;--eh:49.555556%;z-index:3}
 #gallery .team-person[data-person="1"]{--sx:33.489583%;--sy:23.333333%;--sw:30.104167%;--sh:85.555556%;--ex:36.354167%;--ey:6.333333%;--ew:16.614583%;--eh:47.222222%;z-index:5}
 #gallery .team-person[data-person="2"]{--sx:57.500000%;--sy:25.666667%;--sw:27.708333%;--sh:88.666667%;--ex:59.427083%;--ey:8.111111%;--ew:14.531250%;--eh:46.555556%;z-index:1}
@@ -167,4 +167,21 @@
 }
 @media(max-width:700px){
  #gallery[data-team-mode="cards"] .team-profile .team-book{left:0;position:static;margin-top:calc(16 * var(--team-u))}
+}
+
+#gallery .team-profile.solo .team-controls{justify-content:center}
+#gallery .team-controls button[hidden]{display:none!important}
+#gallery .team-profile .team-copy{overflow-wrap:anywhere;overscroll-behavior:contain}
+#gallery .team-profile .team-meta{white-space:normal;flex-wrap:wrap;column-gap:.45em}
+#gallery .team-profile .team-meta b{min-width:0}
+#gallery .team-profile .team-neo[hidden],#gallery .team-profile .team-meta[hidden]{display:none}
+@media(min-width:701px) and (orientation:portrait){
+ #gallery .people.custom-roster{display:block;position:absolute;inset:0;width:100%;height:100%}
+ #gallery .people.custom-roster .team-person{position:absolute;left:var(--mx);top:var(--my);width:var(--mw);height:var(--mh)}
+}
+@media(min-width:701px){
+ #gallery[data-team-mode="cards"] .team-profile .team-copy{max-height:56%;overflow-y:auto}
+}
+@media(max-width:700px){
+ #gallery[data-team-mode="cards"] .team-profile .team-copy{max-height:34%;overflow-y:auto}
 }

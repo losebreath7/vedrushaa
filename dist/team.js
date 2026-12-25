@@ -17,7 +17,7 @@
   function phoneURL(index){
     const width=Math.min(innerWidth*.417,innerHeight*.89);
     const size=innerWidth>700 && width*devicePixelRatio>960 ? 1600 : 960;
-    return 'team-fast/team-phone-'+phoneSlugs[index]+'-'+size+'.webp';
+    return 'team-fast/team-phone-'+phoneSlugs[skinAt(index)]+'-'+size+'.webp';
   }
   function portraitURL(index){
     const img=buttons[index].querySelector('img');
@@ -25,9 +25,11 @@
   }
   let content = null;
   function renderDetails(index){
-    const t=content?.teachers?.find(t=>t.id===index);
+    const t=content?.teachers?.[index];
     if(!t)return;
     name.textContent=t.name;
+    figure.alt=t.name;
+    copy.scrollTop=0;
     const meta=neo.querySelector('.team-meta'), desc=neo.querySelector('p');
     meta.replaceChildren();
     [t.experience,t.education,t.level].filter(Boolean).forEach((value,i)=>{
@@ -41,12 +43,65 @@
     });
     neo.hidden=!meta.childElementCount&&!desc.textContent;
   }
-  fetch('/api/content',{cache:'no-store',signal:AbortSignal.timeout(4000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
-    if(!Array.isArray(data.teachers))return;
-    content=data;
-    data.teachers.forEach(t=>{if(buttons[t.id]&&typeof t.name==='string'){names[t.id]=t.name;buttons[t.id].setAttribute('aria-label',t.name);}});
-    if(!profile.hidden)renderDetails(active);
-  }).catch(()=>{});
+  // Keep the original eight cut-outs and their associated media together.
+  const pool=buttons.slice();
+  pool.forEach((b,i)=>b.dataset.skin=i);
+  const skinAt=i=>Number(buttons[i].dataset.skin);
+  function numberLabel(){
+    return [active+1,buttons.length].map(n=>String(n).padStart(2,'0')).join(' / ');
+  }
+  function position(button,i,n){
+    button.dataset.person=i;
+    if(n===8)return;
+    const rows=n<=4?1:2,cols=Math.ceil(n/rows);
+    const row=Math.floor(i/cols),col=i%cols;
+    const len=Math.min(cols,n-row*cols);
+    const pitch=Math.min(34,94/cols),w=Math.min(pitch-1,rows===1?38:20);
+    const x=50+(col-(len-1)/2)*pitch+(rows===2&&len===cols&&n%2===0?(row?-3:3):0);
+    const h=rows===1?80:44,y=rows===1?11+(i%2)*3:6+row*45;
+    const mobileRows=n===1?1:Math.max(2,Math.ceil(n/2));
+    const mobileCols=n<=2?1:2,mrow=Math.floor(i/mobileCols);
+    const lastSolo=n%2&&i===n-1;
+    const mw=n<=2?83:45,mh=89/mobileRows;
+    const mx=mobileCols===1||lastSolo?50:(i%2?73:27)+(mrow%2?-3:3);
+    const values={ex:x-w/2,ey:y,ew:w,eh:h,sx:50+(x-50)*.72-w*.7,sy:row?38:18+(i%2)*5,
+      sw:w*1.4,sh:rows===1?100:75,mx:mx-mw/2,my:8+mh*mrow,mw,mh:mh-1};
+    for(const [k,v] of Object.entries(values))button.style.setProperty('--'+k,v+'%');
+  }
+  let pending=null,loading=false;
+  function applyRoster(list){
+    if(!profile.hidden||transitioning){pending=list;return}
+    pending=null;
+    if(JSON.stringify(content?.teachers)===JSON.stringify(list))return;
+    const nextButtons=list.map(t=>pool[t.skin??t.id]);
+    if(!list.length||nextButtons.includes(undefined)||new Set(nextButtons).size!==list.length)return;
+    content={teachers:list};
+    active=requestedIndex=0;
+    names.splice(0,names.length,...list.map(t=>t.name));
+    buttons.splice(0,buttons.length,...nextButtons);
+    buttons.forEach((b,i)=>{
+      b.removeAttribute('style');
+      position(b,i,list.length);
+      b.setAttribute('aria-label',names[i]);
+    });
+    people.replaceChildren(...buttons);
+    people.classList.toggle('custom-roster',list.length!==8);
+    prev.hidden=next.hidden=list.length===1;
+    profile.classList.toggle('solo',list.length===1);
+    lastScene=null;warmTeam(window.vedrushaaScenes?.id);
+    schedule();
+  }
+  async function refreshTeachers(){
+    if(loading||document.hidden)return;
+    loading=true;
+    try{
+      const response=await fetch('/api/content',{cache:'no-store'});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(Array.isArray(data.teachers))applyRoster(data.teachers.filter(t=>t.visible!==false));
+    }catch{/* Leave the last working lineup in place when offline. */}
+    finally{loading=false}
+  }
   let art=phone.querySelector('.team-phone-art');
   async function prepareImage(template,src){
     const image=new Image();
@@ -133,7 +188,7 @@
   }
 
   // Inactive scenes are display:none, so viewport-based lazy loading alone is too late.
-  const portraits=buttons.map(button=>button.querySelector('img'));
+
   const warmArt=new Map();
   function warmImage(url){
     if(warmArt.has(url))return;
@@ -153,7 +208,8 @@
     if(lastScene===id)return;
     lastScene=id;
     if(!['journal','feedback','gallery','money'].includes(id))return;
-    for(const image of portraits){
+    for(const button of buttons){
+      const image=button.querySelector('img');
       image.fetchPriority=id==='gallery'?'high':id==='journal'?'low':'auto';
       image.loading='eager';
       if(id!=='journal')image.decode().catch(()=>{});
@@ -171,6 +227,8 @@
   buttons.forEach((button,index)=>{
     if(!withVideo)return;
     const hint=()=>{
+      index=buttons.indexOf(button);
+      if(index<0)return;
       warmCard(index);
       if(!navigator.connection?.saveData)prepareVideo(index);
     };
@@ -279,7 +337,7 @@
     const target=(index+names.length)%names.length;
     mobileVideoRequest++;profileRequest++;cancel();video.pause();
     active=requestedIndex=target;transitioning=false;
-    name.textContent=names[active];profile.dataset.person=String(active);
+    name.textContent=names[active];profile.dataset.person=String(skinAt(active));
     const preview=portraitURL(target);
     figure.src=preview;
     // Keep the decoded thumbnail until the larger card image is ready.
@@ -290,7 +348,7 @@
         if(token===profileRequest && !profile.hidden)figure.src=large;
       }).catch(()=>{});
     }
-    neo.hidden=active!==1;renderDetails(active);count.textContent=String(active+1).padStart(2,'0')+' / 08';
+    neo.hidden=active!==1;renderDetails(active);count.textContent=numberLabel();
     people.hidden=true;profile.hidden=false;setMobileMode('card');
     animate(figure,innerWidth);
     // Warm the next state without making the first card wait for video.
@@ -323,12 +381,12 @@
       // Swap content only while the outgoing elements are outside the viewport.
       active=target;
       name.textContent=names[active];
-      profile.dataset.person=String(active);
+      profile.dataset.person=String(skinAt(active));
       if(nextArt){art.replaceWith(nextArt);art=nextArt;}
       figure.replaceWith(nextFigure);
       figure=nextFigure;
       neo.hidden=active!==1;renderDetails(active);
-      count.textContent=String(active+1).padStart(2,'0')+'/08';
+      count.textContent=numberLabel();
       people.hidden=true;profile.hidden=false;
       cancel();
       const incoming=slideCard(true,first);
@@ -357,16 +415,20 @@
     requestedIndex=active;
     cancel();video.pause();
     profile.hidden=true;people.hidden=false;stopTimer();entered=true;reveal(true);
+    if(pending)applyRoster(pending);
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }
   buttons.forEach((button,i)=>button.addEventListener('click',event=>{
     const keyboard=event.detail===0;
-    show(i).then(()=>{
+    show(buttons.indexOf(button)).then(()=>{
       if(profile.hidden || (!withVideo && !keyboard))return;
       (withVideo && mobileProfile.matches ? mobileVideoButton : overview)?.focus({preventScroll:true});
     });
   }));
+  refreshTeachers();
+  document.addEventListener('visibilitychange',refreshTeachers);
+  setInterval(refreshTeachers,60000);
   prev.addEventListener('click',()=>show(requestedIndex-1));
   next.addEventListener('click',()=>show(requestedIndex+1));
   overview.addEventListener('click',back);

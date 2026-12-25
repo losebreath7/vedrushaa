@@ -124,7 +124,7 @@ const fileNotes = [
     ['A2 / Кейт','Говорю, но хромает<br>грамматика','Вт / Чт — 14:00','до 6 человек','600 $',''],
     ['B2 / Кейт','Говорю свободно,<br>нужна практика','Вт / Пт — 12:00','до 6 человек','600 $','']
   ].map(([name,desc,time,size,price,extra])=>'<div><b>'+name+'</b><p class="group-desc">'+desc+'</p><p>'+time+'</p><p>'+size+'</p><strong class="price">'+price+'</strong><p>'+extra+'</p></div>').join('')+'</div>',
-  '<p class="team-description">Индивидуальные занятия с преподавателем, которого Кейт отобрала лично.<br>Программа под твои интересы и цели.</p><div class="pricing-grid packages">'+[
+  '<p class="team-description"><b style="display:block;font-size:1.16em;margin-bottom:.5em">С Максимом — 6&nbsp;000 ₽ за урок</b>Пакеты с другими преподавателями</p><div class="pricing-grid packages">'+[
     ['12 занятий','3 700 ₽','44 400 ₽'],['24 занятия','3 230 ₽','77 520 ₽'],['50 занятий','3 100 ₽','155 000 ₽'],['100 занятий','2 900 ₽','290 000 ₽']
   ].map(([name,price,total])=>'<div><b>'+name+'</b><strong class="price">'+price+'</strong><p>за занятие</p><p class="package-total">'+total+' за пакет</p></div>').join('')+'</div>'
 ];

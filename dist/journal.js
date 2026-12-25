@@ -13,26 +13,27 @@ const pages = titles.map((alt, index) => ({
   src: new URL('journal-v2-' + String(index + 1).padStart(2, '0') + '.webp', import.meta.url).href
 }));
 
+// Insert a complete spread immediately before the back cover.
+pages.splice(-1, 0, ...['left','right'].map((side,i)=>({
+  src:new URL('journal-diploma-'+side+'.svg',import.meta.url).href,
+  alt:'Диплом бакалавра МПГУ · '+(i?'Педагогическое образование':'Екатерина Ведерникова')
+})));
+
 const mobile = matchMedia('(max-width:700px)');
 const section = document.querySelector('#journal');
 let book, pending = false, importPromise, importAttempt = 0;
-let readySignal = false, coverLoaded = false, retryTimer;
-const cover = mount.parentElement.querySelector('.journal-loading');
-// Keep the cover outside the library-owned mount; initialization may replace its children.
-cover.loading='eager';cover.fetchPriority='high';
-let readyFrame=0;
-function showFallback(){delete mount.dataset.journalReady;cancelAnimationFrame(readyFrame);}
-
-function syncReady() {
-  if (readySignal && coverLoaded) {
-    cancelAnimationFrame(readyFrame);
-    readyFrame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      const rendered=mount.querySelector('[data-leafthrough][data-state="ready"]');
-      if(rendered && !rendered.hasAttribute('data-plain') && book?.canvas?.width>1 && book.canvas.height>1 && book.canvas.getBoundingClientRect().width>1 && book.canvas.getBoundingClientRect().height>1) mount.dataset.journalReady='';
-    }));
-  }
+let retryTimer, readyFrame;
+function syncReady(){
+  cancelAnimationFrame(readyFrame);
+  readyFrame=requestAnimationFrame(()=>{
+    const reader=mount.querySelector('[data-leafthrough]');
+    if(!reader||!mount.clientWidth||!mount.clientHeight)return;
+    if(reader.hasAttribute('data-plain')||
+      (reader.dataset.state==='ready'&&book?.canvas?.width>1&&book.canvas.height>1)){
+      mount.dataset.journalReady='';
+    }
+  });
 }
-function ready() { readySignal = true; syncReady(); }
 function loadReader() {
   if (!importPromise) {
     const url = './vendor/leafthrough-0.1.8.js?v=safari-composite1' +
@@ -44,7 +45,6 @@ function loadReader() {
   return importPromise;
 }
 function warmJournal() {
-  if (cover) cover.loading = 'eager';
   loadReader().catch(() => {});
 }
 function retryJournal() {
@@ -101,16 +101,17 @@ async function openJournal() {
       pages, label: 'Vedrushaa — The Method Issue',
       layout: mobile.matches ? 'single' : 'auto',
       pageAspect: 1377 / 1000, loop: false, preload: 1, maxPixelRatio: 1.75,
-      paper: { showThrough: 0.015 }, onReady: ready,
-      onPageLoad: index => { if (index === 0) { coverLoaded = true; syncReady(); } },
-      onError: () => { showFallback(); retryJournal(); }
+      paper: { showThrough: 0.015 }, onReady: syncReady,
+      onPageLoad: syncReady, onPageChange: syncReady,
+      onError: retryJournal
     });
+    syncReady();
     book.canvas?.addEventListener('webglcontextlost', () => {
-      showFallback();
-      readySignal = false;
+      cancelAnimationFrame(readyFrame);
+      delete mount.dataset.journalReady;
     });
     book.canvas?.addEventListener('webglcontextrestored', () => {
-      requestAnimationFrame(() => { readySignal = true; book.layoutBox(); syncReady(); });
+      requestAnimationFrame(() => { book.layoutBox(); syncReady(); });
     });
     addMobileInput();
     mobile.addEventListener('change',()=>book.update({layout:mobile.matches?'single':'auto'}));

@@ -25,7 +25,7 @@ html.menu-open #site-nav #menu{color:#fff;mix-blend-mode:normal}
 @media(max-width:700px),(orientation:portrait){
 #links .menu-items{left:5%;top:13%;width:90%;height:62%}
 #site-nav #links .menu-items a{white-space:normal;font-size:clamp(17px,4.6vw,32px);gap:10px}
-#links .menu-portrait{left:20%;top:49%;width:80%;height:51%;opacity:.4}
+#links .menu-portrait{display:none}
 }
 @media(prefers-reduced-motion:reduce){#site-nav #links,#site-nav #links .menu-items a,#links .menu-portrait{transition:none!important}}
 

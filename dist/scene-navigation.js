@@ -143,7 +143,8 @@
   let wheelLast=-Infinity,wheelUsed=false,wheelDistance=0,wheelLocal=false;
   window.addEventListener('wheel',e=>{
     if(blocked()||e.ctrlKey||!e.deltaY)return;
-    const now=performance.now();
+    // Rendering the journal can delay dispatch without a pause in the gesture.
+    const now=e.timeStamp;
     if(now-wheelLast>240){
       wheelUsed=false;wheelDistance=0;
       wheelLocal=Math.abs(e.deltaX)>Math.abs(e.deltaY)||localInput(e.target)||localScroll(e.target,Math.sign(e.deltaY));

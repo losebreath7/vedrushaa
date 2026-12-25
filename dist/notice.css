@@ -1,0 +1,15 @@
+#site-footer a.footer-privacy{pointer-events:auto;letter-spacing:normal;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:5px 0;color:#aaa}
+#site-footer a.footer-privacy:hover{color:white}
+@media(max-width:700px){#site-footer a.footer-privacy{top:max(89%,calc(84.38% + 24px))}}
+@media(max-width:700px) and (max-height:620px){#site-footer a.footer-privacy{top:calc(81% + 22px)}}
+#cookie-note[hidden],.menu-open #cookie-note,body:has(#intro:not([hidden])) #cookie-note{display:none}
+#cookie-note{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10001;width:min(338px,calc(100vw - 32px));background:#f4f1e9;color:#101010;border:1.5px solid;border-radius:16px;box-shadow:3px 4px 0 #111;padding:16px 18px;font:400 14px/1.35 "Story Inter",Arial,sans-serif;text-align:left;letter-spacing:normal}
+#cookie-note strong{display:flex;align-items:center;gap:8px;font-size:23px;line-height:1;font-weight:900;letter-spacing:-.05em}
+#cookie-note svg{width:26px;height:26px;transform:rotate(-12deg)}
+#cookie-note p{margin:9px 0 13px}
+#cookie-note a{display:inline-block;color:#b31010;text-decoration:underline;text-underline-offset:2px}
+#cookie-note div{display:flex;gap:8px}
+#cookie-note button{flex:1;padding:0 4px;height:40px;border:1px solid #111;border-radius:40px;font:700 13px "Story Inter",Arial,sans-serif;color:#111;letter-spacing:normal;background:transparent}
+#cookie-note button:first-child{background:#cc1515;color:#fff;border-color:#cc1515}
+@media(hover:hover){#cookie-note button:hover{background:#111;border-color:#111;color:#fff}}
+@media(max-width:420px),(max-height:460px){#cookie-note{padding:12px 14px;font-size:13px}#cookie-note p{margin:6px 0 10px}}

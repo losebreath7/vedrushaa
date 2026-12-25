@@ -111,14 +111,14 @@ const style = document.createElement('style'); style.textContent=css+staticCSS; 
     const folder=make('div','mp-folder');folder.dataset.index=String(i);folder.style.zIndex=String(2+i*2);folder.style.color=s.ink;
     const slot=make('div','mp-slot'),paper=make('article','mp-sheet'),visible=make('div','mp-visible');paper.id='mp-paper-'+i;paper.inert=true;paper.setAttribute('aria-hidden','true');
     const meta=make('div','mp-meta');meta.append(make('span','','VEDRUSHAA SCHOOL'),make('span','','FILE 0'+(i+1)));
-    const title=make('h3','mp-title',fileTitles[i]),copy=make('div','mp-copy');copy.innerHTML=pricingRubles(fileNotes[i]);
-    for(const node of copy.querySelectorAll('[class]'))node.className=node.className.split(/\s+/).map(c=>c==='pricing-ruble'?c:'mp-'+c).join(' ');
+    const title=make('h3','mp-title',fileTitles[i]),copy=make('div','mp-copy');copy.innerHTML=pricingCurrency(fileNotes[i]);
+    for(const node of copy.querySelectorAll('[class]'))node.className=node.className.split(/\s+/).map(c=>'mp-'+c).join(' ');
     for(const br of copy.querySelectorAll('.mp-group-desc br'))br.replaceWith(' ');
     const schedule=fileTerms[i].find(t=>t==='расписание по мск');
     if(schedule)copy.prepend(make('span','mp-schedule',schedule));
     const bottom=make('div','mp-bottom'),terms=make('div','mp-terms');
     for(const term of fileTerms[i].filter(t=>t!==schedule)){
-      const span=make('span','');span.innerHTML=pricingRubles(term);terms.append(span);
+      const span=make('span','');span.textContent=pricingCurrency(term);terms.append(span);
     }
     const book=make('a','mp-book','Запись');book.insertAdjacentHTML('beforeend',"<svg class=\"ui-arrow\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 19 19 5M8 5h11v11\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>");book.href='https://t.me/pizdatiy_english_bot';book.target='_blank';book.rel='noopener';bottom.append(terms,book);
     visible.append(meta,title,copy,bottom);paper.append(visible);slot.append(paper);

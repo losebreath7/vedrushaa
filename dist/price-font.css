@@ -1,0 +1,22 @@
+/* Inter, SIL Open Font License — story-font/Inter-OFL.txt */
+@font-face {
+  font-family: "Price Inter";
+  src: url("story-font/inter-price-400.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Price Inter";
+  src: url("story-font/inter-price-700.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+#money .file .folder-paper :is(.paper-copy,.mp-copy,.paper-terms,.mp-terms),
+#money .file .folder-paper :is(.paper-copy,.paper-terms) *,
+#money .mp-folder .mp-sheet :is(.mp-copy,.mp-terms),
+#money .mp-folder .mp-sheet :is(.mp-copy,.mp-terms) *,
+#pricing :is(label,input,select,textarea,output),
+#teachers label:has(input[name="lessonPrice"]),
+#teachers input[name="lessonPrice"] {
+  font-family: "Price Inter", Inter, Arial, sans-serif;
+}

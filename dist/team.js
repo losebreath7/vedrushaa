@@ -159,9 +159,7 @@
     const minutes=n=>units(n,['минута','минуты','минут']);
     function money(node,amount,currency,suffix=''){
       const value=amount.toLocaleString('ru-RU',{maximumFractionDigits:2}).replace(/^(\d)(\d{3})(?=,|$)/,'$1 $2');
-      const sign=document.createElement('span');
-      sign.className='pricing-ruble';sign.textContent=currency;
-      node.replaceChildren(value+' ',sign,suffix);
+      node.textContent=value+' '+currency+suffix;
     }
     for(const mobile of [false,true]){
       const prefix=mobile?'#mp-paper-':'#pricing-paper-';
@@ -182,7 +180,7 @@
             desc.style.whiteSpace=mobile?'normal':'pre-line';
             time.textContent=g.schedule;
             size.textContent='до '+units(g.limit,['человека','человек','человек']);
-            money(price,g.price,g.currency);extra.textContent=g.extra;
+            money(price,g.price,g.currency);extra.textContent=pricingCurrency(g.extra);
           });
         }
         if(i===3){

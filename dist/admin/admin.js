@@ -3,7 +3,20 @@ import {drawReview} from '../paper-crumple/src/layout.js';
 const $=id=>document.getElementById(id);
 let token='',data=null,dirty=false;
 function status(s){$('status').textContent=s;}
-async function api(url,method='GET',body){const r=await fetch('/api/admin/'+url,{method,headers:{'Content-Type':'application/json','X-Vedrushaa-Admin':'1',Authorization:'Bearer '+token},...(body===undefined?{}:{body:JSON.stringify(body)})});let b;try{b=await r.json();}catch{throw Error('API недоступен');}if(!r.ok)throw Error(b.error||'Ошибка');return b;}
+const standalone=document.documentElement.dataset.storage==='php';
+async function api(url,method='GET',body){
+  const headers={'Content-Type':'application/json','X-Vedrushaa-Admin':'1'};
+  if(!standalone)headers.Authorization='Bearer '+token;
+  const endpoint=standalone?'/school.php?action='+url:'/api/admin/'+url;
+  const r=await fetch(endpoint,{
+    method:standalone&&method==='PUT'?'POST':method,headers,cache:'no-store',
+    ...(body===undefined?{}:{body:JSON.stringify(body)})
+  });
+  let b;
+  try{b=await r.json()}catch{throw Error('API недоступен')}
+  if(!r.ok)throw Error(b.error||'Ошибка');
+  return b;
+}
 function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x;}
 function field(parent,obj,key,title,max,multi=false){const label=el('label',title),input=el(multi?'textarea':'input');input.value=obj[key]||'';input.maxLength=max;input.addEventListener('input',()=>{obj[key]=input.value;dirty=true;});label.append(input);parent.append(label);return input;}
 const skins=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona',
@@ -203,7 +216,75 @@ function tab(value){
 }
 $('pricing-tab').onclick=()=>tab('pricing');
 $('teachers-tab').onclick=()=>tab(true);$('reviews-tab').onclick=()=>tab(false);
-$('login-form').onsubmit=async e=>{e.preventDefault();if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)){status('Для входа нужен HTTPS или локальный SSH-туннель.');return;}try{token=(await api('login','POST',{password:$('password').value})).token;$('password').value='';data=await api('content');renderTeachers();renderReviews();renderPricing();tab(location.hash==='#pricing'?'pricing':location.hash!=='#reviews');$('login').hidden=true;$('editor').hidden=false;$('logout').hidden=false;status('');}catch(e){status(e.message);}};
+function showEditor(){
+  renderTeachers();renderReviews();renderPricing();
+  tab(location.hash==='#pricing'?'pricing':location.hash!=='#reviews');
+  $('login').hidden=true;$('editor').hidden=false;$('logout').hidden=false;
+}
+const login=$('login-form');
+if(standalone){
+  login.querySelector('button').disabled=true;
+  api('status').then(({setup})=>{
+    if(setup){
+      const label=el('label','Код из файла activation.txt');
+      const code=el('input');code.type='password';code.id='activation';code.required=true;code.autocomplete='off';
+      label.append(code);login.prepend(label);
+      $('password').parentElement.firstChild.textContent='Новый пароль, минимум 16 символов';
+      $('password').autocomplete='new-password';
+      login.querySelector('button').textContent='Создать пароль и войти';
+    }
+    login.querySelector('button').disabled=false;
+  }).catch(e=>status(e.message));
+}
+login.onsubmit=async e=>{
+  e.preventDefault();
+  if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)){status('Для входа нужен HTTPS или локальный SSH-туннель.');return}
+  try{
+    const auth=await api('login','POST',{password:$('password').value,activation:$('activation')?.value});
+    token=auth.token||'';login.reset();
+    if($('activation')){
+      $('activation').parentElement.remove();$('password').parentElement.firstChild.textContent='Пароль';
+      $('password').autocomplete='current-password';login.querySelector('button').textContent='Войти';
+    }
+    data=await api('content');dirty=false;showEditor();status('');
+  }catch(e){status(e.message)}
+};
+const actions=$('editor').querySelector('nav');
+const backup=el('button','Экспорт JSON');
+actions.append(backup);
+backup.onclick=async()=>{
+  if(dirty){status('Сначала сохраните изменения.');return}
+  try{
+    const {teachers,reviews,pricing}=await api('content');
+    const link=el('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({teachers,reviews,pricing})],{type:'application/json'}));
+    link.download='vedrushaa-'+new Date().toISOString().slice(0,10)+'.json';
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    status('В копию входят все анкеты, отзывы и прайс. Храните её в закрытой папке.');
+  }catch(e){status(e.message)}
+};
+if(standalone){
+  const restore=el('button','Импорт JSON'),file=el('input');
+  file.type='file';file.accept='.json';file.hidden=true;actions.append(restore,file);
+  restore.onclick=()=>{
+    if(dirty){status('Сначала сохраните изменения.');return}
+    file.value='';file.click();
+  };
+  file.onchange=async()=>{
+    const source=file.files[0];if(!source)return;
+    $('editor').inert=true;$('logout').disabled=true;
+    try{
+      if(source.size>4300000)throw Error('Размер файла превышает 4,3 МБ.');
+      const {teachers,reviews,pricing}=JSON.parse(await source.text());
+      if(!Array.isArray(teachers)||!Array.isArray(reviews)||!pricing)throw Error('Выберите файл из раздела «Экспорт JSON».');
+      if(!confirm('Заменить текущие данные сайта? Анкет в копии — '+teachers.length+', отзывов — '+reviews.length+'. Прайс также будет заменён.'))return;
+      await api('content','PUT',{teachers,reviews,pricing,version:data.version});
+      data=await api('content');showEditor();status('Данные перенесены.');
+    }catch(e){status(e.message)}
+    finally{$('editor').inert=false;$('logout').disabled=false}
+  };
+}
+
 $('add').onclick=()=>{
   if(data.reviews.length>=50){status('Максимум 50 отзывов');return}
   const id=crypto.randomUUID();
@@ -235,5 +316,5 @@ $('save').onclick=async()=>{
   }catch(e){status(e.message)}
   finally{$('editor').inert=false;$('logout').disabled=false}
 };
-$('logout').onclick=async()=>{if(dirty&&!confirm('Несохранённые изменения пропадут. Выйти?'))return;try{await api('logout','POST',{});}catch{}token='';data=null;dirty=false;$('editor').hidden=true;$('logout').hidden=true;$('login').hidden=false;status('');};
+$('logout').onclick=async()=>{if(dirty&&!confirm('Несохранённые изменения пропадут. Выйти?'))return;try{await api('logout','POST',{});}catch(e){if(standalone){status('Выход не подтверждён. Закройте браузер.');return}}token='';data=null;dirty=false;$('editor').hidden=true;$('logout').hidden=true;$('login').hidden=false;status('');};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});

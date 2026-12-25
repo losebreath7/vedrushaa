@@ -50,6 +50,35 @@
   function numberLabel(){
     return [active+1,buttons.length].map(n=>String(n).padStart(2,'0')).join(' / ');
   }
+  // Depth follows each cut-out's current vertical position, even mid-transition.
+  // Read all positions before writing layers; equal heights keep the roster order.
+  let depthFrame=0;
+  const moving=new Set();
+  function updateDepth(){
+    depthFrame=0;
+    if(people.hidden||!people.getClientRects().length)return;
+    const order=buttons.map(b=>({b,y:b.getBoundingClientRect().top}));
+    order.sort((a,b)=>a.y-b.y).forEach(({b},i)=>{
+      const layer=String(i+1);
+      if(b.style.zIndex!==layer)b.style.zIndex=layer;
+    });
+    if(moving.size)queueDepth();
+  }
+  function queueDepth(){
+    if(!depthFrame)depthFrame=requestAnimationFrame(updateDepth);
+  }
+  function trackDepth(event){
+    if(event.propertyName!=='top'||!event.target.matches('.team-person'))return;
+    if(event.type==='transitionrun')moving.add(event.target);
+    else moving.delete(event.target);
+    queueDepth();
+  }
+  for(const type of ['transitionrun','transitionend','transitioncancel']){
+    people.addEventListener(type,trackDepth);
+  }
+  window.addEventListener('resize',queueDepth,{passive:true});
+  window.addEventListener('vedrushaa:scene-change',queueDepth);
+  queueDepth();
   function position(button,i,n){
     button.dataset.person=i;
     if(n===8)return;
@@ -84,7 +113,9 @@
       position(b,i,list.length);
       b.setAttribute('aria-label',names[i]);
     });
+    moving.clear();
     people.replaceChildren(...buttons);
+    queueDepth();
     people.classList.toggle('custom-roster',list.length!==8);
     prev.hidden=next.hidden=list.length===1;
     profile.classList.toggle('solo',list.length===1);
@@ -127,6 +158,7 @@
   let revealTimer=0, frame=0, entered=false;
   function reveal(open){
     people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
+    queueDepth();
   }
   function stopTimer(){clearTimeout(revealTimer);revealTimer=0;}
   function aligned(){

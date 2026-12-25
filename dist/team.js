@@ -55,6 +55,26 @@
     neo.hidden=!meta.childElementCount&&!desc.textContent;
   }
   // Keep the original eight cut-outs and their associated media together.
+  // Match the single-source cut-outs on phones. The old 25vw srcset hint
+  // is smaller than the 45vw two-column cells and the 83vw single column.
+  const phoneGrid=matchMedia('(max-width:700px)');
+  const responsive=buttons.map(b=>b.querySelector('img[srcset]')).filter(Boolean)
+    .map(img=>({img,src:img.getAttribute('src'),set:img.srcset,sizes:img.sizes}));
+  function syncGridImages(){
+    for(const {img,src,set,sizes} of responsive){
+      if(phoneGrid.matches){
+        img.removeAttribute('srcset');
+        img.removeAttribute('sizes');
+        img.src=src.replace('-480.webp','-960.webp');
+      }else{
+        img.sizes=sizes;
+        img.srcset=set;
+        img.src=src;
+      }
+    }
+  }
+  if(phoneGrid.matches)syncGridImages();
+  phoneGrid.addEventListener('change',syncGridImages);
   const pool=buttons.slice();
   // Extra skins are available independently of the eight teacher slots.
   for(let n=9;n<=16;n++){

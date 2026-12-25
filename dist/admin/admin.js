@@ -77,7 +77,7 @@ function renderTeachers(openId){
       pick.append(thumb(i),el('span',text));choices.append(pick);
     });
     const grid=el('div');grid.className='fields';
-    for(const [key,text,max,multi] of [['name','Имя',40],['level','Уровень английского',180],['experience','Опыт',180],['education','Образование',180],['style','Стиль преподавания',180,true],['specialization','Специализация',180,true],['students','Уровни учеников',180,true]]){
+    for(const [key,text,max,multi] of [['name','Имя',40],['level','Уровень английского',180],['experience','Опыт',180],['education','Образование',180],['about','О себе',300,true],['style','Стиль преподавания',300,true],['specialization','Специализация',180,true],['students','Уровни учеников',180,true],['results','Результаты учеников',300,true]]){
       const input=field(grid,t,key,text,max,multi);
       input.oninput=()=>{status('');if(key==='name')title.textContent=caption.textContent=input.value};
     }

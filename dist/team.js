@@ -38,9 +38,20 @@
     });
     meta.hidden=!meta.childElementCount;
     desc.replaceChildren();
-    [t.style,t.specialization,t.students].filter(Boolean).join('\n').split('\n').forEach((line,i)=>{
-      if(i)desc.append(document.createElement('br'));desc.append(document.createTextNode(line));
-    });
+    const extended=!!(t.about||t.results);
+    profile.classList.toggle('has-bio',extended);
+    for(const [text,label] of [[t.about,''],[t.style,''],[t.specialization,'Специализация'],[t.students,'Уровни учеников'],[t.results,'Результаты учеников']]){
+      if(!text)continue;
+      if(desc.childNodes.length)desc.append(document.createElement('br'));
+      const line=document.createElement('span');
+      if(label&&extended){
+        const heading=document.createElement('b');
+        heading.textContent=label+' · ';
+        line.append(heading);
+      }
+      line.append(document.createTextNode(text));
+      desc.append(line);
+    }
     neo.hidden=!meta.childElementCount&&!desc.textContent;
   }
   // Keep the original eight cut-outs and their associated media together.

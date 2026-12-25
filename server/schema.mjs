@@ -5,8 +5,8 @@ export function validate(d){
  const teachers=d.teachers.map(t=>{
    const skin=t.skin??t.id;
    if(!seed.teachers[t.id]||!Number.isInteger(t.id)||!Number.isInteger(skin)||!seed.teachers[skin])throw Error('Неизвестный персонаж');
-   const o={id:t.id,skin,visible:t.visible!==false};
-   for(const k of ['name','experience','education','level','style','specialization','students'])o[k]=str(t[k],k==='name'?40:180);if(!o.name)throw Error('Имя обязательно');return o;});
+   const o={id:t.id,skin,visible:t.visible!==false,about:str(t.about??'',300),results:str(t.results??'',300)};
+   for(const k of ['name','experience','education','level','style','specialization','students'])o[k]=str(t[k],k==='name'?40:k==='style'?300:180);if(!o.name)throw Error('Имя обязательно');return o;});
  if(!teachers.some(t=>t.visible)||['id','skin'].some(k=>new Set(teachers.map(t=>t[k])).size!==teachers.length))throw Error('Проверьте состав команды');
  const reviews=d.reviews.map(r=>{const image=str(r.image||'',1400000);if(image&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('Допустимы PNG, JPEG, WebP');const text=str(r.text||'',2000);if(!text&&!image)throw Error('Добавьте текст или изображение');return {id:str(r.id,64),author:str(r.author||'',60),text,image,mark:Array.isArray(r.mark)&&r.mark.length===5&&r.mark.slice(0,4).every(Number.isFinite)?[...r.mark.slice(0,4),!!r.mark[4]]:null,visible:r.visible===true};});
  if(new Set(reviews.map(r=>r.id)).size!==reviews.length)throw Error('Повтор ID');

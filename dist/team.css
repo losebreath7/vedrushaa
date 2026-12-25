@@ -185,3 +185,23 @@
 @media(max-width:700px){
  #gallery[data-team-mode="cards"] .team-profile .team-copy{max-height:34%;overflow-y:auto}
 }
+
+#gallery[data-team-mode="cards"] .has-bio .team-neo,
+#gallery[data-team-mode="cards"] .has-bio .team-meta{width:100%}
+#gallery[data-team-mode="cards"] .has-bio .team-meta{justify-content:flex-start;row-gap:.2em}
+#gallery[data-team-mode="cards"] .has-bio .team-neo p{color:#454442;white-space:pre-line}
+#gallery .has-bio .team-neo p>span{display:block}
+#gallery .has-bio .team-neo p>span+br{display:none}
+#gallery .has-bio .team-neo p>span~span{margin-top:.65em}
+#gallery .has-bio .team-neo p b{color:#191919}
+@media(min-width:701px){
+ #gallery[data-team-mode="cards"] .team-profile.has-bio .team-copy{top:48%;transform:translateY(-50%);left:51%;width:43%;max-height:80%}
+ #gallery[data-team-mode="cards"] .has-bio .team-name{font-size:4.15cqw;line-height:1}
+ #gallery[data-team-mode="cards"] .has-bio .team-neo{font-size:clamp(14px,1.08cqw,22px);line-height:1.28}
+}
+@media(max-width:700px){
+ #gallery[data-team-mode="cards"] .team-profile.has-bio .team-copy{top:8%;max-height:55%;touch-action:pan-y}
+ #gallery[data-team-mode="cards"] .has-bio .team-name{font-size:min(9vw,38px);line-height:1;white-space:normal}
+ #gallery[data-team-mode="cards"] .has-bio .team-neo{font-size:14px;line-height:1.24}
+ #gallery[data-team-mode="cards"] .team-profile.has-bio .team-figure{height:28%;bottom:8%}
+}

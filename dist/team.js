@@ -17,7 +17,7 @@
   function phoneURL(index){
     const width=Math.min(innerWidth*.417,innerHeight*.89);
     const size=innerWidth>700 && width*devicePixelRatio>960 ? 1600 : 960;
-    return 'team-fast/team-phone-'+phoneSlugs[skinAt(index)]+'-'+size+'.webp';
+    return 'team-fast/team-phone-'+(phoneSlugs[skinAt(index)]??phoneSlugs[0])+'-'+size+'.webp';
   }
   function portraitURL(index){
     const img=buttons[index].querySelector('img');
@@ -56,6 +56,19 @@
   }
   // Keep the original eight cut-outs and their associated media together.
   const pool=buttons.slice();
+  // Extra skins are available independently of the eight teacher slots.
+  for(let n=9;n<=16;n++){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='team-person';
+    const img=new Image();
+    img.alt='';
+    img.loading='lazy';
+    img.decoding='async';
+    img.dataset.src='team-fast/team-'+String(n).padStart(2,'0')+'-man.webp';
+    button.append(img);
+    pool.push(button);
+  }
   pool.forEach((b,i)=>b.dataset.skin=i);
   const skinAt=i=>Number(buttons[i].dataset.skin);
   function numberLabel(){
@@ -121,6 +134,8 @@
     buttons.splice(0,buttons.length,...nextButtons);
     buttons.forEach((b,i)=>{
       b.removeAttribute('style');
+      const img=b.querySelector('img');
+      if(img.dataset.src&&!img.src)img.src=img.dataset.src;
       position(b,i,list.length);
       b.setAttribute('aria-label',names[i]);
     });
@@ -267,7 +282,7 @@
     }
   }
   window.addEventListener('vedrushaa:scene-change',e=>warmTeam(e.detail.id));
-  buttons.forEach((button,index)=>{
+  pool.forEach((button,index)=>{
     if(!withVideo)return;
     const hint=()=>{
       index=buttons.indexOf(button);
@@ -462,7 +477,7 @@
     buttons.forEach((button,i)=>animate(button,i%2?innerWidth:-innerWidth,i*25));
     buttons[active].focus({preventScroll:true});
   }
-  buttons.forEach((button,i)=>button.addEventListener('click',event=>{
+  pool.forEach(button=>button.addEventListener('click',event=>{
     const keyboard=event.detail===0;
     show(buttons.indexOf(button)).then(()=>{
       if(profile.hidden || (!withVideo && !keyboard))return;

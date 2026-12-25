@@ -6,9 +6,10 @@ function status(s){$('status').textContent=s;}
 async function api(url,method='GET',body){const r=await fetch('/api/admin/'+url,{method,headers:{'Content-Type':'application/json','X-Vedrushaa-Admin':'1',Authorization:'Bearer '+token},...(body===undefined?{}:{body:JSON.stringify(body)})});let b;try{b=await r.json();}catch{throw Error('API недоступен');}if(!r.ok)throw Error(b.error||'Ошибка');return b;}
 function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x;}
 function field(parent,obj,key,title,max,multi=false){const label=el('label',title),input=el(multi?'textarea':'input');input.value=obj[key]||'';input.maxLength=max;input.addEventListener('input',()=>{obj[key]=input.value;dirty=true;});label.append(input);parent.append(label);return input;}
-const skins=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona'];
+const skins=['01-kate','02-neo','03-arin','04-irada','05-polina','06-rima','07-julie','08-liona',
+  ...Array.from({length:8},(_,i)=>String(i+9).padStart(2,'0')+'-man')];
 function thumb(skin){
-  const img=el('img');img.alt='';img.src='/team-fast/team-'+skins[skin]+'-480.webp';return img;
+  const img=el('img');img.alt='';img.src='/team-fast/team-'+skins[skin]+(skin<8?'-480.webp':'-thumb.webp');return img;
 }
 function renderTeachers(openId){
   const root=$('teachers'),all=data.teachers;

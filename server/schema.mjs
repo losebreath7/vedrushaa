@@ -4,7 +4,7 @@ export function validate(d){
  if(!d||!Array.isArray(d.teachers)||!d.teachers.length||d.teachers.length>seed.teachers.length||!Array.isArray(d.reviews)||d.reviews.length>50)throw Error('Неверные данные');
  const teachers=d.teachers.map(t=>{
    const skin=t.skin??t.id;
-   if(!seed.teachers[t.id]||!Number.isInteger(t.id)||!Number.isInteger(skin)||!seed.teachers[skin])throw Error('Неизвестный персонаж');
+   if(!seed.teachers[t.id]||!Number.isInteger(t.id)||!Number.isInteger(skin)||skin<0||skin>=16)throw Error('Неизвестный персонаж');
    const o={id:t.id,skin,visible:t.visible!==false,about:str(t.about??'',300),results:str(t.results??'',300)};
    for(const k of ['name','experience','education','level','style','specialization','students'])o[k]=str(t[k],k==='name'?40:k==='style'?300:180);if(!o.name)throw Error('Имя обязательно');return o;});
  if(!teachers.some(t=>t.visible)||['id','skin'].some(k=>new Set(teachers.map(t=>t[k])).size!==teachers.length))throw Error('Проверьте состав команды');

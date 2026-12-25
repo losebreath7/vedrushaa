@@ -142,9 +142,68 @@ function renderReviews(openId){
     if(r.id===openId){item.open=true;input.focus()}
   });
 }
-function tab(teachers){$('teachers').hidden=!teachers;$('reviews').hidden=teachers;$('teachers-tab').classList.toggle('selected',teachers);$('reviews-tab').classList.toggle('selected',!teachers);}
+function renderPricing(){
+  const root=$('pricing'),p=data.pricing;
+  root.replaceChildren();
+  function section(title){
+    const box=el('section');box.className='item';
+    box.append(el('h3',title));root.append(box);return box;
+  }
+  function fields(box,obj,spec){
+    const grid=el('div');grid.className='price-grid';box.append(grid);
+    const controls={};
+    for(const [key,text,max] of spec){
+      const label=el('label',text),numeric=typeof obj[key]==='number';
+      const input=el(key==='currency'?'select':key==='desc'?'textarea':'input');
+      if(key==='currency')for(const c of ['₽','$','€'])input.add(new Option(c,c));
+      else if(numeric){
+        input.type='number';input.inputMode='numeric';input.min=1;input.max=max;input.step=1;
+      }else input.maxLength=max;
+      input.name=key;input.required=key!=='extra';input.value=obj[key];
+      input.oninput=()=>{
+        obj[key]=numeric?input.valueAsNumber:input.value;
+        input.setCustomValidity(!numeric&&input.required&&!input.value.trim()?'Заполните поле':'');
+        dirty=true;status('');
+      };
+      controls[key]=input;label.append(input);grid.append(label);
+    }
+    return controls;
+  }
+  const time=['minutes','Минут в уроке',999],amount=['price','Стоимость',9999999],unit=['currency','Валюта'],format=['format','Формат',20];
+  fields(section('01 · Пробное занятие'),p.trial,[time,amount,unit,format]);
+  fields(section('02 · Индивидуальные с Кейт'),p.kate,[time,amount,unit,format]);
+  const groups=section('03 · Мини-группы');
+  fields(groups,p.groups,[['count','Занятий',999],['period','Срок',20],format,['zone','Часовой пояс',25]]);
+  p.courses.forEach((g,i)=>{
+    groups.append(el('h4','Группа '+(i+1)));
+    fields(groups,g,[['name','Уровень / преподаватель',32],['desc','Тема',64],['schedule','Расписание',32],['limit','До скольких человек',999],amount,unit,['extra','Рассрочка (если есть)',26]]);
+  });
+  const team=section('04 · Индивидуальные с учителем команды');
+  fields(team,p.team,[time,['frequency','Частота',24],format]);
+  const teachers=el('button','Изменить личные ставки преподавателей');
+  teachers.type='button';teachers.onclick=()=>tab(true);team.append(teachers);
+  team.append(el('h4','Пакеты занятий'),el('p','Укажите количество занятий и полную стоимость пакета. Цена за урок рассчитается автоматически.'));
+  p.packages.forEach((pkg,i)=>{
+    const row=el('div');row.className='package-editor';team.append(row);
+    const controls=fields(row,pkg,[['count','Занятий в пакете № '+(i+1),999],['total','За пакет, ₽',99999999]]);
+    const result=el('output');row.firstChild.append(result);
+    function update(){
+      result.textContent=Object.values(controls).every(x=>x.validity.valid)?
+        (pkg.total/pkg.count).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽ за урок':'Проверьте значения';
+    }
+    row.addEventListener('input',update);update();
+  });
+}
+function tab(value){
+  const current=value===true?'teachers':value===false?'reviews':'pricing';
+  for(const name of ['teachers','reviews','pricing']){
+    $(name).hidden=name!==current;
+    $(name+'-tab').classList.toggle('selected',name===current);
+  }
+}
+$('pricing-tab').onclick=()=>tab('pricing');
 $('teachers-tab').onclick=()=>tab(true);$('reviews-tab').onclick=()=>tab(false);
-$('login-form').onsubmit=async e=>{e.preventDefault();if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)){status('Для входа нужен HTTPS или локальный SSH-туннель.');return;}try{token=(await api('login','POST',{password:$('password').value})).token;$('password').value='';data=await api('content');renderTeachers();renderReviews();tab(location.hash!=='#reviews');$('login').hidden=true;$('editor').hidden=false;$('logout').hidden=false;status('');}catch(e){status(e.message);}};
+$('login-form').onsubmit=async e=>{e.preventDefault();if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)){status('Для входа нужен HTTPS или локальный SSH-туннель.');return;}try{token=(await api('login','POST',{password:$('password').value})).token;$('password').value='';data=await api('content');renderTeachers();renderReviews();renderPricing();tab(location.hash==='#pricing'?'pricing':location.hash!=='#reviews');$('login').hidden=true;$('editor').hidden=false;$('logout').hidden=false;status('');}catch(e){status(e.message);}};
 $('add').onclick=()=>{
   if(data.reviews.length>=50){status('Максимум 50 отзывов');return}
   const id=crypto.randomUUID();
@@ -152,6 +211,8 @@ $('add').onclick=()=>{
   dirty=true;status('');renderReviews(id);
 };
 $('save').onclick=async()=>{
+  const pricingError=$('pricing').querySelector(':invalid');
+  if(pricingError){tab('pricing');pricingError.focus();pricingError.reportValidity();status('Проверьте выделенное поле в прайсе.');return}
   const invalid=data.teachers.find(t=>!t.name.trim());
   if(invalid){tab(true);renderTeachers(invalid.id);$('teachers').querySelector('[open] input').focus();status('Укажите имя преподавателя.');return}
   const teachers=data.teachers.map(t=>{

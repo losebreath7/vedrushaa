@@ -36,3 +36,14 @@
 .teacher-actions button:disabled{cursor:default;opacity:.38}
 .teacher h3{margin:20px 0 0;font-size:16px}
 @media(max-width:820px){.lineup,.skins{grid-template-columns:repeat(4,minmax(0,1fr))}.teacher{padding:10px}.teacher-actions button{font-size:13px;padding:8px}.lineup img,.skins img{height:80px}.roster-head{gap:4px}.skins button,.lineup button{font-size:11px}}
+
+#pricing h3{margin:0 0 16px;font-size:21px;letter-spacing:-.03em}
+#pricing h4{margin:22px 0 6px;padding-top:16px;border-top:1px solid #ddd;font-size:16px}
+#pricing p{font-size:14px;color:#555}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:4px 16px}
+.price-grid input,.price-grid select,.price-grid textarea{display:block;width:100%;margin:7px 0 0;padding:11px;border:1px solid #ccc;border-radius:6px;background:white;font:16px/1.3 Arial;color:#111;min-height:44px}
+.price-grid textarea{height:68px;resize:vertical}
+.package-editor{padding:10px 0;border-bottom:1px solid #eee}
+.package-editor output{align-self:center;font-weight:bold}
+#pricing button{margin-top:12px}
+@media(max-width:600px){#pricing .item{padding:16px}.package-editor .price-grid{grid-template-columns:1fr 1fr}.package-editor output{grid-column:1/-1}.price-grid label{min-width:0}nav button{padding:10px;font-size:13px}}

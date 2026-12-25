@@ -8,7 +8,7 @@ export async function readContent(){
   const item=process.env.BLOB_READ_WRITE_TOKEN ? await get(file,{access:'private',useCache:false}) : null;
   if(item) return {...withRates(await new Response(item.stream).json()),version:revision(item.blob.etag)};
   const reviews=JSON.parse(await readFile(process.cwd()+'/dist/feedback.json','utf8'));
-  return {...seed,reviews,version:'initial'};
+  return withRates({...seed,reviews,version:'initial'});
 }
 export async function writeContent(data,version){
   if(!version||typeof version!=='string')return null;

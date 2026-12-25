@@ -148,6 +148,11 @@ const fileTerms=[['60 минут','1 900 ₽','Online / Zoom'],['60 минут',
 }
 `;
   style.textContent += `
+#money .pricing-grid>div,#money .mp-pricing-grid>div,#money .paper-terms span,#money .mp-terms span{min-width:0;overflow-wrap:anywhere}
+@media(min-width:701px){
+ #money #pricing-paper-2 .paper-copy{bottom:26%;overflow:auto;overscroll-behavior:contain}
+ #money .paper-terms{flex-wrap:wrap}
+}
 #money [data-lesson-rates]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:.6em 1em;color:#292929;font-size:1.08em;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 #money [data-lesson-rates]:not(:empty){margin-bottom:1.7em}
 #money [data-lesson-rates] span{white-space:nowrap}

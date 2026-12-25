@@ -2,6 +2,7 @@ export const seed={"teachers":[{"id":0,"name":"Кейт","experience":"","educat
 const str=(v,max)=>{if(typeof v!=='string'||v.length>max)throw Error('Недопустимый текст');return v.trim();};
 // The previous price sheet listed one fixed rate. Never restore a cleared price.
 export function withRates(data){
+ data.pricing??=defaultPricing();
  for(const t of data.teachers){
    if(!('lessonPrice' in t))t.lessonPrice=t.id===2 && /^Максим( |$)/i.test(t.name)?6000:null;
  }
@@ -19,5 +20,50 @@ export function validate(d){
  if(!teachers.some(t=>t.visible)||['id','skin'].some(k=>new Set(teachers.map(t=>t[k])).size!==teachers.length))throw Error('Проверьте состав команды');
  const reviews=d.reviews.map(r=>{const image=str(r.image||'',1400000);if(image&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('Допустимы PNG, JPEG, WebP');const text=str(r.text||'',2000);if(!text&&!image)throw Error('Добавьте текст или изображение');return {id:str(r.id,64),author:str(r.author||'',60),text,image,mark:Array.isArray(r.mark)&&r.mark.length===5&&r.mark.slice(0,4).every(Number.isFinite)?[...r.mark.slice(0,4),!!r.mark[4]]:null,visible:r.visible===true};});
  if(new Set(reviews.map(r=>r.id)).size!==reviews.length)throw Error('Повтор ID');
- return {teachers,reviews};
+ return {teachers,reviews,pricing:validatePricing(d.pricing)};
+}
+
+export function defaultPricing(){
+  return {
+    trial:{minutes:60,price:1900,currency:'₽',format:'Online / Zoom'},
+    kate:{minutes:60,price:100,currency:'$',format:'Online / Zoom'},
+    groups:{count:24,period:'3 месяца',format:'Online / Zoom',zone:'расписание по мск'},
+    courses:[
+      {name:'A1–A2 / Neo',desc:'Грамматика\nдо автоматизма',schedule:'Пн / Ср — 10:00',limit:8,price:456,currency:'$',extra:'или 3 × 200 $'},
+      {name:'A2 / Кейт',desc:'Говорю, но хромает\nграмматика',schedule:'Вт / Чт — 14:00',limit:6,price:600,currency:'$',extra:''},
+      {name:'B2 / Кейт',desc:'Говорю свободно,\nнужна практика',schedule:'Вт / Пт — 12:00',limit:6,price:600,currency:'$',extra:''}
+    ],
+    team:{minutes:60,frequency:'2 раза в неделю',format:'Online / Zoom'},
+    packages:[{count:12,total:44400},{count:24,total:77520},{count:50,total:155000},{count:100,total:290000}]
+  };
+}
+function validatePricing(input,template=defaultPricing()){
+  if(Array.isArray(template)){
+    if(!Array.isArray(input)||input.length!==template.length)throw Error('Проверьте количество тарифов');
+    return template.map((item,i)=>validatePricing(input[i],item));
+  }
+  const limits={name:32,desc:64,schedule:32,period:20,format:20,zone:25,frequency:24,extra:26,currency:1};
+  const result={};
+  for(const [key,fallback] of Object.entries(template)){
+    const value=input?.[key];
+    if(typeof fallback==='object')result[key]=validatePricing(value,fallback);
+    else if(typeof fallback==='number'){
+      const max={count:999,minutes:999,limit:999,total:99999999,price:9999999}[key];
+      if(!Number.isSafeInteger(value)||value<1||value>max)throw Error('Проверьте числа в прайсе');
+      result[key]=value;
+    }else{
+      const text=str(value,limits[key]);
+      if((!text&&key!=='extra')||(key==='currency'&&!['₽','$','€'].includes(text)))throw Error('Проверьте прайс');
+      result[key]=text;
+    }
+  }
+  return result;
+}
+
+export function publicContent(data){
+  const teachers=data.teachers.filter(t=>t.visible!==false);
+  const pricing=data.pricing??defaultPricing();
+  // Installed REG.RU sync copies only teachers and reviews. Keep price data in that snapshot too.
+  if(teachers.length)teachers[0]={...teachers[0],pricing};
+  return {teachers,pricing,reviews:data.reviews.filter(r=>r.visible)};
 }

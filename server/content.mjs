@@ -6,7 +6,7 @@ const dir=process.env.CONTENT_DIR||path.join(process.env.HOME,'.vedrushaa-conten
 const file=path.join(dir,'content.json');
 const password=process.env.ADMIN_PASSWORD;
 if(!password||password.length<16)throw Error('Set ADMIN_PASSWORD (at least 16 characters)');
-import {seed,validate,withRates} from './schema.mjs';
+import {seed,validate,withRates,publicContent} from './schema.mjs';
 await fs.mkdir(dir,{recursive:true,mode:0o700});
 let data;
 try{data=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;seed.reviews=JSON.parse(await fs.readFile(new URL('../dist/feedback.json',import.meta.url),'utf8'));data=seed;await fs.writeFile(file,JSON.stringify(data),{mode:0o600,flag:'wx'});}
@@ -20,7 +20,7 @@ let queue=Promise.resolve();
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost').pathname;
  try{
- if(req.method==='GET'&&url==='/api/content')return send(res,200,{teachers:data.teachers.filter(t=>t.visible!==false),reviews:data.reviews.filter(r=>r.visible)});
+ if(req.method==='GET'&&url==='/api/content')return send(res,200,publicContent(data));
  if(!url.startsWith('/api/admin/'))return send(res,404,{error:'Not found'});
  if(req.method!=='GET'&&(req.headers['x-vedrushaa-admin']!=='1'||!req.headers['content-type']?.startsWith('application/json')))return send(res,403,{error:'Forbidden'});
  if(url==='/api/admin/login'&&req.method==='POST'){

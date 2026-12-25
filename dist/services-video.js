@@ -7,30 +7,60 @@
   section.prepend(layer);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 700px)');
-  let frame, player, near = false, running, selected, queue = Promise.resolve();
+  const connection = navigator.connection;
+  let frame, player, near = false, running, queue = Promise.resolve();
+  let ceiling=720, selected, stallTimer, retry, retryCount=0;
+  function target(){
+    const slow=connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType);
+    return Math.min(ceiling,slow?360:mobile.matches?480:720);
+  }
+  function waitForBuffer(){
+    if(stallTimer||!wanted()||target()<=360)return;
+    stallTimer=setTimeout(()=>{
+      stallTimer=undefined;
+      if(!wanted())return;
+      ceiling=target()>480?480:360;
+      sync();
+    },2500);
+  }
+  function cancelWait(){
+    clearTimeout(stallTimer);stallTimer=undefined;
+  }
+  function playing(){
+    cancelWait();clearTimeout(retry);
+    retryCount=0;
+    running=true;
+    if(!wanted())sync();
+  }
+  // An unanswered iframe command must not block later scene changes.
+  async function command(promise){
+    let timer;
+    try{return await Promise.race([promise,new Promise((_,fail)=>{timer=setTimeout(fail,4000)})])}
+    finally{clearTimeout(timer)}
+  }
   function wanted() { return near && !document.hidden && !motion.matches; }
   function sync() {
+    if(!wanted()){cancelWait();clearTimeout(retry);retryCount=0}
     if (!frame && wanted()) mount();
     if (!player) return;
     queue = queue.then(async () => {
       const active = wanted();
       if (running !== active) {
         try {
-          if (active) await player.play(); else await player.pause();
+          await command(active?player.play():player.pause());
           running = active;
-        } catch (_) {}
+        } catch (_) {
+          running=undefined;
+          if(wanted()&&retryCount++<2){clearTimeout(retry);retry=setTimeout(sync,900)}
+        }
       }
-      if (!active || selected === mobile.matches) return;
-      try {
-        const list = await player.getVideoQualityList();
-        const levels = list.filter(q => typeof q === 'number' && (!mobile.matches || q <= 720));
-        const quality = levels.length ? Math.max(...levels) : 'auto';
-        const current = await player.getVideoQuality();
-        if (current !== quality) await player.setVideoQuality(quality);
-        layer.dataset.availableQualities = list.join(',');
-        layer.dataset.quality = String(await player.getVideoQuality());
-        selected = mobile.matches;
-      } catch (_) { layer.dataset.qualityStatus = 'unverified'; }
+      if(!wanted()||selected===target())return;
+      const quality=target();
+      try{
+        await command(player.setVideoQuality(quality));
+        selected=quality;
+        layer.dataset.quality=String(quality);
+      }catch(_){layer.dataset.qualityStatus='unverified'}
     }).catch(() => {});
   }
   function mount() {
@@ -41,7 +71,14 @@
           if (player) return;
           player = instance;
           layer.dataset.apiStatus = 'connected';
-          if (player.Events && player.Events.Loaded) player.on(player.Events.Loaded, sync);
+          const events=player.Events||{};
+          if(events.Loaded)player.on(events.Loaded,()=>{selected=running=undefined;sync()});
+          if(events.Playing)player.on(events.Playing,playing);
+          if(events.Waiting)player.on(events.Waiting,waitForBuffer);
+          if(events.Pause)player.on(events.Pause,()=>{
+            running=false;cancelWait();
+            if(wanted()&&retryCount++<2){clearTimeout(retry);retry=setTimeout(sync,900)}
+          });
           sync();
         });
       } catch (_) { layer.dataset.apiStatus = 'unavailable'; }
@@ -51,7 +88,7 @@
     frame.title = '';
     frame.tabIndex = -1;
     frame.allow = 'autoplay; encrypted-media';
-    frame.src = 'https://kinescope.io/embed/tNrNfKsCagVMDsbkt6A9TG?background=1&playsinline=1&quality=' + (mobile.matches ? '720' : '1080') + '&enableIframeApi';
+    frame.src = 'https://kinescope.io/embed/tNrNfKsCagVMDsbkt6A9TG?background=1&playsinline=1&quality=' + target() + '&enableIframeApi';
     layer.append(frame);
     const script = document.createElement('script');
     script.src = 'https://player.kinescope.io/latest/iframe.player.js?auto';
@@ -74,7 +111,10 @@
   if (!window.vedrushaaScenes && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { near = entry.isIntersecting; sync(); }, {rootMargin:'100% 0px'}).observe(section);
   } else if(!window.vedrushaaScenes){ near = true; sync(); }
-  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('visibilitychange', ()=>{running=undefined;sync()});
+  window.addEventListener('pageshow',()=>{running=undefined;sync()});
+  mobile.addEventListener('change',sync);
+  connection?.addEventListener?.('change',sync);
   motion.addEventListener('change', sync);
-  mobile.addEventListener('change', sync);
+
 })();

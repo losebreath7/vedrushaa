@@ -148,6 +148,56 @@
     lastScene=null;warmTeam(window.vedrushaaScenes?.id);
     schedule();
   }
+  let lastPricing;
+  function renderPricing(p){
+    if(!p||JSON.stringify(p)===lastPricing)return;
+    const lessons=new Intl.PluralRules('ru');
+    function units(n,forms){
+      return n+' '+forms[{one:0,few:1,many:2}[lessons.select(n)]];
+    }
+    const count=n=>units(n,['занятие','занятия','занятий']);
+    const minutes=n=>units(n,['минута','минуты','минут']);
+    function money(node,amount,currency,suffix=''){
+      const value=amount.toLocaleString('ru-RU',{maximumFractionDigits:2}).replace(/^(\d)(\d{3})(?=,|$)/,'$1 $2');
+      const sign=document.createElement('span');
+      sign.className='pricing-ruble';sign.textContent=currency;
+      node.replaceChildren(value+' ',sign,suffix);
+    }
+    for(const mobile of [false,true]){
+      const prefix=mobile?'#mp-paper-':'#pricing-paper-';
+      for(const [i,t] of [p.trial,p.kate,p.groups,p.team].entries()){
+        const paper=document.querySelector(prefix+i);
+        if(!paper)continue;
+        const terms=paper.querySelector(mobile?'.mp-terms':'.paper-terms').children;
+        terms[0].textContent=i===2?count(t.count):minutes(t.minutes);
+        if(i<2)money(terms[1],t.price,t.currency);
+        else terms[1].textContent=i===2?t.period:t.frequency;
+        terms[2].textContent=t.format;
+        if(i===2){
+          (mobile?paper.querySelector('.mp-schedule'):terms[3]).textContent=t.zone;
+          const rows=paper.querySelector(mobile?'.mp-groups':'.groups').children;
+          p.courses.forEach((g,j)=>{
+            const [name,desc,time,size,price,extra]=rows[j].children;
+            name.textContent=g.name;desc.textContent=g.desc;
+            desc.style.whiteSpace=mobile?'normal':'pre-line';
+            time.textContent=g.schedule;
+            size.textContent='до '+units(g.limit,['человека','человек','человек']);
+            money(price,g.price,g.currency);extra.textContent=g.extra;
+          });
+        }
+        if(i===3){
+          const rows=paper.querySelector(mobile?'.mp-packages':'.packages').children;
+          p.packages.forEach((pkg,j)=>{
+            const [label,price,,total]=rows[j].children;
+            label.textContent=count(pkg.count);
+            money(price,pkg.total/pkg.count,'₽');
+            money(total,pkg.total,'₽',' за пакет');
+          });
+        }
+      }
+    }
+    lastPricing=JSON.stringify(p);
+  }
   let lastRates;
   function renderRates(list){
     const rates=list.filter(t=>Number.isSafeInteger(t.lessonPrice)&&t.lessonPrice>0);
@@ -174,6 +224,7 @@
       const data=await response.json();
       if(Array.isArray(data.teachers)){
         const list=data.teachers.filter(t=>t.visible!==false);
+        renderPricing(data.pricing??list[0]?.pricing);
         renderRates(list);
         applyRoster(list);
       }

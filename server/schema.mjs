@@ -6,6 +6,25 @@ export function withRates(data){
  for(const t of data.teachers){
    if(!('lessonPrice' in t))t.lessonPrice=t.id===2 && /^Максим( |$)/i.test(t.name)?6000:null;
  }
+ // Migrate only the original three-person roster. Once saved, respect all edits,
+ // including hiding or replacing Maya.
+ if(!data.rosterRevision && data.teachers.filter(t=>t.visible!==false).map(t=>t.id).join(',')==='2,1,4'){
+   let slot=data.teachers.find(t=>t.id===3);
+   if(!slot && data.teachers.length===3 && !data.teachers.some(t=>t.skin===3)){
+     slot={...seed.teachers[3],skin:3,visible:false,results:''};
+     data.teachers.push(slot);
+   }
+   if(slot?.visible===false && slot.skin===3 && slot.name==='Ирада' &&
+      !['experience','education','about','results','style','level','students','specialization','lessonPrice'].some(k=>slot[k])){
+     Object.assign(slot,{
+       name:'MAYA',visible:true,lessonPrice:null,experience:'5 лет преподавания',level:'Родной язык',
+       specialization:'Разговорный английский и подготовка к собеседованиям в международные университеты и компании.',
+       students:'От Pre-Intermediate до Advanced (A2–C1).',
+       about:'Я выросла в двуязычной семье. Уже 9 лет работаю с английским, из них 8 лет готовлю к собеседованиям и 6 лет веду разговорные клубы.',
+       style:'Мне правда интересно, какой у тебя любимый цвет, что ты планируешь на выходные и каково было впервые влюбиться. Обо всём этом мы будем говорить на английском. Главное — включаться в разговор, даже если пока не хватает слов. You never try, you never learn!'
+     });
+   }
+ }
  return data;
 }
 export function validate(d){
@@ -20,7 +39,7 @@ export function validate(d){
  if(!teachers.some(t=>t.visible)||['id','skin'].some(k=>new Set(teachers.map(t=>t[k])).size!==teachers.length))throw Error('Проверьте состав команды');
  const reviews=d.reviews.map(r=>{const image=str(r.image||'',1400000);if(image&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('Допустимы PNG, JPEG, WebP');const text=str(r.text||'',2000);if(!text&&!image)throw Error('Добавьте текст или изображение');return {id:str(r.id,64),author:str(r.author||'',60),text,image,mark:Array.isArray(r.mark)&&r.mark.length===5&&r.mark.slice(0,4).every(Number.isFinite)?[...r.mark.slice(0,4),!!r.mark[4]]:null,visible:r.visible===true};});
  if(new Set(reviews.map(r=>r.id)).size!==reviews.length)throw Error('Повтор ID');
- return {teachers,reviews,pricing:validatePricing(d.pricing)};
+ return {rosterRevision:1,teachers,reviews,pricing:validatePricing(d.pricing)};
 }
 
 export function defaultPricing(){

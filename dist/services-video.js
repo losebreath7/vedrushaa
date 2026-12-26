@@ -65,6 +65,7 @@
   }
   function mount() {
     if (frame) return;
+    if(mobile.matches && (!layer.clientWidth || !layer.clientHeight))return;
     window.onKinescopeIframeAPIReady = factory => {
       try {
         factory.on(factory.Events.Created, ({data: instance}) => {
@@ -89,7 +90,10 @@
     frame.tabIndex = -1;
     frame.allow = 'autoplay; encrypted-media';
     frame.src = 'https://kinescope.io/embed/tNrNfKsCagVMDsbkt6A9TG?background=1&playsinline=1&quality=' + target() + '&enableIframeApi';
-    layer.append(frame);
+    const crop = document.createElement('div');
+    crop.className = 'services-crop';
+    crop.append(frame);
+    layer.append(crop);
     const script = document.createElement('script');
     script.src = 'https://player.kinescope.io/latest/iframe.player.js?auto';
     script.async = true;
@@ -102,11 +106,12 @@
     const id=window.vedrushaaScenes?.id;
     if(!id)return;
     near=id==='money';
-    if(!frame && (id==='gallery'||id==='money-talks') &&
+    if(!frame && !mobile.matches && (id==='gallery'||id==='money-talks') &&
        !motion.matches && !document.hidden && !navigator.connection?.saveData)mount();
     sync();
   }
   window.addEventListener('vedrushaa:scene-change',prepareScene);
+  if('ResizeObserver' in window)new ResizeObserver(()=>{if(!frame && wanted())sync()}).observe(layer);
   prepareScene();
   if (!window.vedrushaaScenes && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { near = entry.isIntersecting; sync(); }, {rootMargin:'100% 0px'}).observe(section);

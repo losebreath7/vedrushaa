@@ -109,3 +109,48 @@
    content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--scene-overscan,0px);background:#f4f1e9;pointer-events:none;
  }
 }
+
+/* Fit each portrait between the actual biography and the pager. */
+@media(max-width:700px){
+ #gallery[data-team-mode="cards"] .team-profile[data-person] .team-profile-layout{
+   display:grid;grid-template-rows:auto minmax(0,1fr);
+   padding: max(48px,calc(65 * var(--team-u))) 0 calc(82 * var(--team-u));
+   row-gap:calc(10 * var(--team-u));justify-items:center;
+ }
+ #gallery[data-team-mode="cards"] .team-profile[data-person] .team-copy{
+   position:relative;inset:auto;max-height:calc(var(--scene-height,100dvh) * .505);
+   min-width:0;overflow-y:auto;touch-action:pan-y;
+ }
+ #gallery[data-team-mode="cards"] .team-profile[data-person] .team-neo{
+   font-size:clamp(12.5px,3.55vw,14px);line-height:1.2;
+ }
+ #gallery[data-team-mode="cards"] .team-profile .team-meta:not([hidden]){display:block}
+ #gallery[data-team-mode="cards"] .team-profile .team-meta span{margin:0 .4em}
+ #gallery[data-team-mode="cards"] .team-profile .team-neo p{margin: .65em 0 0}
+ #gallery[data-team-mode="cards"] .team-profile .team-neo p>span~span{margin-top:.5em}
+ #gallery[data-team-mode="cards"] .team-profile .team-book{margin-top:calc(12 * var(--team-u))}
+ #gallery[data-team-mode="cards"] .team-profile[data-person] .team-figure{
+   position:relative;inset:auto;grid-row:2;min-height:0;min-width:0;
+   width:96%;height:100%;max-height:none;object-fit:contain;object-position:center bottom;transform:none;
+ }
+ #gallery[data-team-mode="cards"] .team-profile:is([data-person="1"],[data-person="4"]) .team-figure{transform:scaleX(-1)}
+ #gallery[data-team-mode="cards"] .team-profile .team-controls{bottom:calc(34 * var(--team-u))}
+}
+
+/* Only the outer crop determines the scale. The embedded player fills it. */
+@media(max-width:700px){
+ #money.mp-ready .services-video{
+   background:#202020 url("https://kinescope.io/e122db02-793e-4459-a1d4-e44411f1df16/poster/lg.jpg") center/cover no-repeat;
+ }
+ #money.mp-ready .services-video .services-crop{
+   position:absolute;inset:0;margin:auto;
+   width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw);
+   left:50%;top:50%;right:auto;bottom:auto;
+   transform:translate(-50%,-50%);overflow:hidden;
+ }
+ #money.mp-ready .services-video .services-crop iframe{
+   position:absolute!important;inset:0!important;transform:none!important;
+   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+   margin:0!important;border:0;display:block;
+ }
+}

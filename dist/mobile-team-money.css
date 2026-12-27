@@ -177,3 +177,17 @@
    margin:0!important;border:0;display:block;
  }
 }
+
+/* The group starts closer to the centre, then opens into the existing phone grid.
+   Use scale independently of the scene's entrance transform. */
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+ #gallery .people:not(.is-spread) .team-person{
+   left:calc(50% + (var(--mx) + var(--mw) / 2 - 50%) * .72 - var(--mw) / 2);
+   top:calc(55% + (var(--my) + var(--mh) / 2 - 53%) * .68 - var(--mh) / 2);
+   scale:1.4;transition:none;
+ }
+ #gallery .people.is-spread .team-person{
+   scale:1;transition-property:left,top,scale;
+   transition-duration:1500ms;transition-timing-function:cubic-bezier(.22,.75,.22,1);
+ }
+}

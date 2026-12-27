@@ -274,11 +274,12 @@
   const compact=matchMedia('(max-width:700px), (orientation:portrait)');
   let revealTimer=0, frame=0, entered=false;
   function reveal(open){
-    people.classList.toggle('is-spread',open||compact.matches||reduced.matches);
+    people.classList.toggle('is-spread',open||reduced.matches||(compact.matches&&!phoneGrid.matches)||buttons.length===1);
     queueDepth();
   }
   function stopTimer(){clearTimeout(revealTimer);revealTimer=0;}
   function aligned(){
+    if(section.dataset.sceneState)return section.dataset.sceneState==='active';
     const r=section.getBoundingClientRect();
     const h=document.documentElement.clientHeight;
     return Math.abs(r.top)<=3 && r.bottom>=h-3;
@@ -293,7 +294,8 @@
     }else{
       phone.style.transform='';
     }
-    if(r.bottom<=0 || r.top>=h){
+    if(section.dataset.sceneState==='leaving'){stopTimer();return;}
+    if(section.dataset.sceneState==='inactive'||r.bottom<=0 || r.top>=h){
       if(!profile.hidden)video.pause();
       stopTimer();entered=false;
       if(profile.hidden)reveal(false);
@@ -315,6 +317,7 @@
   window.addEventListener('pageshow',schedule);
   window.addEventListener('vedrushaa:scene-change',schedule);
   compact.addEventListener('change',()=>{reveal(entered);schedule();});
+  phoneGrid.addEventListener('change',()=>{reveal(entered);schedule();});
   reduced.addEventListener('change',()=>reveal(entered));
   reveal(false);schedule();
   function cancel(){motion.forEach(a=>a.cancel());motion=[];}

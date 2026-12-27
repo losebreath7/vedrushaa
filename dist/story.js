@@ -4,10 +4,18 @@
   const classroom = section.querySelector('.classroom');
   const trigger = document.getElementById('speech-trigger');
   const bubble = document.getElementById('speech');
+  const staticBio = matchMedia('(max-width:700px), (hover:none) and (pointer:coarse)');
   function speech(show) {
+    show = show && !staticBio.matches;
     bubble.hidden = !show;
     trigger.setAttribute('aria-expanded', String(show));
   }
+  function syncBioMode(){
+    trigger.inert = staticBio.matches;
+    speech(false);
+  }
+  staticBio.addEventListener('change',syncBioMode);
+  syncBioMode();
   trigger.onpointerenter = e => { if (e.pointerType === 'mouse') speech(true); };
   trigger.onpointerleave = e => { if (e.pointerType === 'mouse') speech(false); };
   trigger.onfocus = () => { if (trigger.matches(':focus-visible')) speech(true); };

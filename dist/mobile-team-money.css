@@ -113,28 +113,51 @@
 /* Fit each portrait between the actual biography and the pager. */
 @media(max-width:700px){
  #gallery[data-team-mode="cards"] .team-profile[data-person] .team-profile-layout{
-   display:grid;grid-template-rows:auto minmax(0,1fr);
-   padding: max(48px,calc(65 * var(--team-u))) 0 calc(82 * var(--team-u));
-   row-gap:calc(10 * var(--team-u));justify-items:center;
+   display:flex;flex-direction:column;align-items:center;
+   padding:max(48px,calc(65 * var(--team-u))) 0 var(--art-padding);
+   gap:calc(10 * var(--team-u));isolation:isolate;background:#f4f1e9;
  }
  #gallery[data-team-mode="cards"] .team-profile[data-person] .team-copy{
-   position:relative;inset:auto;max-height:calc(var(--scene-height,100dvh) * .505);
-   min-width:0;overflow-y:auto;touch-action:pan-y;
+   position:relative;inset:auto;display:flex;flex-direction:column;align-items:flex-start;
+   flex:none;max-height:calc(var(--scene-height,100svh) * .58);
+   min-width:0;overflow:visible;touch-action:pan-y;
  }
  #gallery[data-team-mode="cards"] .team-profile[data-person] .team-neo{
+   flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
    font-size:clamp(12.5px,3.55vw,14px);line-height:1.2;
  }
  #gallery[data-team-mode="cards"] .team-profile .team-meta:not([hidden]){display:block}
  #gallery[data-team-mode="cards"] .team-profile .team-meta span{margin:0 .4em}
  #gallery[data-team-mode="cards"] .team-profile .team-neo p{margin: .65em 0 0}
  #gallery[data-team-mode="cards"] .team-profile .team-neo p>span~span{margin-top:.5em}
- #gallery[data-team-mode="cards"] .team-profile .team-book{margin-top:calc(12 * var(--team-u))}
+ #gallery[data-team-mode="cards"] .team-profile .team-book{flex:none;min-height:28px;margin-top:calc(12 * var(--team-u))}
+ #gallery[data-team-mode="cards"] .team-profile .team-name{flex:none}
  #gallery[data-team-mode="cards"] .team-profile[data-person] .team-figure{
-   position:relative;inset:auto;grid-row:2;min-height:0;min-width:0;
-   width:96%;height:100%;max-height:none;object-fit:contain;object-position:center bottom;transform:none;
+   position:relative;inset:auto;flex:1 1 0px;min-height:0;min-width:0;
+   width:96%;height:0;max-height:none;object-fit:contain;object-position:center bottom;transform:none;
  }
  #gallery[data-team-mode="cards"] .team-profile:is([data-person="1"],[data-person="4"]) .team-figure{transform:scaleX(-1)}
- #gallery[data-team-mode="cards"] .team-profile .team-controls{bottom:calc(34 * var(--team-u))}
+ #gallery[data-team-mode="cards"] .team-profile{
+   --team-bleed:max(var(--scene-bottom,0px),env(safe-area-inset-bottom,0px));
+   --art-padding:max(4px,calc(72 * var(--team-u) - var(--team-bleed)));
+   height:calc(100% + var(--team-bleed));
+ }
+ html.scene-mode main #gallery.stage[data-team-mode="cards"]:has(.team-profile:not([hidden])){
+   overflow:visible;clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--scene-bottom)));
+ }
+ #gallery[data-team-mode="cards"] .team-profile .team-controls{
+   bottom:calc(var(--team-bleed) + max(12px,24 * var(--team-u)));
+   font-size:clamp(12px,3.55vw,15px);color:#161616;
+ }
+ #gallery[data-team-mode="cards"] .team-controls button{
+   min-height:44px;color:inherit;font-weight:800;
+ }
+ #gallery[data-team-mode="cards"] .team-profile .team-controls button{
+   color:#101010;text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 7px #fffd;
+ }
+ #gallery[data-team-mode="cards"] .team-profile .team-controls button.on-dark{
+   color:white;text-shadow:0 0 2px #000,0 0 4px #000,0 0 7px #000d;
+ }
 }
 
 /* Only the outer crop determines the scale. The embedded player fills it. */

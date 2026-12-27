@@ -485,37 +485,6 @@
     mobileVideoButton.focus({preventScroll:true});
   }
   if(withVideo)mobileVideoButton.addEventListener('click',openMobileVideo);
-  // Choose a single ink for each whole label, including across patterned clothes.
-  const sample=document.createElement('canvas');
-  sample.width=24;sample.height=6;
-  const brush=sample.getContext('2d',{willReadFrequently:true});
-  function pagerInk(){
-    if(!mobileProfile.matches||withVideo||profile.hidden||!figure.naturalWidth||!figure.clientHeight||!brush)return;
-    const frame=figure.offsetParent.getBoundingClientRect();
-    const scale=Math.min(figure.clientWidth/figure.naturalWidth,figure.clientHeight/figure.naturalHeight);
-    const w=figure.naturalWidth*scale,h=figure.naturalHeight*scale;
-    const x=frame.left+figure.offsetLeft+(figure.clientWidth-w)/2;
-    const y=frame.top+figure.offsetTop+figure.clientHeight-h;
-    const flipped=[1,4].includes(Number(profile.dataset.person));
-    for(const button of [prev,overview,next]){
-      const box=button.getBoundingClientRect();
-      if(!box.width)continue;
-      brush.setTransform(1,0,0,1,0,0);
-      brush.fillStyle='#f4f1e9';brush.fillRect(0,0,24,6);
-      brush.scale(24/box.width,6/14);
-      brush.translate(x-box.left+(flipped?w:0),y-box.top-box.height/2+7);
-      if(flipped)brush.scale(-1,1);
-      brush.drawImage(figure,0,0,w,h);
-      const pixels=brush.getImageData(0,0,24,6).data;
-      let sum=0;
-      for(let i=0;i<pixels.length;i+=4)sum+=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
-      button.classList.toggle('on-dark',sum/(24*6)<145);
-    }
-  }
-  profile.addEventListener('load',event=>{if(event.target===figure)pagerInk()},true);
-  if('ResizeObserver' in window)new ResizeObserver(pagerInk).observe(profile.querySelector('.team-profile-layout'));
-  window.addEventListener('resize',pagerInk,{passive:true});
-  document.fonts?.ready.then(pagerInk);
   function showMobile(index){
     const target=(index+names.length)%names.length;
     mobileVideoRequest++;profileRequest++;cancel();video.pause();
@@ -533,7 +502,6 @@
     }
     neo.hidden=active!==1;renderDetails(active);count.textContent=numberLabel();
     people.hidden=true;profile.hidden=false;setMobileMode('card');
-    requestAnimationFrame(pagerInk);
     animate(figure,innerWidth);
     // Warm the next state without making the first card wait for video.
     if(withVideo)warmCard(target);

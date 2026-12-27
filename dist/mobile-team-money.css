@@ -146,17 +146,13 @@
    overflow:visible;clip-path:inset(calc(-1 * var(--scene-overscan)) 0 calc(-1 * var(--scene-bottom)));
  }
  #gallery[data-team-mode="cards"] .team-profile .team-controls{
-   bottom:calc(var(--team-bleed) + 2px);
-   font-size:clamp(12px,3.55vw,15px);color:#161616;
- }
- #gallery[data-team-mode="cards"] .team-controls button{
-   min-height:44px;color:inherit;font-weight:800;
+   bottom:var(--team-bleed);
+   font-size:clamp(12px,3.55vw,15px);color:#fff;mix-blend-mode:difference;
  }
  #gallery[data-team-mode="cards"] .team-profile .team-controls button{
-   color:#101010;text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 7px #fffd;
- }
- #gallery[data-team-mode="cards"] .team-profile .team-controls button.on-dark{
-   color:white;text-shadow:0 0 2px #000,0 0 4px #000,0 0 7px #000d;
+   min-height:44px;color:inherit;font-weight:800;
+   text-shadow:none;-webkit-tap-highlight-color:transparent;
+   box-sizing:border-box;padding:20px 0 0;
  }
 }
 
